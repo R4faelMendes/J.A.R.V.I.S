@@ -44,7 +44,7 @@ public abstract class PaginaBase : UserControl
         });
 
         Grid.SetRow(header, 0);
-        if (mostrarCabecalho) raiz.Children.Add(header);
+        if (mostrarCabecalho) { header.Children.RemoveAt(0); header.Margin = new Thickness(0, 0, 0, 12); raiz.Children.Add(header); }
 
         var corpo = new Grid();
         Grid.SetRow(corpo, 1);
@@ -176,7 +176,6 @@ public sealed class AppsPage : PaginaBase
 
     protected override void Montar(Grid container)
     {
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var stack = new StackPanel();
 
         // SEÇÃO: APLICATIVOS DETECTADOS
@@ -226,7 +225,6 @@ public sealed class AppsPage : PaginaBase
         };
         var sLayStack = new StackPanel();
         sLayStack.Children.Add(new TextBlock { Text = "Organizar a tela", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 8) });
-        sLayStack.Children.Add(new TextBlock { Text = "Escolha a posição em cada janela e aplique o modelo. Duas colunas: 1 esquerda, 2 direita. Grade 2×2: 1 superior esquerda, 2 superior direita, 3 inferior esquerda, 4 inferior direita. Apps podem impor tamanho mínimo.", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextoNevoa"], Margin = new Thickness(0, 0, 0, 12) });
         CarregarMonitores(); sLayStack.Children.Add(_monitorLayout);
 
         var layoutsRow = new WrapPanel();
@@ -263,8 +261,13 @@ public sealed class AppsPage : PaginaBase
         sectionLayouts.Child = sLayStack;
         stack.Children.Insert(0, sectionLayouts);
 
-        scroll.Content = stack;
-        container.Children.Add(scroll);
+        stack.Children.Clear();
+        var tabs = new TabControl();
+        tabs.Items.Add(new TabItem { Header = "Aplicativos", Content = new ScrollViewer { Content = sectionApps, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+        var windows = new StackPanel();
+        windows.Children.Add(sectionLayouts); windows.Children.Add(sectionJanelas);
+        tabs.Items.Add(new TabItem { Header = "Janelas", Content = new ScrollViewer { Content = windows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+        container.Children.Add(tabs);
     }
 
     private void RecarregarGridApps()
@@ -796,154 +799,50 @@ public sealed class SegurancaPage : PaginaBase
 // -------------------------------------------------------------------------------------------------
 public sealed class ConfiguracoesPage : PaginaBase
 {
-    public ConfiguracoesPage() : base("Ajustes do Jarvis", "Configurações") { }
-
+    public ConfiguracoesPage() : base("", "Configurações") { }
     protected override void Montar(Grid container)
     {
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var stack = new StackPanel();
-        var resumo = new Button { Content = "Resumo do dia", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) }; resumo.Click += (_, _) => Navegar(PageType.ResumoDia); stack.Children.Add(resumo);
-        var updates = new Button { Content = "Atualizações do Jarvis", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) }; updates.Click += (_, _) => Navegar(PageType.Atualizacoes); stack.Children.Add(updates);
-        var ia = new Button { Content = "Configurar conversa com IA (opcional)", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 16) };
-        ia.Click += (_, _) => Navegar(PageType.ConversaIa); stack.Children.Add(ia);
-        var prepararVoz = new Button { Content = "Preparar / reparar voz local", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 16) };
-        prepararVoz.Click += (_, _) => Navegar(PageType.PreparacaoVoz); stack.Children.Add(prepararVoz);
-        var diagnostico = new Button { Content = "Abrir diagnóstico", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 16) };
-        diagnostico.Click += (_, _) => Navegar(PageType.Diagnostico); stack.Children.Add(diagnostico);
-
-
-        // 1. DADOS DO USUÁRIO
-        var cardUser = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var uStack = new StackPanel();
-        uStack.Children.Add(new TextBlock { Text = "Perfil do Usuário", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 10) });
-
-        var uRow = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var btnSalvarNome = new Button { Content = "Salvar Nome", Style = (Style)Application.Current.Resources["BotaoPrimario"], Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(8, 0, 0, 0) };
-        var txtNomeInput = new TextBox { Style = (Style)Application.Current.Resources["CampoTexto"], Text = ConfiguracaoApp.NomeUsuario };
-
-        btnSalvarNome.Click += (_, _) =>
-        {
-            if (!string.IsNullOrWhiteSpace(txtNomeInput.Text))
-            {
-                ConfiguracaoApp.NomeUsuario = txtNomeInput.Text.Trim();
-                ConfiguracaoApp.IniciaisUsuario = txtNomeInput.Text.Trim().Length >= 2 ? txtNomeInput.Text.Trim()[..2].ToUpperInvariant() : "RM";
-                ConfiguracaoApp.NotificarAlteracao();
-                MostrarToast($"Nome de usuário alterado para {ConfiguracaoApp.NomeUsuario}.");
-            }
-        };
-
-        DockPanel.SetDock(btnSalvarNome, Dock.Right);
-        uRow.Children.Add(btnSalvarNome);
-        uRow.Children.Add(txtNomeInput);
-        uStack.Children.Add(uRow);
-
-        cardUser.Child = uStack;
-        stack.Children.Add(cardUser);
-
-        // 3. VOZ E MICROFONE
-        var cardVoz = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var vStack = new StackPanel();
-        vStack.Children.Add(new TextBlock { Text = "Microfone para escuta contínua", Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 8) });
-        var microfones = new ComboBox { Margin = new Thickness(0, 0, 0, 10) };
-        microfones.Items.Add("Padrão do Windows");
-        try { foreach (var nomeMic in Jarvis.Desktop.Services.ServicosAplicacao.Audio.ListarMicrofones()) microfones.Items.Add(nomeMic); } catch { }
-        microfones.SelectedItem = string.IsNullOrEmpty(ConfiguracaoApp.MicrofonePreferido) ? "Padrão do Windows" : ConfiguracaoApp.MicrofonePreferido;
-        microfones.SelectionChanged += (_, _) => { ConfiguracaoApp.MicrofonePreferido = microfones.SelectedIndex == 0 ? "" : microfones.SelectedItem?.ToString() ?? ""; ConfiguracaoApp.NotificarAlteracao(); MostrarToast("Microfone salvo. A escuta será atualizada."); };
-        vStack.Children.Add(microfones);
-        vStack.Children.Add(new TextBlock { Text = "Sensibilidade da detecção de fala", Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
-        var sensibilidade = new Slider { Minimum = .1, Maximum = 1, Value = ConfiguracaoApp.SensibilidadeMic, Margin = new Thickness(0, 8, 0, 16) };
-        sensibilidade.ValueChanged += (_, _) => { ConfiguracaoApp.SensibilidadeMic = sensibilidade.Value; ConfiguracaoApp.NotificarAlteracao(); }; vStack.Children.Add(sensibilidade);
-        vStack.Children.Add(new TextBlock { Text = "Voz e microfone", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 10) });
-
-        var vozRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        var btnTestVoz = new Button { Content = "Testar voz", Style = (Style)Application.Current.Resources["BotaoPrimario"], Padding = new Thickness(16, 7, 16, 7) };
-        btnTestVoz.Click += (_, _) => Falar($"Olá {ConfiguracaoApp.NomeUsuario}! Esta é a voz selecionada para o Jarvis.");
-        DockPanel.SetDock(btnTestVoz, Dock.Right);
-        vozRow.Children.Add(btnTestVoz);
-        vozRow.Children.Add(new TextBlock { Text = "Piper · voz local, sem assinatura", FontSize = 13, Foreground = (Brush)Application.Current.Resources["TextoGelo"], VerticalAlignment = VerticalAlignment.Center });
-        vStack.Children.Add(vozRow);
-        var vozes = new ComboBox { Margin = new Thickness(0, 6, 0, 10), MinHeight = 32 };
-        var modelos = new[] { ("Faber · PT-BR", "pt_BR-faber-medium.onnx"), ("Cadu · PT-BR", "pt_BR-cadu-medium.onnx"), ("Edresson · PT-BR", "pt_BR-edresson-low.onnx") };
-        foreach (var (nome, arquivo) in modelos) vozes.Items.Add(new ComboBoxItem { Content = nome, Tag = arquivo, IsSelected = ConfiguracaoApp.ModeloVoz == arquivo });
-        vozes.SelectionChanged += (_, _) =>
-        {
-            if (vozes.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); }
-        };
-        vStack.Children.Add(vozes);
-        vStack.Children.Add(new TextBlock { Text = "Velocidade da fala · 0,7× a 1,3×", Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
-        var velocidade = new Slider { Minimum = .7, Maximum = 1.3, Value = ConfiguracaoApp.VelocidadeVoz, TickFrequency = .05, IsSnapToTickEnabled = true, Margin = new Thickness(0, 8, 0, 12) };
-        velocidade.ValueChanged += (_, _) => { ConfiguracaoApp.VelocidadeVoz = velocidade.Value; ConfiguracaoApp.NotificarAlteracao(); };
-        vStack.Children.Add(velocidade);
-
-        cardVoz.Child = vStack;
-        stack.Children.Add(cardVoz);
-
-        // 4. INTELIGÊNCIA ARTIFICIAL
-        var cardIa = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var iaStack = new StackPanel();
-        iaStack.Children.Add(new TextBlock { Text = "Assistente local · sem chave de IA", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 8) });
-        iaStack.Children.Add(new TextBlock { Text = "Abra e feche aplicativos, controle a música, consulte a hora e faça cálculos simples. Tudo no seu PC, sem Ollama ou assinatura. E-mails usam sua conexão autorizada com o Google. Conversa geral com IA não está incluída neste modo.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
-        iaStack.Children.Add(new TextBlock { Text = "Experimente: Jarvis, abra a calculadora. Ou pressione Ctrl+Espaço e diga o comando.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Foreground = (Brush)Application.Current.Resources["TextoGelo"] });
-        cardIa.Child = iaStack;
-        stack.Children.Add(cardIa);
-
-        // 5. APARÊNCIA E COMPORTAMENTO
-        var cardApar = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var aStack = new StackPanel();
-        aStack.Children.Add(new TextBlock { Text = "Aparência e comportamento", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 10) });
-
-        void AddToggle(string titulo, string sub, bool checado, Action<bool> onToggle)
-        {
-            var d = new DockPanel { Margin = new Thickness(0, 4, 0, 8) };
-            var chk = new CheckBox { IsChecked = checado, VerticalAlignment = VerticalAlignment.Center };
-            chk.Click += (_, _) => onToggle(chk.IsChecked == true);
-            DockPanel.SetDock(chk, Dock.Right);
-            d.Children.Add(chk);
-
-            var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = titulo, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = (Brush)Application.Current.Resources["TextoGelo"] });
-            sp.Children.Add(new TextBlock { Text = sub, FontSize = 11, Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
-            d.Children.Add(sp);
-            aStack.Children.Add(d);
+        var tabs = new TabControl();
+        container.Children.Add(tabs);
+        StackPanel Tab(string title) {
+            var panel = new StackPanel { Margin = new Thickness(16) };
+            tabs.Items.Add(new TabItem { Header = title, Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+            return panel;
         }
-
-        AddToggle("Iniciar o Jarvis com o Windows", "Abre automaticamente em segundo plano ao ligar o PC", ConfiguracaoApp.IniciarComWindows, v =>
-        {
-            ConfiguracaoApp.ConfigurarInicializacaoAutomatica(v);
-            MostrarToast($"Inicialização com o Windows {(v ? "ativada" : "desativada")}.");
-        });
-
-        AddToggle("Palavra de ativação “Jarvis”", "Ouvir continuamente mesmo com a janela em segundo plano", ConfiguracaoApp.WakeWordAtiva, v => { ConfiguracaoApp.WakeWordAtiva = v; ConfiguracaoApp.NotificarAlteracao(); });
-
-        AddToggle("Reduzir animações", "Mantém o núcleo 3D estático", ConfiguracaoApp.ReduzirAnimacoes, v => { ConfiguracaoApp.ReduzirAnimacoes = v; ConfiguracaoApp.NotificarAlteracao(); });
-        AddToggle("Modo econômico", "Pausa a animação 3D e reduz a atualização do dock", ConfiguracaoApp.ModoEconomico, v =>
-        {
-            ConfiguracaoApp.ModoEconomico = v;
-            ConfiguracaoApp.NotificarAlteracao();
-            MostrarToast($"Modo econômico {(v ? "ativado" : "desativado")}.");
-        });
-
-        cardApar.Child = aStack;
-        stack.Children.Add(cardApar);
-
-        scroll.Content = stack;
-        container.Children.Add(scroll);
+        void Toggle(StackPanel panel, string name, bool value, Action<bool> set) {
+            var check = new CheckBox { Content = name, IsChecked = value, Margin = new Thickness(0, 10, 0, 10) };
+            check.Click += (_, _) => { set(check.IsChecked == true); ConfiguracaoApp.NotificarAlteracao(); };
+            panel.Children.Add(check);
+        }
+        void Link(StackPanel panel, string name, PageType page) {
+            var button = new Button { Content = name, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 5, 0, 5) };
+            button.Click += (_, _) => Navegar(page); panel.Children.Add(button);
+        }
+        var general = Tab("Geral");
+        var name = new TextBox { Text = ConfiguracaoApp.NomeUsuario, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 220 };
+        general.Children.Add(new TextBlock { Text = "Nome", Margin = new Thickness(0, 0, 0, 6) }); general.Children.Add(name);
+        var save = new Button { Content = "Salvar nome", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 12) };
+        save.Click += (_, _) => { var n = name.Text.Trim(); if (n.Length == 0) return; ConfiguracaoApp.NomeUsuario = n; ConfiguracaoApp.IniciaisUsuario = n.Length > 1 ? n[..2].ToUpperInvariant() : n.ToUpperInvariant(); ConfiguracaoApp.NotificarAlteracao(); MostrarToast("Nome salvo."); };
+        general.Children.Add(save);
+        Toggle(general, "Iniciar com Windows", ConfiguracaoApp.IniciarComWindows, ConfiguracaoApp.ConfigurarInicializacaoAutomatica);
+        Toggle(general, "Reduzir animações", ConfiguracaoApp.ReduzirAnimacoes, v => ConfiguracaoApp.ReduzirAnimacoes = v);
+        Toggle(general, "Modo econômico", ConfiguracaoApp.ModoEconomico, v => ConfiguracaoApp.ModoEconomico = v);
+        var voice = Tab("Voz");
+        voice.Children.Add(new TextBlock { Text = "Voz de saída", Margin = new Thickness(0, 0, 0, 8) });
+        var voices = new ComboBox { MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 220 };
+        foreach (var (label, file) in new[] { ("Faber", "pt_BR-faber-medium.onnx"), ("Cadu", "pt_BR-cadu-medium.onnx"), ("Edresson", "pt_BR-edresson-low.onnx") })
+            voices.Items.Add(new ComboBoxItem { Content = label, Tag = file, IsSelected = ConfiguracaoApp.ModeloVoz == file });
+        voices.SelectionChanged += (_, _) => { if (voices.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); } };
+        voice.Children.Add(voices);
+        var speed = new Slider { Minimum = .7, Maximum = 1.3, Value = ConfiguracaoApp.VelocidadeVoz, Width = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 12) };
+        speed.ValueChanged += (_, _) => { ConfiguracaoApp.VelocidadeVoz = speed.Value; ConfiguracaoApp.NotificarAlteracao(); };
+        voice.Children.Add(new TextBlock { Text = "Velocidade" }); voice.Children.Add(speed);
+        var test = new Button { Content = "Testar voz", HorizontalAlignment = HorizontalAlignment.Left };
+        test.Click += (_, _) => Falar("Teste de voz do Jarvis."); voice.Children.Add(test);
+        Link(voice, "Recursos de voz", PageType.PreparacaoVoz);
+        var system = Tab("Sistema");
+        Link(system, "Atualizações", PageType.Atualizacoes);
+        Link(system, "Diagnóstico", PageType.Diagnostico);
     }
 }
 
@@ -964,7 +863,7 @@ public static class FabricaPaginas
         PaginaBase p = tipo switch
         {
             PageType.Nucleo => new NucleoPage { AtivarEscutaCallback = ativarEscuta },
-            PageType.Conversa => new ConversaPage { Executar = executarCancelavel ?? ((texto, ct) => executar?.Invoke(texto) ?? Task.FromResult("Executor indisponível.")) },
+
             PageType.ModoJogo => new ModoJogoPage(),
             PageType.Emails => new EmailsPage(),
             PageType.Apps => new AppsPage(),
@@ -972,7 +871,7 @@ public static class FabricaPaginas
             PageType.Agenda => new AgendaPage(),
             PageType.Atualizacoes => new AtualizacoesPage(),
             PageType.ResumoDia => new ResumoDiaPage(),
-            PageType.Rotinas => new RotinasCentralPage(),
+
             PageType.Diagnostico => new DiagnosticoPage(),
             PageType.PreparacaoVoz => new PreparacaoVozPage(),
             PageType.ConversaIa => new IaConfiguracaoPage(),

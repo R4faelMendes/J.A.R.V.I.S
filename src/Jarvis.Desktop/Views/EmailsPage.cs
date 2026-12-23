@@ -34,7 +34,7 @@ public sealed class EmailsPage : PaginaBase
         container.RowDefinitions.Add(new() { Height = GridLength.Auto });
         container.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
         var topo = new StackPanel();
-        topo.Children.Add(Texto("Seus e-mails são lidos no próprio computador. Você autoriza apenas a consulta; nenhuma mensagem é enviada ou apagada."));
+
         var botoes = new WrapPanel();
         _conectar = Botao("Conectar Gmail sem API", ConectarImapAsync, true);
         _sync = Botao("Sincronizar", SincronizarAsync);

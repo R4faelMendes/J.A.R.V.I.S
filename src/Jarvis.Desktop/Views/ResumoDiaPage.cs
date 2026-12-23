@@ -11,7 +11,6 @@ public sealed class ResumoDiaPage : PaginaBase
     protected override void Montar(Grid container)
     {
         var stack = new StackPanel();
-        stack.Children.Add(DiagnosticoPage.Label("Compromissos pendentes de hoje e até cinco assuntos não lidos. Consulta sob demanda; os dados não são enviados à IA."));
         var atualizar = new Button { Content = "Gerar / atualizar resumo", HorizontalAlignment = HorizontalAlignment.Left };
         var texto = DiagnosticoPage.Label("Clique para consultar suas fontes.");
         atualizar.Click += async (_, _) => { atualizar.IsEnabled = false; try { texto.Text = await ServicosAplicacao.ResumoDia.GerarAsync(_vida.Token); } catch (OperationCanceledException) { } catch (Exception ex) { texto.Text = ex.Message; } finally { atualizar.IsEnabled = true; } };

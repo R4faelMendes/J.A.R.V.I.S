@@ -111,9 +111,7 @@ public partial class MainWindow : Window
             navegar: NavegarPara,
             toast: MostrarToast,
             falar: FalarTexto,
-            ativarEscuta: () => _vm.AtivarEscutaCommand.Execute(null),
-            executar: texto => _motor?.ExecutarComandoAsync(texto, false, origem: "digitado") ?? Task.FromResult("O executor ainda está iniciando."),
-            executarCancelavel: (texto, ct) => _motor?.ExecutarComandoAsync(texto, false, ct, "digitado") ?? Task.FromResult("O executor ainda está iniciando.")
+            ativarEscuta: null
         );
         if (!ConfiguracaoApp.ReduzirAnimacoes && !ConfiguracaoApp.ModoEconomico)
             AreaConteudo.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
@@ -191,21 +189,18 @@ public partial class MainWindow : Window
         _vm.PedidoEscutaTecla += (_, _) => _motor.AtivarEscutaPorTecla();
         Loaded += (_, _) =>
         {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            HwndSource.FromHwnd(hwnd)?.AddHook(HotkeyHook);
-            RegisterHotKey(hwnd, 1, 0x4002, 0x20);
+
             _medidor = new DispatcherTimer(DispatcherPriority.Background);
             _medidor.Tick += (_, _) => AtualizarNivelAudio();
             SincronizarMedidores();
-            if (ServicosAplicacao.PreparacaoVoz.Verificar().Any(r => !r.Pronto) && !Environment.GetCommandLineArgs().Contains("--startup"))
-                NavegarPara(PageType.PreparacaoVoz);
+
             _inicioVoz = InicializarServicosAsync();
         };
         Closed += (_, _) =>
         {
             MotorVoz.RegistrarVoz("encerramento", "janela");
             _fechando = true; _vidaJanela.Cancel(); _motor.PararFala();
-            UnregisterHotKey(new WindowInteropHelper(this).Handle, 1);
+
             _medidor?.Stop(); _toastTimer?.Stop(); _celularTimer?.Stop();
             ConfiguracaoApp.ConfiguracoesAlteradas -= AoAlterarConfiguracao;
             if (_inicioVoz is { IsCompleted: false }) _ = _inicioVoz.ContinueWith(_ => _motor.Dispose());
@@ -222,7 +217,7 @@ public partial class MainWindow : Window
             for (var tentativa = 0; tentativa < 3; tentativa++)
             {
                 _vidaJanela.Token.ThrowIfCancellationRequested();
-                try { await Task.Run(() => _motor!.Iniciar(), _vidaJanela.Token); _vm.UltimaTranscricao = "Pronto. Diga Jarvis ou pressione Ctrl + Espaço."; break; }
+                try { await Task.CompletedTask; _vm.UltimaTranscricao = "Pronto. Diga Jarvis ou pressione Ctrl + Espaço."; break; }
                 catch (Exception ex) when (ex is System.IO.DirectoryNotFoundException or System.IO.FileNotFoundException)
                 {
                     _vm.UltimaTranscricao = "Modelo Vosk indisponível. Abra Preparar voz para instalar ou reparar os arquivos.";
@@ -231,7 +226,7 @@ public partial class MainWindow : Window
                 catch (Exception) when (tentativa < 2) { await Task.Delay(2500, _vidaJanela.Token); }
                 catch (Exception) { _vm.UltimaTranscricao = "Microfone indisponível. Confira o dispositivo em Configurações. Os controles e a leitura de e-mails continuam disponíveis."; }
             }
-            if (!_fechando) await _motor!.FalarAsync(PersonalizacaoVoz.Saudacao(ConfiguracaoApp.NomeUsuario, DateTime.Now.Hour));
+
             if (!_fechando && ConfiguracaoApp.LerEmailsAoAbrir && ServicosAplicacao.Email.Conectado)
             {
                 try

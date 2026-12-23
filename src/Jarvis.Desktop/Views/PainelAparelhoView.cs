@@ -15,12 +15,13 @@ public sealed class PainelAparelhoView : Border
     private readonly TextBlock _batteryValue = Text("—", 36), _batteryState = Text("Aguardando leitura do Android", 12), _storage = Text("—", 21), _storageSub = Text("Espaço livre do aparelho", 12), _network = Text("—", 21), _networkSub = Text("Conexão do aparelho", 12);
     private readonly TextBlock _online = Text("AGUARDANDO CELULAR", 11);
     private readonly TextBlock _controle = Text("Para usar mouse e teclado, ative Jarvis em Acessibilidade no Android uma vez.", 12);
+    private Expander? _mirrorPanel;
     private ImagemAparelho? _frame;
     private readonly TextBlock _status = Text("Aguardando dados reais do aparelho.", 12);
     private readonly TextBlock _espelho = Text("No celular: Mais → Meu aparelho → Autorizar e mostrar tela no PC.", 13);
-    private readonly Image _image = new() { Height = 440, Stretch = Stretch.Uniform, Visibility = Visibility.Collapsed };
+    private readonly Image _image = new() { Height = 220, Stretch = Stretch.Uniform, Visibility = Visibility.Collapsed };
     private readonly Button _find = Button("Encontrar celular"), _mute = Button("Parar som"), _stop = Button("Parar espelhamento"), _large = Button("Ampliar tela");
-    private readonly ProgressBar _battery = new() { Height = 7, Maximum = 100, Margin = new Thickness(0, 12, 0, 0), Background = new SolidColorBrush(Color.FromRgb(22, 48, 65)), Foreground = Brushes.Turquoise };
+    private readonly ProgressBar _battery = new() { Height = 7, Maximum = 100, Margin = new Thickness(0, 12, 0, 0), Background = new SolidColorBrush(Color.FromRgb(22, 48, 65)), Foreground = Brushes.LimeGreen };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private string _ids = "";
     private DateTimeOffset _last;
@@ -28,25 +29,28 @@ public sealed class PainelAparelhoView : Border
     private Window? _viewer;
     private Image? _largeImage;
     private int _ticks;
-    private static TextBlock Text(string value, double size) => new() { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(194, 220, 235)), Margin = new Thickness(0, 5, 0, 5) };
+    private static TextBlock Text(string value, double size) => new() { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(220, 220, 220)), Margin = new Thickness(0, 5, 0, 5) };
     private static Button Button(string title) => new() { Content = title, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(14, 8, 14, 8) };
     public PainelAparelhoView(ICentralAparelhos central)
     {
-        _central = central; CornerRadius = new(16); Padding = new(20); Margin = new(0, 0, 0, 24);
-        Background = new SolidColorBrush(Color.FromRgb(7, 25, 37)); BorderBrush = new SolidColorBrush(Color.FromRgb(35, 67, 89)); BorderThickness = new(1);
+        _central = central; CornerRadius = new(16); Padding = new(14); Margin = new(0);
+        Background = new SolidColorBrush(Color.FromRgb(12, 12, 12)); BorderBrush = new SolidColorBrush(Color.FromRgb(45, 45, 45)); BorderThickness = new(1);
         var root = new StackPanel();
         var heading = new DockPanel(); DockPanel.SetDock(_online, Dock.Right); heading.Children.Add(_online);
-        var name = new StackPanel { Orientation = Orientation.Horizontal }; name.Children.Add(Icones.Criar("smartphone", 24, Brushes.DeepSkyBlue)); var title = Text("Seu celular", 24); title.Margin = new Thickness(12, 0, 0, 0); name.Children.Add(title); heading.Children.Add(name); root.Children.Add(heading);
+        var name = new StackPanel { Orientation = Orientation.Horizontal }; name.Children.Add(Icones.Criar("smartphone", 24, Brushes.LimeGreen)); var title = Text("Seu celular", 24); title.Margin = new Thickness(12, 0, 0, 0); name.Children.Add(title); heading.Children.Add(name); root.Children.Add(heading);
         _select.Margin = new Thickness(0, 14, 0, 5); root.Children.Add(_select); root.Children.Add(_info);
         var cards = new Grid { Margin = new Thickness(0, 14, 0, 14) }; for (var i = 0; i < 3; i++) cards.ColumnDefinitions.Add(new ColumnDefinition());
         void Card(int column, string icon, string label, TextBlock value, TextBlock detail, ProgressBar? progress = null)
         {
-            var stack = new StackPanel(); var caption = new StackPanel { Orientation = Orientation.Horizontal }; caption.Children.Add(Icones.Criar(icon, 19, Brushes.DeepSkyBlue)); var text = Text(label, 12); text.Margin = new Thickness(9, 0, 0, 8); caption.Children.Add(text); stack.Children.Add(caption); stack.Children.Add(value); stack.Children.Add(detail); if (progress is not null) stack.Children.Add(progress);
-            var card = new Border { Child = stack, Background = new SolidColorBrush(Color.FromRgb(4, 17, 28)), BorderBrush = new SolidColorBrush(Color.FromRgb(27, 51, 69)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(17), Margin = new Thickness(column == 0 ? 0 : 6, 0, column == 2 ? 0 : 6, 0) }; Grid.SetColumn(card, column); cards.Children.Add(card);
+            var stack = new StackPanel(); var caption = new StackPanel { Orientation = Orientation.Horizontal }; caption.Children.Add(Icones.Criar(icon, 19, Brushes.LimeGreen)); var text = Text(label, 12); text.Margin = new Thickness(9, 0, 0, 8); caption.Children.Add(text); stack.Children.Add(caption); stack.Children.Add(value); stack.Children.Add(detail); if (progress is not null) stack.Children.Add(progress);
+            var card = new Border { Child = stack, Background = new SolidColorBrush(Color.FromRgb(16, 16, 16)), BorderBrush = new SolidColorBrush(Color.FromRgb(42, 42, 42)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(17), Margin = new Thickness(column == 0 ? 0 : 6, 0, column == 2 ? 0 : 6, 0) }; Grid.SetColumn(card, column); cards.Children.Add(card);
         }
         Card(0, "battery", "BATERIA", _batteryValue, _batteryState, _battery); Card(1, "hard-drive", "ARMAZENAMENTO", _storage, _storageSub); Card(2, "wifi", "CONEXÃO", _network, _networkSub); root.Children.Add(cards); root.Children.Add(_status);
         var actions = new WrapPanel { Margin = new(0, 12, 0, 8) }; actions.Children.Add(_find); actions.Children.Add(_mute); actions.Children.Add(_stop); actions.Children.Add(_large); root.Children.Add(actions);
-        root.Children.Add(_espelho); root.Children.Add(_controle); root.Children.Add(Navegacao()); root.Children.Add(_image); Child = root; ConectarControle(_image);
+        var help = new Expander { Header = "Espelhamento e controle", Margin = new Thickness(0, 8, 0, 0) };
+        var mirror = new StackPanel();
+        mirror.Children.Add(_espelho); mirror.Children.Add(_controle); mirror.Children.Add(Navegacao()); mirror.Children.Add(_image);
+        help.Content = mirror; _mirrorPanel = help; root.Children.Add(help); Child = root; ConectarControle(_image);
         void Do(Action<string> action) { if (_select.SelectedItem is not AparelhoPainel a) return; try { action(a.Id); Atualizar(); } catch (Exception ex) { _status.Text = ex.Message; } }
         _find.Click += (_, _) => Do(_central.Encontrar); _mute.Click += (_, _) => Do(_central.Silenciar); _stop.Click += (_, _) => Do(_central.PararEspelho);
         _large.Click += (_, _) => Ampliar(); _select.SelectionChanged += (_, _) => { _viewer?.Close(); LimparQuadro(); Atualizar(); };
@@ -90,9 +94,9 @@ public sealed class PainelAparelhoView : Border
         _battery.Value = d.Bateria ?? 0;
         _info.Text = $"{d.Modelo} · {d.Sistema}";
         _batteryValue.Text = d.Bateria is { } b ? b + "%" : "—"; _batteryState.Text = d.Bateria is null ? "Android não enviou a leitura" : (d.Carregando == true ? "Conectado ao carregador" : d.Carregando == false ? "Usando a bateria" : "Estado de carga indisponível");
-        _battery.Foreground = d.Bateria <= 20 ? Brushes.Orange : Brushes.Turquoise;
+        _battery.Foreground = d.Bateria <= 20 ? Brushes.Orange : Brushes.LimeGreen;
         _storage.Text = Gb(d.ArmazenamentoLivre); _storageSub.Text = "livres de " + Gb(d.ArmazenamentoTotal); _network.Text = d.Conexao; _networkSub.Text = "Conexão direta com o Jarvis";
-        _online.Text = device.Online ? "● ONLINE" : "● OFFLINE"; _online.Foreground = device.Online ? Brushes.Turquoise : Brushes.SlateGray;
+        _online.Text = device.Online ? "● ONLINE" : "● OFFLINE"; _online.Foreground = device.Online ? Brushes.LimeGreen : Brushes.SlateGray;
         _info.Text += device.Online ? "" : " · última leitura " + device.Visto.ToLocalTime().ToString("HH:mm:ss");
         _status.Text = device.Localizacao;
         _controle.Text = !d.ControleSuportado ? "Este instalador permite visualizar a tela. O controle do celular pelo PC não está incluído porque exige Acessibilidade." : d.ControleAtivo ? device.Controle + " Clique na imagem para usar mouse e teclado." : "No Android: Mais → Meu aparelho → Configurar mouse e teclado. Ative Jarvis em Acessibilidade uma vez.";
@@ -108,6 +112,7 @@ public sealed class PainelAparelhoView : Border
             _espelho.Text = "Tela do celular ao vivo · visualização sem áudio. Use Parar espelhamento para encerrar.";
             if (_last == frame.Instante && _frameDevice == a.Id) return;
             using var stream = new MemoryStream(frame.Jpeg, false); var image = new BitmapImage(); image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.DecodePixelWidth = Math.Min(frame.Largura, 1280); image.StreamSource = stream; image.EndInit(); image.Freeze();
+            if (_mirrorPanel is not null) _mirrorPanel.IsExpanded = true;
             _frame = frame; _image.Source = image; _image.Visibility = Visibility.Visible; if (_largeImage is not null) _largeImage.Source = image; _last = frame.Instante; _frameDevice = a.Id;
         }
         catch { LimparQuadro(); _espelho.Text = "Quadro indisponível. Reinicie o compartilhamento no telefone."; }

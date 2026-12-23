@@ -12,7 +12,6 @@ public sealed class AtualizacoesPage : PaginaBase
     {
         var servico = ServicosAplicacao.Atualizador; var stack = new StackPanel();
         stack.Children.Add(DiagnosticoPage.Label("Versão instalada: " + servico.VersaoAtual));
-        stack.Children.Add(DiagnosticoPage.Label("Consulta a distribuição oficial no GitHub. O download é validado por SHA-256; a instalação e o reinício só começam quando você confirmar. Suas configurações e modelos locais são preservados."));
         var status = DiagnosticoPage.Label("Verifique quando quiser procurar uma nova versão.");
         var check = new Button { Content = "Verificar atualização", HorizontalAlignment = HorizontalAlignment.Left };
         var download = new Button { Content = "Baixar versão", IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left };

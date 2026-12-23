@@ -45,7 +45,7 @@ public sealed class InterfaceSmokeTest
                 while (raiz is not null && !File.Exists(Path.Combine(raiz.FullName, "Jarvis.sln"))) raiz = raiz.Parent;
                 var pasta = Path.Combine(raiz!.FullName, "artifacts", "preview"); Directory.CreateDirectory(pasta);
                 VerificarSeletorData(app, pasta);
-                foreach (var tipo in new[] { PageType.Nucleo, PageType.Conversa, PageType.Rotinas, PageType.PreparacaoVoz, PageType.ConversaIa, PageType.Atualizacoes, PageType.ResumoDia, PageType.Diagnostico, PageType.Apps, PageType.Emails, PageType.Configuracoes, PageType.ModoJogo, PageType.Agenda, PageType.Seguranca, PageType.Celular })
+                foreach (var tipo in new[] { PageType.Nucleo, PageType.PreparacaoVoz, PageType.ConversaIa, PageType.Atualizacoes, PageType.ResumoDia, PageType.Diagnostico, PageType.Apps, PageType.Emails, PageType.Configuracoes, PageType.ModoJogo, PageType.Agenda, PageType.Seguranca, PageType.Celular })
                 {
                     var page = FabricaPaginas.Criar(tipo);
                     page.Width = 1180; page.Height = 680;
@@ -99,8 +99,8 @@ public sealed class InterfaceSmokeTest
                     using var file = File.Create(Path.Combine(pasta, tipo + ".png")); png.Save(file);
                     if (tipo == PageType.Nucleo) {
                         page.Width = 760; page.Height = 900; host.Width = 760; host.Height = 900; host.Measure(new Size(760, 900)); host.Arrange(new Rect(0, 0, 760, 900)); host.UpdateLayout();
-                        var header = Descendentes(page).OfType<TextBlock>().Single(t => t.Text == "E-MAILS");
-                        var right = Descendentes(page).OfType<TextBlock>().Single(t => t.Text == "VER CAIXA ↗");
+                        var header = Descendentes(page).OfType<TextBlock>().First(t => t.Text == "Aplicativos");
+                        var right = Descendentes(page).OfType<TextBlock>().First(t => t.Text == "Dispositivos");
                         Assert.True(header.TranslatePoint(new Point(0, 0), page).X >= 0);
                         Assert.True(right.TranslatePoint(new Point(right.ActualWidth, 0), page).X <= 760);
                         var narrow = new RenderTargetBitmap(760, 900, 96, 96, PixelFormats.Pbgra32); narrow.Render(host);
@@ -215,17 +215,18 @@ public sealed class InterfaceSmokeTest
                     var dock = (Jarvis.Desktop.Views.SidebarControl)shell.FindName("BarraLateral");
                     var dockLabels = Descendentes(dock).OfType<TextBlock>().ToArray();
                     File.WriteAllLines(Path.Combine(pasta,"Mark-IV-dock.txt"),dockLabels.Select(t => $"{t.Text}: {t.ActualWidth}x{t.ActualHeight} {t.Foreground} {t.Visibility}"));
-                    Assert.Equal(11,dockLabels.Length); Assert.All(dockLabels, t => Assert.True(t.ActualWidth > 0 && t.ActualHeight > 0 && t.Foreground is not null));
+                    Assert.Equal(9,dockLabels.Length); Assert.All(dockLabels, t => Assert.True(t.ActualWidth > 0 && t.ActualHeight > 0 && t.Foreground is not null));
                     var mark = new RenderTargetBitmap(1440,900,96,96,PixelFormats.Pbgra32); mark.Render(visual); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(mark)); using (var file = File.Create(Path.Combine(pasta,"Mark-IV-PC.png"))) encoder.Save(file);
                     Assert.Equal((nint)2, Hit(new Point(220, 42))); // HTCAPTION: título e barra vazia arrastáveis.
                     Assert.Null(shell.FindName("BuscaComando"));
                     Assert.DoesNotContain(Descendentes(shell).OfType<Button>(), b => b.Content is string content && content.Contains("Abrir conversa"));
                     Assert.Contains(dockLabels, t => t.Text == "Modo jogo");
+                    Assert.DoesNotContain(dockLabels, t => t.Text is "Comandos" or "Rotinas");
                     var voz = (Border)shell.FindName("BarraVoz");
                     var key = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(shell), 0, System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent };
                     shell.RaiseEvent(key); shell.UpdateLayout();
                     var bottom = voz.TranslatePoint(new Point(0, voz.ActualHeight), shell);
-                    Assert.True(bottom.Y <= shell.ActualHeight && voz.ActualWidth > 300, "Barra de voz deve caber inteira em F11.");
+                    Assert.Equal(Visibility.Collapsed, voz.Visibility);
                     shell.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(shell), 0, System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
                 }
                 finally { shell.Close(); TemasJarvis.Sincronizar(beforeShellTheme); }

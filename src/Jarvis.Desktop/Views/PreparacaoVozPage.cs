@@ -17,7 +17,6 @@ public sealed class PreparacaoVozPage : PaginaBase
     {
         var servico = ServicosAplicacao.PreparacaoVoz;
         var stack = new StackPanel();
-        stack.Children.Add(DiagnosticoPage.Label("1. Escolha o microfone em Configurações.  2. Instale os recursos.  3. Teste a voz e a transcrição. Downloads oficiais de aproximadamente 200 MB; os modelos funcionam localmente depois da instalação."));
         var config = new Button { Content = "Escolher microfone", HorizontalAlignment = HorizontalAlignment.Left };
         config.Click += (_, _) => Navegar(PageType.Configuracoes); stack.Children.Add(config);
         var lista = new StackPanel { Margin = new Thickness(0, 16, 0, 12) }; stack.Children.Add(lista);

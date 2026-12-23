@@ -11,7 +11,6 @@ public sealed class IaConfiguracaoPage : PaginaBase
     {
         var servico = ServicosAplicacao.ConversaIa; var p = servico.Preferencias;
         var stack = new StackPanel();
-        stack.Children.Add(DiagnosticoPage.Label("Comandos do computador continuam locais e validados. Ao ativar, perguntas não reconhecidas podem ser enviadas ao provedor configurado. Agenda, e-mails e histórico não são enviados automaticamente. Serviços podem cobrar conforme sua conta. Limite local: 20 tentativas/dia, incluindo fallback."));
         var ativa = new CheckBox { Content = "Permitir envio das minhas perguntas aos provedores configurados", IsChecked = p.Ativa, Margin = new Thickness(0, 8, 0, 16) }; stack.Children.Add(ativa);
         var modelos = new List<TextBox>();
         foreach (var (nome, valor) in new[] { ("Modelo Gemini", p.Gemini), ("Modelo Groq", p.Groq), ("Modelo OpenRouter", p.OpenRouter) }) {
@@ -30,7 +29,6 @@ public sealed class IaConfiguracaoPage : PaginaBase
             catch (Exception ex) { status.Text = ex.Message; }
         };
         stack.Children.Add(salvar); stack.Children.Add(status);
-        var abrir = new Button { Content = "Abrir central de comandos", HorizontalAlignment = HorizontalAlignment.Left }; abrir.Click += (_, _) => Navegar(PageType.Conversa); stack.Children.Add(abrir);
         container.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
     }
 }

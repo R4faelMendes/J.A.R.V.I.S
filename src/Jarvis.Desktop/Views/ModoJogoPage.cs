@@ -42,7 +42,6 @@ public sealed class ModoJogoPage : PaginaBase
             static string Quote(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
             try { var lines = new List<string> { "instante;sensor;valor;unidade" }; foreach (var sample in _registro) foreach (var sensor in sample.Sensores) lines.Add($"{sample.Instante:O};{Quote(sensor.Nome)};{sensor.Valor?.ToString(System.Globalization.CultureInfo.InvariantCulture)};{Quote(sensor.Unidade)}"); System.IO.File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); MostrarToast("Sessão exportada."); } catch (Exception ex) { MostrarToast(ex.Message); }
         };
-        stack.Children.Add(DiagnosticoPage.Label("HUD para jogos em janela ou sem bordas. FPS e frametime exigem uma fonte de quadros compatível; valores ausentes aparecem como —. Ajustes de clock e tensão não são expostos sem suporte validado do driver."));
         _fans = new StackPanel(); stack.Children.Add(CriarCardVidro("Ventilação da GPU", _fans));
         _fans.Children.Add(DiagnosticoPage.Label("Procurando controles de ventoinha disponibilizados pelo hardware…"));
     }
@@ -70,11 +69,13 @@ public sealed class ModoJogoPage : PaginaBase
     {
         IModoJogo jogo = ServicosAplicacao.Jogo;
         var stack = new StackPanel();
-        Monitor(stack);
-        stack.Children.Add(DiagnosticoPage.Label("Ativa o alto desempenho disponível no Windows e reduz o consumo do Jarvis. Selecione os apps indesejados para fechar; processos do sistema, jogos e ferramentas de trabalho ficam protegidos. Salve seu trabalho antes de ativar."));
+        var monitor = new StackPanel();
+        Monitor(monitor);
+        var tabs = new TabControl();
+        tabs.Items.Add(new TabItem { Header = "Controle", Content = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+        tabs.Items.Add(new TabItem { Header = "Sensores", Content = new ScrollViewer { Content = monitor, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
         var discreto = new CheckBox { Content = "Modo discreto: silenciar voz e avisos e reduzir animações", IsChecked = ConfiguracaoApp.ModoDiscretoJogo, IsEnabled = !jogo.Ativo, Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 8, 0, 8) };
         discreto.Click += (_, _) => { ConfiguracaoApp.ModoDiscretoJogo = discreto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); }; stack.Children.Add(discreto);
-        stack.Children.Add(DiagnosticoPage.Label("Prévia: economia ligada; com modo discreto, voz e avisos ficam silenciosos e animações são reduzidas. Ao sair, cada ajuste anterior é restaurado. Comandos e confirmações continuam visíveis."));
         var status = DiagnosticoPage.Label(jogo.Ativo ? "Modo de jogo ativo." : "Modo de jogo desativado."); stack.Children.Add(status);
         var list = new StackPanel(); var selections = new List<CheckBox>();
         void Atualizar() {
@@ -96,7 +97,6 @@ public sealed class ModoJogoPage : PaginaBase
             } catch (Exception ex) { status.Text = "Não foi possível concluir: " + ex.Message; }
             finally { toggle.IsEnabled = true; refresh.IsEnabled = true; }
         };
-        stack.Children.Add(DiagnosticoPage.Label("Ao sair ou encerrar o Jarvis, o plano de energia anterior é restaurado. Apps fechados não são reabertos automaticamente. O modo não altera overclock nem drivers."));
-        container.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        container.Children.Add(tabs);
     }
 }
