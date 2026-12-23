@@ -81,7 +81,7 @@
               <Border Background="{TemplateBinding Background}"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="4"
+                      CornerRadius="12"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
               </Border>
@@ -116,7 +116,7 @@
             <Trigger Property="IsInactive" Value="True"><Setter Property="Opacity" Value="0.45"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Day" Property="Background" Value="#173017"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Day" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Day" Property="BorderThickness" Value="2"/></Trigger>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Day" Property="Background" Value="{DynamicResource AcaoCiano}"/><Setter Property="Foreground" Value="#000000"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Opacity" Value="1"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Day" Property="Background" Value="{DynamicResource AcaoCiano}"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Opacity" Value="1"/></Trigger>
             <Trigger Property="IsBlackedOut" Value="True"><Setter Property="Opacity" Value="0.25"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.25"/></Trigger>
           </ControlTemplate.Triggers>
@@ -199,7 +199,7 @@
         <Setter Property="Background" Value="{DynamicResource PainelVidroFundo}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="22"/>
       </Style>
 
@@ -207,14 +207,14 @@
         <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="14"/>
       </Style>
 
       <!-- Botão Primário (Ciano Arredondado) -->
       <Style x:Key="BotaoPrimario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource AcaoCiano}"/>
-        <Setter Property="Foreground" Value="#000000"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -224,7 +224,7 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Button">
-              <Border Background="{TemplateBinding Background}" CornerRadius="4"
+              <Border Background="{TemplateBinding Background}" CornerRadius="12"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
               </Border>
@@ -251,7 +251,7 @@
               <Border Background="{TemplateBinding Background}"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="4"
+                      CornerRadius="12"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
               </Border>
@@ -277,7 +277,7 @@
               <Border Background="{TemplateBinding Background}"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="4"
+                      CornerRadius="12"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
               </Border>
@@ -302,7 +302,7 @@
               <Border Background="{TemplateBinding Background}"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="4">
+                      CornerRadius="12">
                 <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
               </Border>
             </ControlTemplate>
@@ -338,12 +338,12 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
           <Grid>
             <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
-              <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4"/></ControlTemplate></ToggleButton.Template>
+              <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12"/></ControlTemplate></ToggleButton.Template>
             </ToggleButton>
             <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" Margin="12,6,30,6" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
             <TextBlock Text="⌄" Foreground="{DynamicResource AcaoCiano}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False"/>
             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
-              <Border Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="4" Padding="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+              <Border Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="12" Padding="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                 <ScrollViewer MaxHeight="300" CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
               </Border>
             </Popup>
@@ -379,11 +379,69 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
           <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
             <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
-            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource BordaLinha}" CornerRadius="4" Margin="1"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource BordaLinha}" CornerRadius="12" Margin="1"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
             <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
           </Track>
         </ControlTemplate></Setter.Value></Setter>
         <Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="8"/><Setter Property="Width" Value="Auto"/></Trigger></Style.Triggers>
+      </Style>
+      <Style TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
+        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Item" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <Style TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
+        <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
+      </Style>
+      <Style TargetType="TabControl">
+        <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl">
+          <Grid KeyboardNavigation.TabNavigation="Local">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TabPanel IsItemsHost="True" Margin="0,0,0,10"/>
+            <Border Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="12">
+              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+            </Border>
+          </Grid>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextoNevoa}"/>
+        <Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+          <Border x:Name="Tab" Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <Style TargetType="PasswordBox">
+        <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource AcaoCiano}"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="PasswordBox">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12">
+            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+          </Border>
+        </ControlTemplate></Setter.Value></Setter>
       </Style>
     </ResourceDictionary>
   </Application.Resources>

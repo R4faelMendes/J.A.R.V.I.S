@@ -10,12 +10,12 @@ public static class AudioOrbRenderer
     private static readonly float[] ParadasHalo = [0f, .62f, 1f];
     private static readonly float[] ParadasEsfera = [0f, .64f, 1f];
 
-    public static void Desenhar(SKCanvas canvas, int width, int height, double tempo, double nivel, ReactorState estado)
+    public static void Desenhar(SKCanvas canvas, int width, int height, double tempo, double nivel, ReactorState estado, string? corAcento = null, string? corFundo = null)
     {
         canvas.Clear(SKColors.Transparent); if (width <= 0 || height <= 0) return;
         var size = Math.Min(width, height); var radius = size * .285f;
         var energy = estado is ReactorState.Falando or ReactorState.Ouvindo ? (float)Math.Clamp(double.IsFinite(nivel) ? nivel : 0, 0, 1) : 0;
-        var accent = SKColor.Parse(TemasJarvis.Atual.Acento); var background = SKColor.Parse(TemasJarvis.Atual.Fundo);
+        var accent = SKColor.Parse(corAcento ?? TemasJarvis.Atual.Acento); var background = SKColor.Parse(corFundo ?? TemasJarvis.Atual.Fundo);
         canvas.Save(); canvas.Translate(width * .5f, height * .5f);
         using var paint = new SKPaint { IsAntialias = true };
         using (var halo = SKShader.CreateRadialGradient(SKPoint.Empty, radius * 1.7f, new[] { accent.WithAlpha((byte)(20 + 45 * energy)), accent.WithAlpha((byte)(8 + 16 * energy)), SKColors.Transparent }, ParadasHalo, SKShaderTileMode.Clamp)) {

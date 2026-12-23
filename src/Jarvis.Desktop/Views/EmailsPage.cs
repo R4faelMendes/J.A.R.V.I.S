@@ -22,7 +22,7 @@ public sealed class EmailsPage : PaginaBase
         Unloaded += (_, _) => _vida.Cancel();
     }
     private static TextBlock Texto(string t, int size = 13, string color = "#BBBBBB") => new()
-    { Text = t, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)new BrushConverter().ConvertFromString(color)!, Margin = new Thickness(0, 0, 0, 10) };
+    { Text = t, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources[color == Theme.CianoHolo ? "AcaoCiano" : color == Theme.Gelo ? "TextoGelo" : "TextoNevoa"], Margin = new Thickness(0, 0, 0, 10) };
     private Button Botao(string t, Func<Task> acao, bool primario = false)
     {
         var b = new Button { Content = t, Margin = new Thickness(0, 0, 10, 8), Style = (Style)Application.Current.Resources[primario ? "BotaoPrimario" : "BotaoSecundario"] };

@@ -4,7 +4,14 @@ using System.Windows.Media;
 namespace Jarvis.Desktop.Views;
 internal static class CorTelemetria
 {
-    public static Brush Aplicar(Brush brush) { if (brush is not SolidColorBrush solid) return brush; var c = solid.Color; var rgb = Jarvis.Core.TemasJarvis.Colorir((uint)((c.R << 16) | (c.G << 8) | c.B)); return new SolidColorBrush(Color.FromArgb(c.A, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)); }
+    public static Brush Aplicar(Brush brush)
+    {
+        if (brush is not SolidColorBrush solid) return brush;
+        var c = solid.Color;
+        var key = c.R < 50 && c.G < 100 && c.B < 120 ? "BordaLinha"
+            : c.R > 200 && c.G > 200 && c.B > 200 ? "TextoGelo" : "AcaoCiano";
+        return (Brush)Application.Current.Resources[key];
+    }
 }
 public sealed class TelemetryGauge : FrameworkElement
 {
@@ -13,7 +20,7 @@ public sealed class TelemetryGauge : FrameworkElement
     public Brush Accent { get; set; } = Brushes.DeepSkyBlue;
     protected override void OnRender(DrawingContext dc)
     {
-        var text = new FormattedText(double.IsFinite(Value) ? $"{Value:0}%" : "—", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Light"), 22, Brushes.AliceBlue, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var text = new FormattedText(double.IsFinite(Value) ? $"{Value:0}%" : "—", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Light"), 22, (Brush)Application.Current.Resources["TextoGelo"], VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(text, new Point(0, 0));
         var count = Math.Max(1, (int)(ActualWidth / 6));
         for (var i = 0; i < count; i++) {

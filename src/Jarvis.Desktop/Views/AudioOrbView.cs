@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Jarvis.Core;
+using Jarvis.Desktop.Services;
 using Jarvis.Desktop.Renderers;
 using SkiaSharp.Views.WPF;
 namespace Jarvis.Desktop.Views;
@@ -36,7 +37,7 @@ public sealed class AudioOrbView : Grid
     {
         IsHitTestVisible = false; ClipToBounds = true; Children.Add(_canvas); Children.Add(_fallback);
         _canvas.PaintSurface += (_, e) => {
-            try { AudioOrbRenderer.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel, EstadoVisual); }
+            try { AudioOrbRenderer.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel, EstadoVisual, TemaVisual.Acento, TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#09090B"); }
             catch { _skia = false; _canvas.Visibility = Visibility.Collapsed; _fallback.Visibility = Visibility.Visible; AtualizarDesenho(); }
         };
         _timer.Tick += (_, _) => {
@@ -47,8 +48,8 @@ public sealed class AudioOrbView : Grid
             if (alvo == 0 && _nivel < .004) { _nivel = 0; _timer.Stop(); }
             if (_nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
         };
-        Loaded += (_, _) => { _window = Window.GetWindow(this); if (_window is not null) _window.StateChanged += Mudou; ConfiguracaoApp.ConfiguracoesAlteradas += Mudou; TemasJarvis.Alterado += Mudou; Sincronizar(); };
-        Unloaded += (_, _) => { _timer.Stop(); if (_window is not null) _window.StateChanged -= Mudou; ConfiguracaoApp.ConfiguracoesAlteradas -= Mudou; TemasJarvis.Alterado -= Mudou; _window = null; };
+        Loaded += (_, _) => { _window = Window.GetWindow(this); if (_window is not null) _window.StateChanged += Mudou; ConfiguracaoApp.ConfiguracoesAlteradas += Mudou; TemaVisual.Alterado += Mudou; Sincronizar(); };
+        Unloaded += (_, _) => { _timer.Stop(); if (_window is not null) _window.StateChanged -= Mudou; ConfiguracaoApp.ConfiguracoesAlteradas -= Mudou; TemaVisual.Alterado -= Mudou; _window = null; };
         IsVisibleChanged += (_, _) => Sincronizar();
     }
     private void Mudou(object? s, EventArgs e) => Dispatcher.InvokeAsync(Sincronizar);
@@ -75,8 +76,8 @@ public sealed class AudioOrbView : Grid
         protected override void OnRender(DrawingContext dc)
         {
             var center = new Point(ActualWidth / 2, ActualHeight / 2); var radius = Math.Min(ActualWidth, ActualHeight) * .285;
-            var accent = (Color)ColorConverter.ConvertFromString(TemasJarvis.Atual.Acento);
-            var fundo = (Color)ColorConverter.ConvertFromString(TemasJarvis.Atual.Fundo);
+            var accent = (Color)ColorConverter.ConvertFromString(TemaVisual.Acento);
+            var fundo = (Color)ColorConverter.ConvertFromString(TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#09090B");
             var energia = Estado is ReactorState.Falando or ReactorState.Ouvindo ? Nivel : 0;
             var halo = new RadialGradientBrush(Color.FromArgb(38, accent.R, accent.G, accent.B), Colors.Transparent);
             dc.DrawEllipse(halo, null, center, radius * 1.7, radius * 1.7);

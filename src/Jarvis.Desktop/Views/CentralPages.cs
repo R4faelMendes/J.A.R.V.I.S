@@ -33,7 +33,7 @@ public sealed class DiagnosticoPage : PaginaBase
         };
         container.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
     }
-    internal static TextBlock Label(string text, string color = Theme.Nevoa) => new() { Text = text, Foreground = (Brush)new BrushConverter().ConvertFromString(color)!, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 6), FontSize = 13 };
+    internal static TextBlock Label(string text, string color = Theme.Nevoa) => new() { Text = text, Foreground = (Brush)Application.Current.Resources[color == Theme.VerdeSistema || color == Theme.CianoHolo ? "AcaoCiano" : color == Theme.Ouro ? "CorOuro" : color == Theme.Gelo ? "TextoGelo" : "TextoNevoa"], TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 6), FontSize = 13 };
 }
 
 public sealed class RotinasCentralPage : PaginaBase

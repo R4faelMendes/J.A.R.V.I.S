@@ -824,6 +824,13 @@ public sealed class ConfiguracoesPage : PaginaBase
         var save = new Button { Content = "Salvar nome", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 12) };
         save.Click += (_, _) => { var n = name.Text.Trim(); if (n.Length == 0) return; ConfiguracaoApp.NomeUsuario = n; ConfiguracaoApp.IniciaisUsuario = n.Length > 1 ? n[..2].ToUpperInvariant() : n.ToUpperInvariant(); ConfiguracaoApp.NotificarAlteracao(); MostrarToast("Nome salvo."); };
         general.Children.Add(save);
+        general.Children.Add(new TextBlock { Text = "Tema", Margin = new Thickness(0, 10, 0, 6) });
+        var tema = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left };
+        tema.Items.Add(new ComboBoxItem { Content = "Ultron", Tag = "ultron" });
+        tema.Items.Add(new ComboBoxItem { Content = "Jarvis", Tag = "jarvis" });
+        tema.SelectedIndex = Jarvis.Desktop.Services.TemaVisual.Atual == "jarvis" ? 1 : 0;
+        tema.SelectionChanged += (_, _) => { if (tema.SelectedItem is ComboBoxItem item) Jarvis.Desktop.Services.TemaVisual.Escolher((string)item.Tag); };
+        general.Children.Add(tema);
         Toggle(general, "Iniciar com Windows", ConfiguracaoApp.IniciarComWindows, ConfiguracaoApp.ConfigurarInicializacaoAutomatica);
         Toggle(general, "Reduzir animações", ConfiguracaoApp.ReduzirAnimacoes, v => ConfiguracaoApp.ReduzirAnimacoes = v);
         Toggle(general, "Modo econômico", ConfiguracaoApp.ModoEconomico, v => ConfiguracaoApp.ModoEconomico = v);
@@ -876,7 +883,7 @@ public static class FabricaPaginas
             PageType.PreparacaoVoz => new PreparacaoVozPage(),
             PageType.ConversaIa => new IaConfiguracaoPage(),
             PageType.Celular => new CelularCentralPage(),
-            PageType.Seguranca => new SegurancaPage(),
+
             PageType.Configuracoes => new ConfiguracoesPage(),
             _ => new NucleoPage { AtivarEscutaCallback = ativarEscuta },
         };
