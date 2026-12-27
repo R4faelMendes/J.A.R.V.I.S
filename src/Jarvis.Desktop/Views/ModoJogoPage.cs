@@ -14,10 +14,13 @@ public sealed class ModoJogoPage : PaginaBase
     private TextBlock _hardware = null!;
     private readonly TelemetryTrend _cpu = new(), _gpu = new();
     private bool _busy;
+    private bool _sensoresVisiveis;
+    private Action? _sincronizar;
+    private Button _gravar = null!;
     private JogoHudWindow? _hud;
     private bool _registrando;
     private readonly List<AmostraJogo> _registro = new();
-    public ModoJogoPage() : base("CENTRAL DE DESEMPENHO", "Modo de jogo · monitor e controle") {
+    public ModoJogoPage() : base("CENTRAL DE DESEMPENHO", "Modo de jogo") {
         Loaded += async (_, _) => { _timer.Start(); await Atualizar(); }; _timer.Tick += async (_, _) => await Atualizar(); Unloaded += (_, _) => { _timer.Stop(); _life.Cancel(); };
     }
     private void Monitor(StackPanel stack)
@@ -30,27 +33,38 @@ public sealed class ModoJogoPage : PaginaBase
             var card = CriarCardVidro(conteudo: body); card.Margin = new Thickness(0, 0, 10, 10); card.CornerRadius = new CornerRadius(12); grid.Children.Add(card);
         }
         stack.Children.Add(grid);
+        var legendas = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+        legendas.Children.Add(DiagnosticoPage.Label("CPU · últimas 24 leituras"));
+        legendas.Children.Add(DiagnosticoPage.Label("GPU · últimas 24 leituras"));
+        stack.Children.Add(legendas);
         var graphs = new Grid { Height = 90, Margin = new Thickness(0, 8, 0, 20) }; graphs.ColumnDefinitions.Add(new()); graphs.ColumnDefinitions.Add(new()); _cpu.Margin = new Thickness(0, 0, 12, 0); Grid.SetColumn(_gpu, 1); graphs.Children.Add(_cpu); graphs.Children.Add(_gpu); stack.Children.Add(graphs);
         var hud = new Button { Content = "Abrir HUD de sensores", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) };
         hud.Click += (_, _) => { if (_hud?.IsVisible == true) { _hud.Activate(); return; } _hud = new JogoHudWindow(ServicosAplicacao.InstrumentacaoJogo); _hud.Show(); }; stack.Children.Add(hud);
-        var record = new Button { Content = "Registrar sessão de desempenho", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) }; stack.Children.Add(record);
+        var record = _gravar = new Button { Content = "Registrar sessão de desempenho", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) }; stack.Children.Add(record);
         record.Click += (_, _) => {
             if (!_registrando) { _registro.Clear(); _registrando = true; record.Content = "Parar e exportar CSV"; return; }
-            _registrando = false; record.Content = "Registrar sessão de desempenho";
+
             var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Registro de desempenho (*.csv)|*.csv", FileName = "jarvis-desempenho-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" };
             if (dialog.ShowDialog() != true) return;
             static string Quote(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
-            try { var lines = new List<string> { "instante;sensor;valor;unidade" }; foreach (var sample in _registro) foreach (var sensor in sample.Sensores) lines.Add($"{sample.Instante:O};{Quote(sensor.Nome)};{sensor.Valor?.ToString(System.Globalization.CultureInfo.InvariantCulture)};{Quote(sensor.Unidade)}"); System.IO.File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); MostrarToast("Sessão exportada."); } catch (Exception ex) { MostrarToast(ex.Message); }
+            try { var lines = new List<string> { "instante;sensor;valor;unidade" }; foreach (var sample in _registro) foreach (var sensor in sample.Sensores) lines.Add($"{sample.Instante:O};{Quote(sensor.Nome)};{sensor.Valor?.ToString(System.Globalization.CultureInfo.InvariantCulture)};{Quote(sensor.Unidade)}"); System.IO.File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); _registrando = false; record.Content = "Registrar sessão de desempenho"; MostrarToast("Sessão exportada."); } catch (Exception ex) { MostrarToast(ex.Message); }
         };
         _fans = new StackPanel(); stack.Children.Add(CriarCardVidro("Ventilação da GPU", _fans));
         _fans.Children.Add(DiagnosticoPage.Label("Procurando controles de ventoinha disponibilizados pelo hardware…"));
     }
     private async Task Atualizar()
     {
-        if (_busy || _life.IsCancellationRequested) return; _busy = true;
+        if (_busy || _life.IsCancellationRequested) return;
+        _sincronizar?.Invoke();
+        if (!_registrando && (!_sensoresVisiveis || !IsVisible || Window.GetWindow(this)?.WindowState == WindowState.Minimized)) return;
+        _busy = true;
         try {
             var sample = await ServicosAplicacao.InstrumentacaoJogo.LerAsync(_life.Token); if (_life.IsCancellationRequested) return;
-            if (_registrando && _registro.Count < 3600) _registro.Add(sample);
+            if (_registrando && _registro.Count < 3600)
+            {
+                _registro.Add(sample);
+                _gravar.Content = _registro.Count == 3600 ? "Limite atingido · exportar CSV" : $"Parar e exportar CSV · {_registro.Count} leituras";
+            }
             _hardware.Text = string.IsNullOrWhiteSpace(sample.Hardware) ? "Sensores de CPU/GPU não disponibilizados pelo driver. Contadores do Windows continuam disponíveis." : sample.Hardware;
             SensorJogo? Find(string name) => name switch { "Temperatura GPU" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "°C"), "Clock GPU" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "MHz"), "Ventoinha" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "RPM"), _ => sample.Sensores.FirstOrDefault(s => s.Nome == name) };
             foreach (var (name, label) in _metrics) { var s = Find(name); label.Text = s?.Valor is { } value ? $"{value:0.#} {s.Unidade}" : "—"; }
@@ -74,28 +88,98 @@ public sealed class ModoJogoPage : PaginaBase
         var tabs = new TabControl();
         tabs.Items.Add(new TabItem { Header = "Controle", Content = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
         tabs.Items.Add(new TabItem { Header = "Sensores", Content = new ScrollViewer { Content = monitor, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
-        var discreto = new CheckBox { Content = "Modo discreto: silenciar voz e avisos e reduzir animações", IsChecked = ConfiguracaoApp.ModoDiscretoJogo, IsEnabled = !jogo.Ativo, Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 8, 0, 8) };
-        discreto.Click += (_, _) => { ConfiguracaoApp.ModoDiscretoJogo = discreto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); }; stack.Children.Add(discreto);
-        var status = DiagnosticoPage.Label(jogo.Ativo ? "Modo de jogo ativo." : "Modo de jogo desativado."); stack.Children.Add(status);
-        var list = new StackPanel(); var selections = new List<CheckBox>();
-        void Atualizar() {
-            list.Children.Clear(); selections.Clear();
-            foreach (var app in jogo.ListarCandidatos()) {
-                var check = new CheckBox { Content = $"{app.Nome} · PID {app.Id}", Tag = app.Id, Margin = new Thickness(0, 6, 0, 6) };
-                selections.Add(check); list.Children.Add(check);
-            }
-            if (selections.Count == 0) list.Children.Add(DiagnosticoPage.Label("Nenhum app dispensável encontrado em segundo plano."));
+        tabs.SelectionChanged += async (sender, e) =>
+        {
+            if (e.OriginalSource != tabs) return;
+            _sensoresVisiveis = tabs.SelectedIndex == 1;
+            if (_sensoresVisiveis && IsLoaded) await Atualizar();
+        };
+        var discreto = new CheckBox { Content = "Modo discreto: silenciar voz e avisos e reduzir animações", IsChecked = ConfiguracaoApp.ModoDiscretoJogo, IsEnabled = !jogo.Ativo, Margin = new Thickness(0, 8, 0, 8) };
+        discreto.Click += (_, _) => { ConfiguracaoApp.ModoDiscretoJogo = discreto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); };
+        var topo = new DockPanel();
+        var toggle = new Button { Style = (Style)FindResource("BotaoPrimario"), VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(toggle, Dock.Right);
+        topo.Children.Add(toggle);
+        var resumo = new StackPanel { Margin = new Thickness(0,0,22,0) };
+        var titulo = DiagnosticoPage.Label("", Theme.Gelo);
+        titulo.FontSize = 24;
+        var descricao = DiagnosticoPage.Label("");
+        resumo.Children.Add(titulo);
+        resumo.Children.Add(descricao);
+        topo.Children.Add(resumo);
+        stack.Children.Add(CriarCardVidro(conteudo: topo));
+        var status = DiagnosticoPage.Label("");
+        stack.Children.Add(status);
+        stack.Children.Add(discreto);
+        var lista = new WrapPanel();
+        var opcoes = new List<CheckBox>();
+        var atualizar = new Button { Content = "Atualizar lista", Margin = new Thickness(12,0,0,0) };
+        var contagem = DiagnosticoPage.Label("");
+        var linha = new DockPanel { Margin = new Thickness(0,8,0,12) };
+        DockPanel.SetDock(atualizar, Dock.Right);
+        linha.Children.Add(atualizar);
+        linha.Children.Add(contagem);
+        stack.Children.Add(linha);
+        stack.Children.Add(CriarCardVidro("Aplicativos em segundo plano", lista));
+
+        void Contar()
+        {
+            int marcados = opcoes.Count(c => c.IsChecked == true);
+            contagem.Text = jogo.Ativo ? "Saia do modo de jogo para editar a seleção." :
+                marcados == 0 ? "Nenhum aplicativo será fechado." : $"Processos a fechar ao ativar: {marcados}";
         }
-        Atualizar(); stack.Children.Add(CriarCardVidro("Apps que você autoriza fechar", list));
-        var refresh = new Button { Content = "Atualizar aplicativos", HorizontalAlignment = HorizontalAlignment.Left }; refresh.Click += (_, _) => Atualizar(); stack.Children.Add(refresh);
-        var toggle = new Button { Content = jogo.Ativo ? "Sair do modo de jogo" : "Ativar modo de jogo", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 16, 0, 12), Style = (Style)Application.Current.Resources["BotaoPrimario"] }; stack.Children.Add(toggle);
-        toggle.Click += async (_, _) => {
-            toggle.IsEnabled = false; refresh.IsEnabled = false;
-            try {
-                var result = jogo.Ativo ? await jogo.DesativarAsync() : await jogo.AtivarAsync(selections.Where(c => c.IsChecked == true).Select(c => (int)c.Tag).ToArray());
-                discreto.IsEnabled = !jogo.Ativo; status.Text = result.Mensagem; toggle.Content = jogo.Ativo ? "Sair do modo de jogo" : "Ativar modo de jogo"; Atualizar();
-            } catch (Exception ex) { status.Text = "Não foi possível concluir: " + ex.Message; }
-            finally { toggle.IsEnabled = true; refresh.IsEnabled = true; }
+        void Listar(bool manter)
+        {
+            var anteriores = opcoes.Where(c => manter && c.IsChecked == true).Select(c => (AppSegundoPlano)c.Tag).ToHashSet();
+            lista.Children.Clear();
+            opcoes.Clear();
+            foreach (var app in jogo.ListarCandidatos())
+            {
+                var check = new CheckBox { Content = $"{app.Nome} · {app.Id}", Tag = app,
+                    IsEnabled = !jogo.Ativo, IsChecked = anteriores.Contains(app), MinWidth = 205, Margin = new Thickness(0,4,20,4) };
+                check.Click += (_, _) => Contar();
+                opcoes.Add(check);
+                lista.Children.Add(check);
+            }
+            if (opcoes.Count == 0) lista.Children.Add(DiagnosticoPage.Label("Nenhum aplicativo disponível para fechar."));
+            Contar();
+        }
+        bool? ultimo = null;
+        void Sincronizar()
+        {
+            if (ultimo == jogo.Ativo) return;
+            ultimo = jogo.Ativo;
+            titulo.Text = jogo.Ativo ? "Modo de jogo ativo" : "Modo de jogo desativado";
+            titulo.SetResourceReference(TextBlock.ForegroundProperty, jogo.Ativo ? "AcaoCiano" : "TextoGelo");
+            descricao.Text = jogo.Ativo ? "Windows em alto desempenho. Ao sair, o Jarvis restaura o plano anterior."
+                : "Ao ativar, o Windows prioriza o desempenho e o Jarvis reduz o consumo.";
+            toggle.Content = jogo.Ativo ? "Desativar" : "Ativar modo de jogo";
+            discreto.IsEnabled = !jogo.Ativo;
+            status.Text = "";
+            Listar(false);
+        }
+        _sincronizar = Sincronizar;
+        Sincronizar();
+        atualizar.Click += (_, _) => Listar(true);
+        toggle.Click += async (_, _) =>
+        {
+            var selecionados = opcoes.Where(c => c.IsChecked == true).Select(c => (AppSegundoPlano)c.Tag).ToArray();
+            if (!jogo.Ativo && selecionados.Length > 0)
+            {
+                var nomes = string.Join(", ", selecionados.Select(a => a.Nome).Distinct());
+                if (MessageBox.Show($"Fechar {nomes}? Salve o trabalho antes de continuar.", "Modo de jogo",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            }
+            toggle.IsEnabled = atualizar.IsEnabled = lista.IsEnabled = false;
+            try
+            {
+                var resultado = jogo.Ativo ? await jogo.DesativarAsync() :
+                    await jogo.AtivarAsync(selecionados.Select(a => a.Id).ToArray());
+                Sincronizar();
+                status.Text = resultado.Mensagem;
+            }
+            catch (Exception ex) { status.Text = ex.Message; }
+            finally { toggle.IsEnabled = atualizar.IsEnabled = lista.IsEnabled = true; }
         };
         container.Children.Add(tabs);
     }
