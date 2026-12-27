@@ -127,7 +127,7 @@ public abstract class PaginaBase : UserControl
         {
             Title = titulo,
             Width = 440,
-            Height = 220,
+            SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Background = (Brush)Application.Current.Resources["FundoAbismo"],
             Foreground = (Brush)Application.Current.Resources["TextoGelo"],
@@ -142,13 +142,12 @@ public abstract class PaginaBase : UserControl
         sp.Children.Add(tb);
 
         var bRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var btnOk = new Button { Content = "Confirmar", Style = (Style)Application.Current.Resources["BotaoPrimario"], Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
-        var btnCancel = new Button { Content = "Cancelar", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(16, 8, 16, 8) };
+        var btnOk = new Button { Content = "Confirmar", IsDefault = true, Style = (Style)Application.Current.Resources["BotaoPrimario"], Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
+        var btnCancel = new Button { Content = "Cancelar", IsCancel = true, Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(16, 8, 16, 8) };
 
         string? resultado = null;
         btnOk.Click += (_, _) => { resultado = tb.Text; win.Close(); };
-        btnCancel.Click += (_, _) => { win.Close(); };
-        tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { resultado = tb.Text; win.Close(); } };
+        win.Loaded += (_, _) => { tb.Focus(); tb.SelectAll(); };
 
         bRow.Children.Add(btnCancel);
         bRow.Children.Add(btnOk);
@@ -186,12 +185,12 @@ public sealed class AppsPage : PaginaBase
         };
         var sAppsStack = new StackPanel();
         var sAppsTop = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-        var btnAddApp = new Button { Content = "+ Adicionar app", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(14, 7, 14, 7) };
+        var btnAddApp = new Button { Content = "Adicionar aplicativo", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(14, 7, 14, 7) };
         btnAddApp.Click += (_, _) => MostrarModalAddApp();
         DockPanel.SetDock(btnAddApp, Dock.Right);
         var titApps = new TextBlock { Text = "Aplicativos instalados no seu PC", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"] };
         sAppsTop.Children.Add(btnAddApp);
-        var escolher = new Button { Content = "Escolher meus apps", Margin = new Thickness(0, 0, 10, 0) }; DockPanel.SetDock(escolher, Dock.Right);
+        var escolher = new Button { Content = "Escolher aplicativos", Margin = new Thickness(0, 0, 10, 0) }; DockPanel.SetDock(escolher, Dock.Right);
         escolher.Click += (_, _) => EscolherMeusApps(); sAppsTop.Children.Add(escolher);
         sAppsTop.Children.Add(titApps);
         sAppsStack.Children.Add(sAppsTop);
@@ -242,21 +241,22 @@ public sealed class AppsPage : PaginaBase
                 try
                 {
                     var ids = _selecaoJanelas.Where(x => x.Value.IsChecked == true).Select(x => x.Key).ToArray();
+                    if (ids.Length == 0) { MostrarToast("Selecione as janelas que deseja organizar."); return; }
                     var occupied = ids.Select(id => _posicoesJanelas[id].SelectedIndex - 1).Where(p => p >= 0).ToHashSet();
                     var free = new Queue<int>(Enumerable.Range(0, GradeJanelas.Capacidade(modelo)).Where(p => !occupied.Contains(p)));
                     var positions = ids.Select(id => _posicoesJanelas[id].SelectedIndex > 0 ? _posicoesJanelas[id].SelectedIndex - 1 : free.Count > 0 ? free.Dequeue() : -1).ToArray();
                     var resultado = _janelas.Organizar(new(modelo, (_monitorLayout.SelectedItem as MonitorInfo)?.Id, ids, positions));
-                    MostrarToast($"{resultado.Movidas} janelas organizadas." + (resultado.Avisos.Count > 0 ? " " + string.Join(" ", resultado.Avisos) : ""));
+                    MostrarToast((resultado.Movidas == 1 ? "Uma janela organizada." : $"{resultado.Movidas} janelas organizadas.") + (resultado.Avisos.Count > 0 ? " " + string.Join(" ", resultado.Avisos) : ""));
                 }
                 catch (Exception ex) { MostrarToast(ex.Message); }
             };
             layoutsRow.Children.Add(b);
         }
 
-        AddLayoutBtn("◫ Metade (50/50)", "Metade");
-        AddLayoutBtn("▥ Três colunas", "TresColunas");
-        AddLayoutBtn("⬝ Foco + lateral", "FocoLateral");
-        AddLayoutBtn("⊞ Grade 2×2", "Grade2x2");
+        AddLayoutBtn("Duas metades", "Metade");
+        AddLayoutBtn("Três colunas", "TresColunas");
+        AddLayoutBtn("Principal e lateral", "FocoLateral");
+        AddLayoutBtn("Grade 2 × 2", "Grade2x2");
         sLayStack.Children.Add(layoutsRow);
         sectionLayouts.Child = sLayStack;
         stack.Children.Insert(0, sectionLayouts);
@@ -310,8 +310,8 @@ public sealed class AppsPage : PaginaBase
                         var res = MessageBox.Show($"Deseja realmente fechar {app.Nome}? Progresso não salvo pode ser perdido.", "Confirmar fechamento", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                         if (res != MessageBoxResult.Yes) return;
                     }
-                    _apps.Fechar(app.Id);
-                    MostrarToast($"{app.Nome} encerrado.");
+                    try { _apps.Fechar(app.Id); MostrarToast($"Solicitei o fechamento de {app.Nome}."); }
+                    catch (Exception ex) { MostrarToast(ex.Message); return; }
                 }
                 else
                 {
@@ -350,7 +350,7 @@ public sealed class AppsPage : PaginaBase
 
             var btnMin = new Button { Content = "Minimizar", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 6, 0) };
             var btnMax = new Button { Content = "Maximizar", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 6, 0) };
-            var btnClose = new Button { Content = "✕", Style = (Style)Application.Current.Resources["BotaoPerigo"], Padding = new Thickness(10, 5, 10, 5) };
+            var btnClose = new Button { Content = "Fechar", ToolTip = $"Fechar {j.Titulo}", Style = (Style)Application.Current.Resources["BotaoPerigo"], Padding = new Thickness(10, 5, 10, 5) };
 
             void Acao(Action executar) { try { executar(); } catch (Exception ex) { MostrarToast(ex.Message); } }
             btnMin.Click += (_, _) => Acao(() => _janelas.Minimizar(j.Handle));
@@ -364,7 +364,8 @@ public sealed class AppsPage : PaginaBase
 
             var t = new CheckBox
             {
-                Content = j.Titulo,
+                Content = new TextBlock { Text = j.Titulo, TextTrimming = TextTrimming.CharacterEllipsis },
+                ToolTip = j.Titulo,
                 IsChecked = selecionadas.Contains((long)j.Handle),
                 FontSize = 13,
                 Foreground = (Brush)Application.Current.Resources["TextoGelo"],
@@ -404,11 +405,11 @@ public sealed class AppsPage : PaginaBase
     {
         var selecionados = _apps.ListarApps().Select(a => a.Id).ToHashSet();
         var checks = new Dictionary<string, CheckBox>(); var lista = new StackPanel();
-        foreach (var a in _apps.ListarDisponiveis()) { var check = new CheckBox { Content = a.Nome, IsChecked = selecionados.Contains(a.Id), Foreground = Brushes.LightCyan, Margin = new Thickness(8) }; checks[a.Id] = check; lista.Children.Add(check); }
+        foreach (var a in _apps.ListarDisponiveis()) { var check = new CheckBox { Content = a.Nome, IsChecked = selecionados.Contains(a.Id), Foreground = (Brush)FindResource("TextoGelo"), Margin = new Thickness(8) }; checks[a.Id] = check; lista.Children.Add(check); }
         var painel = new DockPanel { Margin = new Thickness(18) };
-        var salvar = new Button { Content = "Salvar meus aplicativos", Margin = new Thickness(0, 12, 0, 0) }; DockPanel.SetDock(salvar, Dock.Bottom); painel.Children.Add(salvar);
+        var salvar = new Button { Content = "Salvar seleção", Margin = new Thickness(0, 12, 0, 0) }; DockPanel.SetDock(salvar, Dock.Bottom); painel.Children.Add(salvar);
         painel.Children.Add(new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        var dialogo = new Window { Title = "Escolha os apps que você usa", Width = 520, Height = 600, Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = (Brush)Application.Current.Resources["FundoAbismo"], Content = painel };
+        var dialogo = new Window { Title = "Escolha seus aplicativos", Width = 520, Height = 600, Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = (Brush)Application.Current.Resources["FundoAbismo"], Content = painel };
         salvar.Click += (_, _) => { try { _apps.SelecionarApps(checks.Where(x => x.Value.IsChecked == true).Select(x => x.Key).ToArray()); RecarregarGridApps(); dialogo.Close(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
         dialogo.ShowDialog();
     }
