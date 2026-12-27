@@ -869,9 +869,8 @@ public static class FabricaPaginas
     {
         PaginaBase p = tipo switch
         {
-            PageType.Nucleo => new NucleoPage { AtivarEscutaCallback = ativarEscuta, Executar = executarCancelavel },
+            PageType.Nucleo => new NucleoPage(),
 
-            PageType.Conversa => new ConversaPage { Executar = executarCancelavel },
             PageType.ModoJogo => new ModoJogoPage(),
             PageType.Emails => new EmailsPage(),
             PageType.Apps => new AppsPage(),
@@ -886,7 +885,7 @@ public static class FabricaPaginas
             PageType.Celular => new CelularCentralPage(),
 
             PageType.Configuracoes => new ConfiguracoesPage(),
-            _ => new NucleoPage { AtivarEscutaCallback = ativarEscuta },
+            _ => new NucleoPage(),
         };
         p.SolicitacaoNavegacao = navegar;
         p.SolicitacaoToast = toast;

@@ -43,6 +43,8 @@ public partial class MainWindow : Window
         AtualizarConteudo(PageType.Nucleo);
         if (Environment.GetCommandLineArgs().Contains("--emails")) NavegarPara(PageType.Emails);
         IniciarVoz();
+        InputBindings.Add(new System.Windows.Input.KeyBinding(_vm.AtivarEscutaCommand,
+            System.Windows.Input.Key.Space, System.Windows.Input.ModifierKeys.Control));
         IniciarMonitorCelular();
     }
 
@@ -111,16 +113,11 @@ public partial class MainWindow : Window
             pagina,
             navegar: NavegarPara,
             toast: MostrarToast,
-            falar: FalarTexto,
-            ativarEscuta: () => _vm.AtivarEscutaCommand.Execute(null),
-            executarCancelavel: ExecutarTextoAsync
+            falar: FalarTexto
         );
         if (!ConfiguracaoApp.ReduzirAnimacoes && !ConfiguracaoApp.ModoEconomico)
             AreaConteudo.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
     }
-
-    private Task<string> ExecutarTextoAsync(string texto, CancellationToken ct) =>
-        _motor?.ExecutarComandoAsync(texto, false, ct, "digitado") ?? Task.FromResult("Iniciando o assistente…");
 
     public void NavegarPara(PageType pagina)
     {

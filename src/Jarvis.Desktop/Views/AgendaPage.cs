@@ -22,7 +22,7 @@ public sealed class AgendaPage : PaginaBase
         container.RowDefinitions.Add(new() { Height = GridLength.Auto }); container.RowDefinitions.Add(new());
         var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 18) };
         void Action(string label, Action click) { var b = new Button { Content = label, Margin = new Thickness(0, 0, 8, 8) }; b.Click += (_, _) => click(); toolbar.Children.Add(b); }
-        Action("+ Novo cartão", () => Editar(null)); Action("Quadro", () => { _quadro = true; Carregar(); }); Action("Calendário", () => { _quadro = false; Carregar(); }); Action("Atualizar", Carregar);
+        Action("+ Novo cartão", () => Editar(null)); Action("Quadro", () => { _quadro = true; Carregar(); }); Action("Calendário", () => { _quadro = false; Carregar(); }); Action("Atualizar", Carregar); Action("Resumo do dia", () => Navegar(PageType.ResumoDia));
         _search.TextChanged += (_, _) => DesenharQuadro(); toolbar.Children.Add(_search); container.Children.Add(toolbar);
         _calendarRoot = new Grid(); _calendarRoot.ColumnDefinitions.Add(new() { Width = new GridLength(2.4, GridUnitType.Star) }); _calendarRoot.ColumnDefinitions.Add(new() { MinWidth = 260 });
         _calendarRoot.Children.Add(_calendar); var details = new ScrollViewer { Content = _items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; Grid.SetColumn(details, 1); _calendarRoot.Children.Add(details);

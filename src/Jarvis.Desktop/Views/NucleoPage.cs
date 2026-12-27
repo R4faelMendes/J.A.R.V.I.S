@@ -15,7 +15,6 @@ public sealed partial class NucleoPage : PaginaBase
     private byte[]? _ultimaCapa;
     private int _larguraCapa;
     private bool Ativo => IsLoaded && IsVisible && _janela?.WindowState != WindowState.Minimized;
-    public Action? AtivarEscutaCallback { get; set; }
     public NucleoPage() : base("", "", false)
     {
         _timer.Tick += async (_, _) => await AtualizarAsync();
@@ -67,7 +66,7 @@ public sealed partial class NucleoPage : PaginaBase
         mailHeader.Children.Add(T("E-MAILS", 11, Theme.Gelo)); var openInbox = T("VER CAIXA ↗", 10, Theme.CianoHolo); Grid.SetColumn(openInbox, 1); mailHeader.Children.Add(openInbox);
         inbox.Content = mailHeader; inbox.HorizontalContentAlignment = HorizontalAlignment.Stretch; inbox.VerticalContentAlignment = VerticalAlignment.Center; inbox.Background = Brushes.Transparent; inbox.BorderThickness = new Thickness(0); inbox.Margin = new Thickness(0, 0, 0, 10); inbox.Padding = new Thickness(0, 6, 0, 6); mail.Children.Add(inbox);
         _emailRows = new StackPanel(); _emailRows.Children.Add(T(ServicosAplicacao.Email.Conectado ? "Consultando sua caixa de entrada…" : "Conecte sua conta para ver seus e-mails.", 12)); mail.Children.Add(_emailRows); var ec = Card(mail); ec.Margin = new Thickness(0, 16, 0, 0); ec.HorizontalAlignment = HorizontalAlignment.Stretch; left.Children.Add(ec);
-        var quick = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };  quick.Children.Add(Go("Aplicativos autorizados    ›", PageType.Apps)); quick.Children.Add(Go("Janelas e grades    ›", PageType.Apps)); quick.Children.Add(Go("Minha agenda    ›", PageType.Agenda)); quick.Children.Add(Go("Resumo do dia    ›", PageType.ResumoDia)); left.Children.Add(quick);
+        var quick = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };  quick.Children.Add(Go("Aplicativos autorizados    ›", PageType.Apps)); quick.Children.Add(Go("Janelas e grades    ›", PageType.Apps)); left.Children.Add(quick);
         quick.Children.Add(Go("Modo de jogo    ›", PageType.ModoJogo)); root.Children.Add(left);
         var side = new StackPanel { Margin = new Thickness(10, 0, 0, 0) };
         Grid.SetColumn(side, 1);
