@@ -9,7 +9,7 @@ public sealed class PreparacaoVozPage : PaginaBase
 {
     private readonly CancellationTokenSource _vida = new();
     private CancellationTokenSource? _operacao;
-    public PreparacaoVozPage() : base("PRIMEIROS PASSOS", "Prepare e teste sua voz local")
+    public PreparacaoVozPage() : base("PRIMEIROS PASSOS", "Recursos de voz")
     {
         Unloaded += (_, _) => { _operacao?.Cancel(); _vida.Cancel(); };
     }
@@ -17,7 +17,7 @@ public sealed class PreparacaoVozPage : PaginaBase
     {
         var servico = ServicosAplicacao.PreparacaoVoz;
         var stack = new StackPanel();
-        var config = new Button { Content = "Escolher microfone", HorizontalAlignment = HorizontalAlignment.Left };
+        var config = new Button { Content = "Voltar às configurações", HorizontalAlignment = HorizontalAlignment.Left };
         config.Click += (_, _) => Navegar(PageType.Configuracoes); stack.Children.Add(config);
         var lista = new StackPanel { Margin = new Thickness(0, 16, 0, 12) }; stack.Children.Add(lista);
         void Atualizar() {
@@ -26,28 +26,28 @@ public sealed class PreparacaoVozPage : PaginaBase
         }
         Atualizar();
         stack.Children.Add(DiagnosticoPage.Label("Pasta de instalação: " + servico.Pasta));
-        var status = DiagnosticoPage.Label("A instalação começa somente quando você clicar em Instalar / reparar.");
+        var status = DiagnosticoPage.Label("Instale os recursos pendentes ou repare os arquivos danificados.");
         var barra = new ProgressBar { Height = 6, Margin = new Thickness(0, 10, 0, 12) };
-        var instalar = new Button { Content = "Instalar / reparar recursos", Margin = new Thickness(0, 0, 8, 0) };
-        var testar = new Button { Content = "Testar e ouvir voz", Margin = new Thickness(0, 0, 8, 0) };
-        var mic = new Button { Content = "Gravar 5 segundos para testar microfone", Margin = new Thickness(0, 0, 8, 0) };
-        var cancelar = new Button { Content = "Cancelar", IsEnabled = false };
+        var instalar = new Button { Content = "Instalar ou reparar", Style = (Style)FindResource("BotaoPrimario"), Margin = new Thickness(0, 0, 8, 8) };
+        var testar = new Button { Content = "Testar voz", Margin = new Thickness(0, 0, 8, 8) };
+        var mic = new Button { Content = "Testar microfone por 5 segundos", Margin = new Thickness(0, 0, 8, 8) };
+        var cancelar = new Button { Content = "Cancelar", IsEnabled = false, Margin = new Thickness(0, 0, 0, 8) };
         var botoes = new WrapPanel(); foreach (var b in new[] { instalar, testar, mic, cancelar }) botoes.Children.Add(b);
         async Task Executar(Func<CancellationToken, Task<string>> acao) {
             if (_operacao is not null) return;
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(_vida.Token); _operacao = cts;
             instalar.IsEnabled = testar.IsEnabled = mic.IsEnabled = false; cancelar.IsEnabled = true; barra.IsIndeterminate = true;
             try { status.Text = await acao(cts.Token); }
-            catch (OperationCanceledException) { status.Text = "Cancelado. Os recursos concluídos foram preservados."; }
+            catch (OperationCanceledException) { status.Text = "Operação cancelada. Os arquivos já instalados foram mantidos."; }
             catch (Exception ex) { status.Text = "Não foi possível concluir: " + ex.Message; }
             finally { _operacao = null; instalar.IsEnabled = testar.IsEnabled = mic.IsEnabled = true; cancelar.IsEnabled = false; barra.IsIndeterminate = false; Atualizar(); }
         }
         instalar.Click += async (_, _) => await Executar(async ct => {
-            await servico.InstalarAsync(new Progress<ProgressoDownload>(p => status.Text = p.Etapa + (p.Bytes > 0 ? $" · {p.Bytes / 1048576d:0.0} MB" : "")), ct);
-            return "Recursos validados. Teste a voz; se a escuta já estava aberta, reabra o Jarvis depois de instalar.";
+            await servico.InstalarAsync(new Progress<ProgressoDownload>(p => { if (_operacao?.Token == ct) status.Text = p.Etapa + (p.Bytes > 0 ? $" · {p.Bytes / 1048576d:0.0} MB" : ""); }), ct);
+            return "Recursos verificados. Se o microfone já estava em uso, reinicie o Jarvis antes de testar a voz.";
         });
         testar.Click += async (_, _) => await Executar(servico.TestarAsync);
-        mic.Click += async (_, _) => { status.Text = "Fale agora durante 5 segundos. O áudio permanece local e nenhum comando será executado."; await Executar(servico.TestarMicrofoneAsync); };
+        mic.Click += async (_, _) => { status.Text = "Fale por 5 segundos. O áudio fica neste computador. O teste não executa comandos."; await Executar(servico.TestarMicrofoneAsync); };
         cancelar.Click += (_, _) => _operacao?.Cancel();
         stack.Children.Add(status); stack.Children.Add(barra); stack.Children.Add(botoes);
         container.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
