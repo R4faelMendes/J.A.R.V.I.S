@@ -49,7 +49,7 @@ public sealed class MotorVoz : IDisposable
         _tts.FalandoMudou += (_, _) =>
         {
             _wake.Suspender(_tts.Falando);
-            EstadoMudou?.Invoke(this, _tts.Falando ? ReactorState.Falando : ReactorState.Repouso);
+            EstadoMudou?.Invoke(this, _tts.Falando ? ReactorState.Falando : _voz.MicrofoneLigado ? ReactorState.Repouso : ReactorState.Mudo);
         };
         _wake.Parcial += (_, texto) => Transcricao?.Invoke(this, texto);
         _wake.AoOuvirJarvis += (_, _) => { EstadoMudou?.Invoke(this, ReactorState.Ouvindo); Transcricao?.Invoke(this, "Estou ouvindo. Pode falar o comando."); };
@@ -140,7 +140,18 @@ public sealed class MotorVoz : IDisposable
     public void AtivarEscutaPorTecla()
     {
         PararFala();
-        if (!_microfonePronto) { Transcricao?.Invoke(this, "Microfone indisponível. Confira o dispositivo em Configurações."); return; }
+        if (!_voz.MicrofoneLigado)
+        {
+            EstadoMudou?.Invoke(this, ReactorState.Mudo);
+            Transcricao?.Invoke(this, "O microfone está silenciado. Reative a escuta no ícone do Jarvis na bandeja do Windows.");
+            return;
+        }
+        if (!_microfonePronto)
+        {
+            EstadoMudou?.Invoke(this, ReactorState.Repouso);
+            Transcricao?.Invoke(this, "Microfone indisponível. Confira o dispositivo nas configurações de som do Windows.");
+            return;
+        }
         _wake.AtivarComando();
     }
     private async Task ProcessarAudioAsync(byte[] audio, bool verificarAtivacao = false, string textoVosk = "")
@@ -170,7 +181,7 @@ public sealed class MotorVoz : IDisposable
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { RegistrarVoz("comando-erro", ex.GetType().Name + ": " + ex.Message); Transcricao?.Invoke(this, "Não consegui concluir o comando: " + ex.Message); }
-        finally { Interlocked.Exchange(ref _ocupado, 0); _wake.LiberarComando(rearmar); if (rearmar && !_vida.IsCancellationRequested) _wake.AtivarComando(); else if (!_tts.Falando) EstadoMudou?.Invoke(this, ReactorState.Repouso); }
+        finally { Interlocked.Exchange(ref _ocupado, 0); _wake.LiberarComando(rearmar); if (rearmar && !_vida.IsCancellationRequested) _wake.AtivarComando(); else if (!_tts.Falando) EstadoMudou?.Invoke(this, _voz.MicrofoneLigado ? ReactorState.Repouso : ReactorState.Mudo); }
     }
     public async Task<string> ExecutarComandoAsync(string comando, bool falar = true, CancellationToken ct = default, string origem = "voz")
     {
@@ -226,7 +237,7 @@ public sealed class MotorVoz : IDisposable
             if (falar) await FalarAsync(resposta);
             return resposta;
         }
-        finally { if (!_tts.Falando) EstadoMudou?.Invoke(this, ReactorState.Repouso); }
+        finally { if (!_tts.Falando) EstadoMudou?.Invoke(this, _voz.MicrofoneLigado ? ReactorState.Repouso : ReactorState.Mudo); }
     }
     private async Task<string> ExecutarAcaoAsync(string acao, string? alvo)
     {
