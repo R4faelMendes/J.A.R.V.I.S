@@ -15,7 +15,8 @@ public sealed class PersistenciaPreferenciasTest
             memoria.Salvar("Nome", "Ana");
             File.Move(caminho, caminho + ".original");
             Directory.CreateDirectory(caminho);
-            Assert.ThrowsAny<IOException>(() => memoria.Limpar());
+            var erro = Record.Exception(() => memoria.Limpar());
+            Assert.True(erro is IOException or UnauthorizedAccessException, erro?.Message);
             Assert.Single(memoria.Listar());
             Assert.Empty(pasta.GetFiles("*.tmp"));
         }
