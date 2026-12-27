@@ -34,7 +34,6 @@ public sealed partial class NucleoPage
         centro.Children.Add(titulo);
 
         var resposta = T("", 18);
-        resposta.MinHeight = 0;
         resposta.TextAlignment = TextAlignment.Center;
         var dica = T("Como posso ajudar hoje?", 19);
         dica.TextAlignment = TextAlignment.Center;
@@ -155,7 +154,7 @@ public sealed partial class NucleoPage
             var abrir = detalhes.Visibility != Visibility.Visible;
             detalhes.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
             painel.Content = abrir ? "Sistema, dispositivos e mídia  ⌃" : "Sistema, dispositivos e mídia  ⌄";
-            if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToBottom(), System.Windows.Threading.DispatcherPriority.Loaded);
+            if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToVerticalOffset(inicio.ActualHeight), System.Windows.Threading.DispatcherPriority.Loaded);
             else scroll.ScrollToTop();
         };
         container.Children.Add(scroll);
