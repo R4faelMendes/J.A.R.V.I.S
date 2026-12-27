@@ -103,7 +103,7 @@ public sealed class PainelAtalhosPage : ContentPage
             _botoes[i].Text = item is null ? (_edicao ? "+ Adicionar" : "") : $"{item.Icone}\n{item.Nome}";
             _botoes[i].IsEnabled = _edicao || item is not null;
             _botoes[i].BackgroundColor = item is null ? Colors.Black : Color.FromArgb("#161616");
-            _botoes[i].BorderColor = item is null ? Color.FromArgb("#333333") : Color.FromArgb("#FF454F");
+            _botoes[i].BorderColor = item is null ? Color.FromArgb("#333333") : Color.FromArgb("#FF4545");
         }
     }
 

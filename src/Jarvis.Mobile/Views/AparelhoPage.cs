@@ -3,9 +3,9 @@ namespace Jarvis.Mobile.Views;
 public sealed class AparelhoPage : ContentPage
 {
     private readonly Label _dados = new() { FontSize = 15, LineHeight = 1.4 };
-    private readonly Label _bateria = new() { FontSize = 38, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#FF454F") }, _carga = new() { FontSize = 12 }, _armazenamento = new() { FontSize = 20 }, _rede = new() { FontSize = 20 };
-    private readonly ProgressBar _progresso = new() { ProgressColor = Color.FromArgb("#FF454F"), BackgroundColor = Color.FromArgb("#333333") };
-    private readonly Label _estado = new() { FontSize = 12, TextColor = Color.FromArgb("#FF454F") };
+    private readonly Label _bateria = new() { FontSize = 38, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#FF4545") }, _carga = new() { FontSize = 12 }, _armazenamento = new() { FontSize = 20 }, _rede = new() { FontSize = 20 };
+    private readonly ProgressBar _progresso = new() { ProgressColor = Color.FromArgb("#FF4545"), BackgroundColor = Color.FromArgb("#333333") };
+    private readonly Label _estado = new() { FontSize = 12, TextColor = Color.FromArgb("#FF4545") };
     private readonly Label _espelho = new() { FontSize = 13 };
     private readonly Button _vinculo = new();
     private readonly Button _transmitir = new();

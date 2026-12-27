@@ -9,12 +9,12 @@
       <Color x:Key="Vidro">#101010</Color>
       <Color x:Key="VidroEscuro">#101010</Color>
       <Color x:Key="Linha">#333333</Color>
-      <Color x:Key="CianoHolo">#FF454F</Color>
+      <Color x:Key="CianoHolo">#FF4545</Color>
       <Color x:Key="Gelo">#FFFFFF</Color>
       <Color x:Key="Nevoa">#BBBBBB</Color>
       <Color x:Key="Ouro">#F4B544</Color>
       <Color x:Key="VermelhoNucleo">#FF4D3D</Color>
-      <Color x:Key="VerdeSistema">#FF454F</Color>
+      <Color x:Key="VerdeSistema">#FF4545</Color>
 
       <!-- Brushes -->
       <SolidColorBrush x:Key="SobreAcento" Color="#000000"/>
