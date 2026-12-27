@@ -47,10 +47,44 @@ public sealed class AgendaPage : PaginaBase
     protected override void Montar(Grid container)
     {
         container.RowDefinitions.Add(new() { Height = GridLength.Auto }); container.RowDefinitions.Add(new());
-        var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 18) };
-        void Action(string label, Action click) { var b = new Button { Content = label, Margin = new Thickness(0, 0, 8, 8) }; b.Click += (_, _) => click(); toolbar.Children.Add(b); }
-        Action("+ Novo cartão", () => Editar(null)); Action("Quadro", () => Exibir(true)); Action("Calendário", () => Exibir(false)); Action("Atualizar", Carregar); Action("Resumo do dia", () => Navegar(PageType.ResumoDia));
-        _search.TextChanged += (_, _) => DesenharQuadro(); toolbar.Children.Add(_search); container.Children.Add(toolbar);
+        var toolbar = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+        Button Acao(string texto, Action executar)
+        {
+            var botao = new Button { Content = texto, Margin = new Thickness(0, 0, 8, 8), MinHeight = 40 };
+            botao.Click += (_, _) => executar();
+            toolbar.Children.Add(botao);
+            return botao;
+        }
+        Acao("Novo compromisso", () => Editar(null)).Style = (Style)FindResource("BotaoPrimario");
+        var quadro = Acao("Quadro", () => Exibir(true));
+        var calendario = Acao("Calendário", () => Exibir(false));
+        Acao("Atualizar", Carregar);
+        Acao("Resumo do dia", () => Navegar(PageType.ResumoDia));
+        var busca = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+        var dica = new TextBlock { Text = "Buscar no quadro", Margin = new Thickness(12, 0, 0, 0),
+            IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center };
+        dica.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa");
+        _search.Padding = new Thickness(12, 8, 12, 8);
+        _search.MinHeight = 40;
+        System.Windows.Automation.AutomationProperties.SetName(_search, "Buscar no quadro");
+        busca.Children.Add(_search);
+        busca.Children.Add(dica);
+        _search.TextChanged += (_, _) =>
+        {
+            dica.Visibility = _search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            DesenharQuadro();
+        };
+        void Sincronizar()
+        {
+            busca.Visibility = _quadro ? Visibility.Visible : Visibility.Collapsed;
+            quadro.SetResourceReference(BorderBrushProperty, _quadro ? "AcaoCiano" : "BordaLinha");
+            calendario.SetResourceReference(BorderBrushProperty, _quadro ? "BordaLinha" : "AcaoCiano");
+        }
+        quadro.Click += (_, _) => Sincronizar();
+        calendario.Click += (_, _) => Sincronizar();
+        Sincronizar();
+        toolbar.Children.Add(busca);
+        container.Children.Add(toolbar);
         _calendarRoot = new Grid(); _calendarRoot.ColumnDefinitions.Add(new() { Width = new GridLength(2.4, GridUnitType.Star) }); _calendarRoot.ColumnDefinitions.Add(new() { MinWidth = 260 });
         _calendarRoot.Children.Add(_calendar); var details = new ScrollViewer { Content = _items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; Grid.SetColumn(details, 1); _calendarRoot.Children.Add(details);
         Grid.SetRow(_calendarRoot, 1); container.Children.Add(_calendarRoot);
@@ -86,14 +120,14 @@ public sealed class AgendaPage : PaginaBase
                 if (!string.IsNullOrWhiteSpace(item.Notas)) body.Children.Add(new TextBlock { Text = item.Notas, TextWrapping = TextWrapping.Wrap, MaxHeight = 70, Margin = new Thickness(0, 10, 0, 12), Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
                 var buttons = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
                 var edit = new Button { Content = "Editar", Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 6, 4) }; edit.Click += (_, _) => Editar(item); buttons.Children.Add(edit);
-                var next = new Button { Content = etapa == EtapaCompromisso.Planejado ? "Iniciar →" : etapa == EtapaCompromisso.EmAndamento ? "Concluir ✓" : "Reabrir", Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 4) }; next.Click += (_, _) => Mover(item, etapa == EtapaCompromisso.Concluido ? EtapaCompromisso.Planejado : (EtapaCompromisso)((int)etapa + 1)); buttons.Children.Add(next); body.Children.Add(buttons);
+                var next = new Button { Content = etapa == EtapaCompromisso.Planejado ? "Iniciar" : etapa == EtapaCompromisso.EmAndamento ? "Concluir" : "Reabrir", Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 4) }; next.Click += (_, _) => Mover(item, etapa == EtapaCompromisso.Concluido ? EtapaCompromisso.Planejado : (EtapaCompromisso)((int)etapa + 1)); buttons.Children.Add(next); body.Children.Add(buttons);
                 var card = CriarCardVidro(conteudo: body); card.Padding = new Thickness(16); card.CornerRadius = new CornerRadius(12); card.Cursor = System.Windows.Input.Cursors.Hand;
                 Point origin = default; card.PreviewMouseLeftButtonDown += (_, e) => origin = e.GetPosition(card);
                 card.MouseMove += (_, e) => { var point = e.GetPosition(card); if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && (Math.Abs(point.X - origin.X) > 8 || Math.Abs(point.Y - origin.Y) > 8)) DragDrop.DoDragDrop(card, new DataObject("Jarvis.Compromisso", item.Id), DragDropEffects.Move); };
                 list.Children.Add(card);
                 if (item.Id == _movido) Entrada(card, _direcao * 34);
             }
-            if (values.Length == 0) list.Children.Add(new TextBlock { Text = "Arraste um cartão para esta lista.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 10, 4, 20), Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
+            if (values.Length == 0) list.Children.Add(new TextBlock { Text = string.IsNullOrWhiteSpace(_search.Text) ? "Arraste um cartão para esta lista." : "Nenhum resultado nesta lista.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 10, 4, 20), Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
             var lane = new Border { Child = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 750 }, Padding = new Thickness(12), Margin = new Thickness(0, 0, 12, 0), CornerRadius = new CornerRadius(14), AllowDrop = true, MinHeight = 320 }; lane.SetResourceReference(Border.BackgroundProperty, "PainelVidroEscuroFundo");
             lane.DragOver += (_, e) => { e.Effects = e.Data.GetDataPresent("Jarvis.Compromisso") ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true; };
             lane.Drop += (_, e) => { if (e.Data.GetData("Jarvis.Compromisso") is string id && _agenda.Listar().FirstOrDefault(c => c.Id == id && !c.Excluido) is { } item) Mover(item, etapa); };
@@ -125,8 +159,8 @@ public sealed class AgendaPage : PaginaBase
         _calendar.Children.Clear(); _calendar.RowDefinitions.Clear();
         _calendar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _calendar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _calendar.RowDefinitions.Add(new RowDefinition());
         var nav = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
-        var previous = new Button { Content = "‹", Width = 40, Height = 40, Padding = new Thickness(0), IsEnabled = _month > new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1) }; DockPanel.SetDock(previous, Dock.Left); previous.Click += (_, _) => { _month = _month.AddMonths(-1); DesenharCalendario(-1); }; nav.Children.Add(previous);
-        var next = new Button { Content = "›", Width = 40, Height = 40, Padding = new Thickness(0) }; DockPanel.SetDock(next, Dock.Right); next.Click += (_, _) => { _month = _month.AddMonths(1); DesenharCalendario(1); }; nav.Children.Add(next);
+        var previous = new Button { Content = "‹", ToolTip = "Mês anterior", FontSize = 21, Width = 40, Height = 40, Padding = new Thickness(0), IsEnabled = _month > new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1) }; DockPanel.SetDock(previous, Dock.Left); previous.Click += (_, _) => { _month = _month.AddMonths(-1); DesenharCalendario(-1); }; nav.Children.Add(previous);
+        var next = new Button { Content = "›", ToolTip = "Próximo mês", FontSize = 21, Width = 40, Height = 40, Padding = new Thickness(0) }; DockPanel.SetDock(next, Dock.Right); next.Click += (_, _) => { _month = _month.AddMonths(1); DesenharCalendario(1); }; nav.Children.Add(next);
         nav.Children.Add(new TextBlock { Text = _month.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("pt-BR")), Foreground = (Brush)FindResource("TextoGelo"), FontSize = 24, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }); _calendar.Children.Add(nav);
         var weekdays = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7, Height = 32 };
         foreach (var name in new[] { "SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM" }) weekdays.Children.Add(new TextBlock { Text = name, FontSize = 11, Foreground = (Brush)FindResource("TextoNevoa"), TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
