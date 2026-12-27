@@ -201,6 +201,14 @@ public sealed class MotorVoz : IDisposable
                 return await FinalizarRespostaAsync(await AplicarContextoAsync(normal.Contains("maximize")), falar);
             if (normal is "cancelar" or "pare" or "parar") {  PararFala(); }
             var intencao = RoteadorIntencoes.Rotear(comando);
+            if (intencao is null)
+            {
+                try
+                {
+                    intencao = AtalhosLocais.Reconhecer(comando, ServicosAplicacao.Historico.Listar(100));
+                }
+                catch (Exception ex) { RegistrarVoz("atalhos", ex.GetType().Name); }
+            }
             if (intencao?.Acao is { } acao) resposta = await ExecutarAcaoAsync(acao, intencao.Alvo);
             else if (intencao?.Resposta is { } pronta) resposta = pronta;
             else {
