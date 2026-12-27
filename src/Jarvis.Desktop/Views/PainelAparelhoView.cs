@@ -21,7 +21,7 @@ public sealed class PainelAparelhoView : Border
     private readonly TextBlock _espelho = Text("No celular: Mais → Meu aparelho → Autorizar e mostrar tela no PC.", 13);
     private readonly Image _image = new() { Height = 220, Stretch = Stretch.Uniform, Visibility = Visibility.Collapsed };
     private readonly Button _find = Button("Encontrar celular"), _mute = Button("Parar som"), _stop = Button("Parar espelhamento"), _large = Button("Ampliar tela");
-    private readonly ProgressBar _battery = new() { Height = 7, Maximum = 100, Margin = new Thickness(0, 12, 0, 0), Background = new SolidColorBrush(Color.FromRgb(22, 48, 65)), Foreground = Brushes.LimeGreen };
+    private readonly ProgressBar _battery = new() { Height = 7, Maximum = 100, Margin = new Thickness(0, 12, 0, 0) };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private string _ids = "";
     private DateTimeOffset _last;
@@ -29,21 +29,40 @@ public sealed class PainelAparelhoView : Border
     private Window? _viewer;
     private Image? _largeImage;
     private int _ticks;
-    private static TextBlock Text(string value, double size) => new() { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(220, 220, 220)), Margin = new Thickness(0, 5, 0, 5) };
+    private static TextBlock Text(string value, double size)
+    {
+        var label = new TextBlock { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 5) };
+        label.SetResourceReference(TextBlock.ForegroundProperty, size >= 18 ? "TextoGelo" : "TextoNevoa");
+        return label;
+    }
+    private static Grid Icone(string nome, double tamanho)
+    {
+        var grid = Icones.Criar(nome, tamanho);
+        foreach (var shape in grid.Children.OfType<System.Windows.Shapes.Shape>())
+            shape.SetResourceReference(shape is System.Windows.Shapes.Ellipse ? System.Windows.Shapes.Shape.FillProperty : System.Windows.Shapes.Shape.StrokeProperty, "AcaoCiano");
+        return grid;
+    }
     private static Button Button(string title) => new() { Content = title, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(14, 8, 14, 8) };
     public PainelAparelhoView(ICentralAparelhos central)
     {
         _central = central; CornerRadius = new(16); Padding = new(14); Margin = new(0);
-        Background = new SolidColorBrush(Color.FromRgb(12, 12, 12)); BorderBrush = new SolidColorBrush(Color.FromRgb(45, 45, 45)); BorderThickness = new(1);
+        SetResourceReference(BackgroundProperty, "FundoAbismo");
+        SetResourceReference(BorderBrushProperty, "BordaLinha");
+        BorderThickness = new(1);
+        _battery.SetResourceReference(Control.BackgroundProperty, "BordaLinha");
+        _battery.SetResourceReference(Control.ForegroundProperty, "AcaoCiano");
         var root = new StackPanel();
         var heading = new DockPanel(); DockPanel.SetDock(_online, Dock.Right); heading.Children.Add(_online);
-        var name = new StackPanel { Orientation = Orientation.Horizontal }; name.Children.Add(Icones.Criar("smartphone", 24, Brushes.LimeGreen)); var title = Text("Seu celular", 24); title.Margin = new Thickness(12, 0, 0, 0); name.Children.Add(title); heading.Children.Add(name); root.Children.Add(heading);
+        var name = new StackPanel { Orientation = Orientation.Horizontal }; name.Children.Add(Icone("smartphone", 24)); var title = Text("Seu celular", 24); title.Margin = new Thickness(12, 0, 0, 0); name.Children.Add(title); heading.Children.Add(name); root.Children.Add(heading);
         _select.Margin = new Thickness(0, 14, 0, 5); root.Children.Add(_select); root.Children.Add(_info);
         var cards = new Grid { Margin = new Thickness(0, 14, 0, 14) }; for (var i = 0; i < 3; i++) cards.ColumnDefinitions.Add(new ColumnDefinition());
         void Card(int column, string icon, string label, TextBlock value, TextBlock detail, ProgressBar? progress = null)
         {
-            var stack = new StackPanel(); var caption = new StackPanel { Orientation = Orientation.Horizontal }; caption.Children.Add(Icones.Criar(icon, 19, Brushes.LimeGreen)); var text = Text(label, 12); text.Margin = new Thickness(9, 0, 0, 8); caption.Children.Add(text); stack.Children.Add(caption); stack.Children.Add(value); stack.Children.Add(detail); if (progress is not null) stack.Children.Add(progress);
-            var card = new Border { Child = stack, Background = new SolidColorBrush(Color.FromRgb(16, 16, 16)), BorderBrush = new SolidColorBrush(Color.FromRgb(42, 42, 42)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(17), Margin = new Thickness(column == 0 ? 0 : 6, 0, column == 2 ? 0 : 6, 0) }; Grid.SetColumn(card, column); cards.Children.Add(card);
+            var stack = new StackPanel(); var caption = new StackPanel { Orientation = Orientation.Horizontal }; caption.Children.Add(Icone(icon, 19)); var text = Text(label, 12); text.Margin = new Thickness(9, 0, 0, 8); caption.Children.Add(text); stack.Children.Add(caption); stack.Children.Add(value); stack.Children.Add(detail); if (progress is not null) stack.Children.Add(progress);
+            var card = new Border { Child = stack, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(17), Margin = new Thickness(column == 0 ? 0 : 6, 0, column == 2 ? 0 : 6, 0) };
+            card.SetResourceReference(BackgroundProperty, "PainelVidroEscuroFundo");
+            card.SetResourceReference(BorderBrushProperty, "BordaLinha");
+            Grid.SetColumn(card, column); cards.Children.Add(card);
         }
         Card(0, "battery", "BATERIA", _batteryValue, _batteryState, _battery); Card(1, "hard-drive", "ARMAZENAMENTO", _storage, _storageSub); Card(2, "wifi", "CONEXÃO", _network, _networkSub); root.Children.Add(cards); root.Children.Add(_status);
         var actions = new WrapPanel { Margin = new(0, 12, 0, 8) }; actions.Children.Add(_find); actions.Children.Add(_mute); actions.Children.Add(_stop); actions.Children.Add(_large); root.Children.Add(actions);
@@ -87,16 +106,16 @@ public sealed class PainelAparelhoView : Border
         _find.IsEnabled = _mute.IsEnabled = device?.Online == true; _stop.IsEnabled = device?.Espelhando == true; _large.IsEnabled = device?.Espelhando == true;
         if (device is null)
         {
-            _info.Text = "Abra Mais → Meu aparelho no Jarvis do Android atualizado."; _batteryValue.Text = _storage.Text = _network.Text = "—"; _battery.Value = 0; _batteryState.Text = "Aguardando leitura do Android"; _storageSub.Text = "Espaço livre do aparelho"; _networkSub.Text = "Conexão do aparelho"; _online.Text = "AGUARDANDO CELULAR"; return;
+            _info.Text = "Abra Mais → Meu aparelho no Jarvis do Android atualizado."; _batteryValue.Text = _storage.Text = _network.Text = "—"; _battery.Value = 0; _batteryState.Text = "Aguardando leitura do Android"; _storageSub.Text = "Espaço livre do aparelho"; _networkSub.Text = "Conexão do aparelho"; _online.Text = "AGUARDANDO CELULAR"; _online.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa"); _status.Text = "Aguardando dados reais do aparelho."; return;
         }
         var d = device.Dados;
         string Gb(long? n) => n is { } bytes ? (bytes / 1073741824d).ToString("F1") + " GB" : "sem leitura";
         _battery.Value = d.Bateria ?? 0;
         _info.Text = $"{d.Modelo} · {d.Sistema}";
         _batteryValue.Text = d.Bateria is { } b ? b + "%" : "—"; _batteryState.Text = d.Bateria is null ? "Android não enviou a leitura" : (d.Carregando == true ? "Conectado ao carregador" : d.Carregando == false ? "Usando a bateria" : "Estado de carga indisponível");
-        _battery.Foreground = d.Bateria <= 20 ? Brushes.Orange : Brushes.LimeGreen;
+        _battery.SetResourceReference(Control.ForegroundProperty, d.Bateria <= 20 ? "CorOuro" : "AcaoCiano");
         _storage.Text = Gb(d.ArmazenamentoLivre); _storageSub.Text = "livres de " + Gb(d.ArmazenamentoTotal); _network.Text = d.Conexao; _networkSub.Text = "Conexão direta com o Jarvis";
-        _online.Text = device.Online ? "● ONLINE" : "● OFFLINE"; _online.Foreground = device.Online ? Brushes.LimeGreen : Brushes.SlateGray;
+        _online.Text = device.Online ? "● ONLINE" : "● OFFLINE"; _online.SetResourceReference(TextBlock.ForegroundProperty, device.Online ? "AcaoCiano" : "TextoNevoa");
         _info.Text += device.Online ? "" : " · última leitura " + device.Visto.ToLocalTime().ToString("HH:mm:ss");
         _status.Text = device.Localizacao;
         _controle.Text = !d.ControleSuportado ? "Este instalador permite visualizar a tela. O controle do celular pelo PC não está incluído porque exige Acessibilidade." : d.ControleAtivo ? device.Controle + " Clique na imagem para usar mouse e teclado." : "No Android: Mais → Meu aparelho → Configurar mouse e teclado. Ative Jarvis em Acessibilidade uma vez.";

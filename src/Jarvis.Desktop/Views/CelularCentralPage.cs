@@ -13,7 +13,7 @@ public sealed class CelularCentralPage : PaginaBase
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly CancellationTokenSource _life = new();
     private readonly Image _qr = new() { Width = 180, Height = 180, Stretch = Stretch.Uniform };
-    private readonly TextBlock _pin = new() { FontSize = 30, Foreground = Brushes.LimeGreen };
+    private readonly TextBlock _pin = new() { FontSize = 30 };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _expiry = new();
     private DateTimeOffset _expires, _retry;
@@ -32,7 +32,10 @@ public sealed class CelularCentralPage : PaginaBase
 
     protected override void Montar(Grid container)
     {
+        _pin.SetResourceReference(TextBlock.ForegroundProperty, "AcaoCiano");
+        _expiry.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa");
         var tabs = new TabControl();
+        tabs.SetResourceReference(ForegroundProperty, "TextoGelo");
         container.Children.Add(tabs);
         var painel = new Jarvis.Desktop.Views.PainelAparelhoView(ServicosAplicacao.Aparelhos);
         tabs.Items.Add(new TabItem { Header = "Aparelho", Content = new ScrollViewer {
