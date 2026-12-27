@@ -92,6 +92,7 @@ public partial class MainWindow : Window
 
     private void AtualizarStatusCelular()
     {
+        Horario.Text = DateTime.Now.ToString("dd MMM  ·  HH:mm", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
         var celular = ServicosAplicacao.CelularOnline;
         var texto = celular is null ? "Celular desconectado" : $"{celular} conectado";
         if (TxtStatusCelular.Text == texto) return;
@@ -111,11 +112,15 @@ public partial class MainWindow : Window
             navegar: NavegarPara,
             toast: MostrarToast,
             falar: FalarTexto,
-            ativarEscuta: null
+            ativarEscuta: () => _vm.AtivarEscutaCommand.Execute(null),
+            executarCancelavel: ExecutarTextoAsync
         );
         if (!ConfiguracaoApp.ReduzirAnimacoes && !ConfiguracaoApp.ModoEconomico)
             AreaConteudo.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
     }
+
+    private Task<string> ExecutarTextoAsync(string texto, CancellationToken ct) =>
+        _motor?.ExecutarComandoAsync(texto, false, ct, "digitado") ?? Task.FromResult("Iniciando o assistente…");
 
     public void NavegarPara(PageType pagina)
     {
@@ -167,6 +172,26 @@ public partial class MainWindow : Window
 
     private readonly CancellationTokenSource _vidaJanela = new();
     private Task? _inicioVoz;
+    private Task? _abrindoMicrofone;
+    private async Task AtivarMicrofoneAsync()
+    {
+        if (_motor is null || _fechando || _abrindoMicrofone is { IsCompleted: false }) return;
+        try
+        {
+            if (_abrindoMicrofone is not { IsCompletedSuccessfully: true })
+            {
+                _vm.UltimaTranscricao = "Preparando o microfone…";
+                _abrindoMicrofone = Task.Run(_motor.Iniciar, _vidaJanela.Token);
+                await _abrindoMicrofone;
+            }
+            if (!_fechando) _motor.AtivarEscutaPorTecla();
+        }
+        catch (Exception ex)
+        {
+            _vm.EstadoReator = ReactorState.Repouso;
+            MotorVoz.RegistrarVoz("inicio-microfone", ex.GetType().Name);
+        }
+    }
     private bool _fechando;
     private void AoAlterarConfiguracao(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() =>
     {
@@ -186,7 +211,7 @@ public partial class MainWindow : Window
             catch (Exception ex) { MotorVoz.RegistrarVoz("historico-erro", ex.GetType().Name); }
         };
         _motor.RespostaPronta += (_, t) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.UltimaTranscricao = t); };
-        _vm.PedidoEscutaTecla += (_, _) => _motor.AtivarEscutaPorTecla();
+        _vm.PedidoEscutaTecla += async (_, _) => await AtivarMicrofoneAsync();
         Loaded += (_, _) =>
         {
 
@@ -203,7 +228,8 @@ public partial class MainWindow : Window
 
             _medidor?.Stop(); _toastTimer?.Stop(); _celularTimer?.Stop();
             ConfiguracaoApp.ConfiguracoesAlteradas -= AoAlterarConfiguracao;
-            if (_inicioVoz is { IsCompleted: false }) _ = _inicioVoz.ContinueWith(_ => _motor.Dispose());
+            var pendentes = Task.WhenAll(_inicioVoz ?? Task.CompletedTask, _abrindoMicrofone ?? Task.CompletedTask);
+            if (!pendentes.IsCompleted) _ = pendentes.ContinueWith(_ => _motor.Dispose());
             else _motor.Dispose();
             MotorVoz.RegistrarVoz("encerramento", "voz liberada");
         };
@@ -212,21 +238,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            _vm.UltimaTranscricao = "Preparando o assistente…";
             if (Environment.GetCommandLineArgs().Contains("--startup")) await Task.Delay(6000, _vidaJanela.Token);
-            for (var tentativa = 0; tentativa < 3; tentativa++)
-            {
-                _vidaJanela.Token.ThrowIfCancellationRequested();
-                try { await Task.CompletedTask; _vm.UltimaTranscricao = "Pronto. Diga Jarvis ou pressione Ctrl + Espaço."; break; }
-                catch (Exception ex) when (ex is System.IO.DirectoryNotFoundException or System.IO.FileNotFoundException)
-                {
-                    _vm.UltimaTranscricao = "Modelo Vosk indisponível. Abra Preparar voz para instalar ou reparar os arquivos.";
-                    break;
-                }
-                catch (Exception) when (tentativa < 2) { await Task.Delay(2500, _vidaJanela.Token); }
-                catch (Exception) { _vm.UltimaTranscricao = "Microfone indisponível. Confira o dispositivo em Configurações. Os controles e a leitura de e-mails continuam disponíveis."; }
-            }
-
             if (!_fechando && ConfiguracaoApp.LerEmailsAoAbrir && ServicosAplicacao.Email.Conectado)
             {
                 try
