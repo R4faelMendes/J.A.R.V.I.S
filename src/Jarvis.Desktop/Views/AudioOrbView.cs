@@ -22,6 +22,7 @@ public sealed class AudioOrbView : Grid
     private Window? _window;
     private double _nivel, _ultimo;
     private bool _skia = true;
+    private bool Animar => _skia && !ConfiguracaoApp.ModoEconomico && Estado is ReactorState.Ouvindo or ReactorState.Pensando or ReactorState.Falando;
     private bool VozAtiva => Estado is ReactorState.Falando or ReactorState.Ouvindo;
     private bool Visivel => IsLoaded && IsVisible && _window?.WindowState != WindowState.Minimized;
     private double NivelAlvo => VozAtiva && double.IsFinite(NivelAudio) ? Math.Max(0, NivelAudio) : 0;
@@ -37,7 +38,7 @@ public sealed class AudioOrbView : Grid
     {
         IsHitTestVisible = false; ClipToBounds = true; Children.Add(_canvas); Children.Add(_fallback);
         _canvas.PaintSurface += (_, e) => {
-            try { AudioOrbRenderer.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel, EstadoVisual, TemaVisual.Acento, TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#09090B"); }
+            try { EsferaDesktop.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel); }
             catch { _skia = false; _canvas.Visibility = Visibility.Collapsed; _fallback.Visibility = Visibility.Visible; AtualizarDesenho(); }
         };
         _timer.Tick += (_, _) => {
@@ -45,8 +46,8 @@ public sealed class AudioOrbView : Grid
             var alvo = NivelAlvo;
             var nivelAnterior = _nivel;
             _nivel = FormaEsferaAudio.Suavizar(_nivel, alvo, agora - _ultimo); _ultimo = agora;
-            if (alvo == 0 && _nivel < .004) { _nivel = 0; _timer.Stop(); }
-            if (_nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
+            if (alvo == 0 && _nivel < .004) { _nivel = 0; if (!Animar) _timer.Stop(); }
+            if (Animar || _nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
         };
         Loaded += (_, _) => { _window = Window.GetWindow(this); if (_window is not null) _window.StateChanged += Mudou; ConfiguracaoApp.ConfiguracoesAlteradas += Mudou; TemaVisual.Alterado += Mudou; Sincronizar(); };
         Unloaded += (_, _) => { _timer.Stop(); if (_window is not null) _window.StateChanged -= Mudou; ConfiguracaoApp.ConfiguracoesAlteradas -= Mudou; TemaVisual.Alterado -= Mudou; _window = null; };
@@ -55,7 +56,7 @@ public sealed class AudioOrbView : Grid
     private void Mudou(object? s, EventArgs e) => Dispatcher.InvokeAsync(Sincronizar);
     private void Sincronizar()
     {
-        var animar = NivelAlvo > 0 || _nivel > .004;
+        var animar = Animar || NivelAlvo > 0 || _nivel > .004;
         var intervalo = TimeSpan.FromMilliseconds(ConfiguracaoApp.ModoEconomico ? 125 : 1000d / 30);
         if (_timer.Interval != intervalo) _timer.Interval = intervalo;
         if (Visivel && animar && !ConfiguracaoApp.ReduzirAnimacoes) {
