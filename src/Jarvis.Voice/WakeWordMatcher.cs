@@ -32,20 +32,12 @@ public static class WakeWordMatcher
     // Remove a wake word do início da frase (wake + comando na mesma frase).
     public static string StripWakeWord(string heard, string wakeWord)
     {
-        heard = NormalizarApelidos(heard, wakeWord);
-        var h = heard.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
-        var w = wakeWord.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (h.Count < w.Length) return heard;
-        var normH = h.Select(Normalize).ToList();
-        var normW = w.Select(Normalize).ToList();
-        for (var i = 0; i <= normH.Count - normW.Count; i++)
-        {
-            var ok = true;
-            for (var j = 0; j < normW.Count; j++)
-                if (normH[i + j] != normW[j] && EditDistance(normH[i + j], normW[j]) > 1) { ok = false; break; }
-            if (ok) return string.Join(' ', h.Skip(i + normW.Count));
-        }
-        return heard;
+        var texto = NormalizarApelidos(heard, wakeWord);
+        if (!AtivacaoNoInicio(heard, wakeWord)) return texto;
+        var partes = Normalize(texto).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var tamanho = Normalize(wakeWord).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        var saudacao = (partes[0] is "ei" or "oi" or "ola") && !ComecaComAtivacao(partes, wakeWord, tamanho);
+        return string.Join(' ', partes.Skip(tamanho + (saudacao ? 1 : 0)));
     }
 
     public static string Normalize(string s)
@@ -65,11 +57,15 @@ public static class WakeWordMatcher
     }
     public static bool AtivacaoNoInicio(string heard, string wakeWord)
     {
-        var text = NormalizarApelidos(heard, wakeWord).Trim();
-        text = System.Text.RegularExpressions.Regex.Replace(text, @"^(?:ei|oi|ola)\s+", "");
-        var count = Normalize(wakeWord).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
-        return count > 0 && ContainsWakeWord(string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(count)), wakeWord);
+        var palavras = Normalize(NormalizarApelidos(heard, wakeWord)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var tamanho = Normalize(wakeWord).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        if (tamanho == 0 || palavras.Length < tamanho) return false;
+        if (ComecaComAtivacao(palavras, wakeWord, tamanho)) return true;
+        return (palavras[0] is "ei" or "oi" or "ola") && ComecaComAtivacao(palavras.Skip(1), wakeWord, tamanho);
     }
+
+    private static bool ComecaComAtivacao(IEnumerable<string> palavras, string wakeWord, int tamanho) =>
+        ContainsWakeWord(string.Join(' ', palavras.Take(tamanho)), wakeWord);
 
     public static int EditDistance(string a, string b)
     {
