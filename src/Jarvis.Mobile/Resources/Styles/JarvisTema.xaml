@@ -7,12 +7,12 @@
   <Color x:Key="Abismo">#000000</Color>
   <Color x:Key="Vidro">#121212</Color>
   <Color x:Key="Linha">#303030</Color>
-  <Color x:Key="CianoHolo">#00D800</Color>
+  <Color x:Key="CianoHolo">#FF454F</Color>
   <Color x:Key="Gelo">#FFFFFF</Color>
   <Color x:Key="Nevoa">#BBBBBB</Color>
   <Color x:Key="Ouro">#F4B544</Color>
   <Color x:Key="Vermelho">#FF4D3D</Color>
-  <Color x:Key="Verde">#00D800</Color>
+  <Color x:Key="Verde">#FF454F</Color>
 
   <Style TargetType="Page" ApplyToDerivedTypes="True">
     <Setter Property="BackgroundColor" Value="{StaticResource Abismo}"/>
