@@ -13,7 +13,9 @@ public sealed class DiagnosticoPage : PaginaBase
     protected override void Montar(Grid container)
     {
         var stack = new StackPanel();
-        var status = Label("Confira microfone, modelos de voz, conta e servidor em um só lugar."); stack.Children.Add(status);
+        var status = Label("Verifique o microfone, os modelos de voz, a conta e o servidor."); stack.Children.Add(status);
+        var vida = new CancellationTokenSource();
+        Unloaded += (_, _) => vida.Cancel();
         var button = new Button { Content = "Verificar agora", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 20), Style = (Style)Application.Current.Resources["BotaoPrimario"] }; stack.Children.Add(button);
         var results = new StackPanel(); stack.Children.Add(results);
         button.Click += async (_, _) =>
@@ -21,13 +23,16 @@ public sealed class DiagnosticoPage : PaginaBase
             button.IsEnabled = false; status.Text = "Verificando…"; results.Children.Clear();
             try
             {
-                foreach (var item in await ServicosAplicacao.Diagnostico.VerificarAsync())
+                var itens = await ServicosAplicacao.Diagnostico.VerificarAsync(vida.Token);
+                vida.Token.ThrowIfCancellationRequested();
+                foreach (var item in itens)
                 {
-                    var row = new StackPanel(); row.Children.Add(Label((item.Ok ? "PRONTO  /  " : "ATENÇÃO  /  ") + item.Nome, item.Ok ? Theme.VerdeSistema : Theme.Ouro)); row.Children.Add(Label(item.Detalhe));
+                    var row = new StackPanel(); row.Children.Add(Label((item.Ok ?  "Tudo certo · " : "Verifique · ") + item.Nome, item.Ok ? Theme.VerdeSistema : Theme.Ouro)); row.Children.Add(Label(item.Detalhe));
                     results.Children.Add(CriarCardVidro(conteudo: row));
                 }
                 status.Text = "Verificação concluída. Nenhuma configuração foi alterada.";
             }
+            catch (OperationCanceledException) { }
             catch (Exception ex) { status.Text = ex.Message; }
             finally { button.IsEnabled = true; }
         };
