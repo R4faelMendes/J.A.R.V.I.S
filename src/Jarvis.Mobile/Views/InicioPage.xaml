@@ -22,13 +22,13 @@
           </Grid>
           <Label x:Name="PcLinha" FontFamily="ChakraPetchSemiBold" FontSize="22" HorizontalTextAlignment="Center"/>
           <Label x:Name="Status" HorizontalTextAlignment="Center"/>
-          <Button Text="Falar com Jarvis" Style="{StaticResource Primario}" Clicked="Falar"/>
+          <Button Text="Falar com o Jarvis" Style="{StaticResource Primario}" Clicked="Falar"/>
         </VerticalStackLayout>
       </Border>
       <Border Style="{StaticResource Painel}" Padding="16" Margin="0">
         <VerticalStackLayout Spacing="8">
           <Label Text="Painel de atalhos" FontFamily="ChakraPetchSemiBold" FontSize="22"/>
-          <Label Text="Controle apps, volume e Spotify em tela horizontal." Style="{StaticResource Cabecalho}"/>
+          <Label Text="Na horizontal, abra aplicativos e controle o volume e o Spotify." Style="{StaticResource Cabecalho}"/>
           <Button Text="Abrir painel" Clicked="Painel"/>
         </VerticalStackLayout>
       </Border>
