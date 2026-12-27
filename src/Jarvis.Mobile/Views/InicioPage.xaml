@@ -14,7 +14,7 @@
             <Ellipse WidthRequest="124" HeightRequest="124" StrokeThickness="2" Stroke="{StaticResource Verde}" VerticalOptions="Center" HorizontalOptions="Center">
               <Ellipse.Fill>
                 <RadialGradientBrush Center="0.34,0.30" Radius="0.76">
-                  <GradientStop Color="#164016" Offset="0"/>
+                  <GradientStop Color="#501313" Offset="0"/>
                   <GradientStop Color="#000000" Offset="1"/>
                 </RadialGradientBrush>
               </Ellipse.Fill>

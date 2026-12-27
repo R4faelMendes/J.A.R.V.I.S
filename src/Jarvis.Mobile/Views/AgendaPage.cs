@@ -39,7 +39,7 @@ public sealed class AgendaPage : ContentPage
         {
             var date = _month.AddDays(day - 1); var has = items.Any(c => c.Inicio.LocalDateTime.Date == date);
             var valid = AgendaDatas.PodeSelecionar(date, DateTime.Today);
-            var button = new Button { Text = day.ToString() + (has ? " •" : ""), IsEnabled = valid, Opacity = valid ? 1 : .28, FontSize = 12, Padding = 0, MinimumHeightRequest = 42, CornerRadius = 12, BackgroundColor = date == _day ? Color.FromArgb("#174017") : Color.FromArgb("#121212") }; button.Clicked += (_, _) => { if (!AgendaDatas.PodeSelecionar(date, DateTime.Today)) return; _day = date; Render(); }; var index = offset + day - 1; _calendar.Add(button, index % 7, index / 7 + 1);
+            var button = new Button { Text = day.ToString() + (has ? " •" : ""), IsEnabled = valid, Opacity = valid ? 1 : .28, FontSize = 12, Padding = 0, MinimumHeightRequest = 42, CornerRadius = 12, BackgroundColor = date == _day ? Color.FromArgb("#591818") : Color.FromArgb("#121212") }; button.Clicked += (_, _) => { if (!AgendaDatas.PodeSelecionar(date, DateTime.Today)) return; _day = date; Render(); }; var index = offset + day - 1; _calendar.Add(button, index % 7, index / 7 + 1);
         }
         _events.Clear(); _events.Add(new Label { Text = _day.ToString("dd/MM/yyyy"), FontSize = 20 });
         var selected = items.Where(c => c.Inicio.LocalDateTime.Date <= _day && c.Fim.LocalDateTime.Date >= _day).ToArray();
