@@ -9,6 +9,15 @@ public sealed class AtalhosLocaisTest
         Enumerable.Range(1, 3).Select(i => new RegistroComando(i, "", frase, resposta, origem)).ToArray();
 
     [Fact]
+    public void ReconheceSeparacaoDoNomePeloWhisperSomenteNoInicio()
+    {
+        const string frase = "E Arvis, abrir a calculadora.";
+        Assert.True(Jarvis.Voice.WakeWordMatcher.AtivacaoNoInicio(frase, "Jarvis"));
+        Assert.Equal("abrir a calculadora", Jarvis.Voice.WakeWordMatcher.StripWakeWord(frase, "Jarvis"));
+        Assert.False(Jarvis.Voice.WakeWordMatcher.AtivacaoNoInicio("Falei com E Arvis", "Jarvis"));
+    }
+
+    [Fact]
     public void AprendeSomenteComRepeticaoEConsultaHoraAtual()
     {
         var registros = Historico("que horas são", "resposta antiga");
