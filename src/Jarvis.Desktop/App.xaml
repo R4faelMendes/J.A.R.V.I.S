@@ -81,15 +81,30 @@
               <Border Background="{TemplateBinding Background}"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="12"
+                      x:Name="ButtonSurface" CornerRadius="16"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
               </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.78"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="ButtonSurface" Property="BorderThickness" Value="1"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.5"/></Trigger>
+              </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
       </Style>
 
+      <Style x:Key="BotaoCircular" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+          <Border Background="{TemplateBinding Background}" CornerRadius="24">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.85"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
       <!-- Agenda: seleção de data com os mesmos tokens do aplicativo. -->
       <Style x:Key="DiaAgenda" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">

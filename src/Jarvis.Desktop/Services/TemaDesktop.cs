@@ -51,6 +51,7 @@ public static class TemaDesktop
             if (!originals.TryGetValue(prop, out var original)) originals[prop] = original = brush;
             if (original is not SolidColorBrush b) continue;
             var c = b.Color;
+            if (c.A == 0) continue;
             int max = Math.Max(c.R, Math.Max(c.G, c.B)), min = Math.Min(c.R, Math.Min(c.G, c.B));
             bool foreground = prop == TextBlock.ForegroundProperty || prop == Control.ForegroundProperty;
             bool border = prop == Border.BorderBrushProperty || prop == Control.BorderBrushProperty;
