@@ -4,7 +4,7 @@ public static class ResolverAplicativo
 {
     private static readonly Dictionary<string, string> Apelidos = new()
     {
-        ["crome"] = "chrome", ["crom"] = "chrome", ["crômio"] = "chrome",
+        ["crome"] = "chrome", ["crom"] = "chrome", ["cromio"] = "chrome",
         ["espotifai"] = "spotify", ["espotify"] = "spotify", ["spot fai"] = "spotify",
         ["discor"] = "discord", ["dis corde"] = "discord",
         ["estime"] = "steam", ["stim"] = "steam", ["visual studio code"] = "vs code",
@@ -14,15 +14,24 @@ public static class ResolverAplicativo
     {
         var nome = RoteadorIntencoes.Normalizar(pedido);
         if (nome.Length < 2) return null;
-        if (Apelidos.TryGetValue(nome, out var alias)) nome = alias;
         var lista = apps.ToArray();
-        var exato = lista.FirstOrDefault(a => RoteadorIntencoes.Normalizar(a.Id) == nome ||
-            RoteadorIntencoes.Normalizar(a.ApelidoVoz) == nome || RoteadorIntencoes.Normalizar(a.Nome) == nome);
-        if (exato is not null) return exato;
+        AppInfo[] Exatos(string termo) => lista.Where(a =>
+            RoteadorIntencoes.Normalizar(a.Id) == termo ||
+            RoteadorIntencoes.Normalizar(a.ApelidoVoz) == termo ||
+            RoteadorIntencoes.Normalizar(a.Nome) == termo).Take(2).ToArray();
+
+        // Respeite o nome cadastrado antes de tentar a correção fonética.
+        var exatos = Exatos(nome);
+        if (exatos.Length == 0 && Apelidos.TryGetValue(nome, out var alias))
+        {
+            nome = alias;
+            exatos = Exatos(nome);
+        }
+        if (exatos.Length > 0) return exatos.Length == 1 ? exatos[0] : null;
         var candidatos = lista.Where(a => RoteadorIntencoes.Normalizar(a.Nome).Contains(nome)).ToArray();
         // Nomes ambíguos não escolhem um programa aleatoriamente.
         if (candidatos.Length == 1) return candidatos[0];
-        if (!aproximar || nome.Length < 5) return null;
+        if (candidatos.Length > 1 || !aproximar || nome.Length < 5) return null;
         var limite = nome.Length >= 8 ? 2 : 1;
         var proximos = lista.Where(a => !a.EhJogo && new[] { a.Nome, a.ApelidoVoz }.Any(n => Distancia(RoteadorIntencoes.Normalizar(n), nome) <= limite)).ToArray();
         return proximos.Length == 1 ? proximos[0] : null;
