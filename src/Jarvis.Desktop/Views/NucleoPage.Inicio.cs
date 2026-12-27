@@ -134,17 +134,30 @@ public sealed partial class NucleoPage
             atalhos.Children.Add(botao);
         }
         centro.Children.Add(atalhos);
-        var painel = new Expander { Header = "Sistema, dispositivos e mídia", Content = detalhes,
-            Margin = new Thickness(0,20,0,8), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var painel = new Button
+        {
+            Content = "Sistema, dispositivos e mídia  ⌄", HorizontalAlignment = HorizontalAlignment.Center,
+            Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            Margin = new Thickness(0, 12, 0, 0)
+        };
         painel.SetResourceReference(ForegroundProperty, "TextoNevoa");
+        detalhes.Visibility = Visibility.Collapsed;
         var pilha = new StackPanel { MaxWidth = 1050 };
         pilha.Children.Add(inicio);
         pilha.Children.Add(painel);
+        pilha.Children.Add(detalhes);
         var scroll = new ScrollViewer { Content = pilha, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         container.Margin = new Thickness(0,0,96,0);
         container.SizeChanged += (_, e) => inicio.Height = Math.Max(485, e.NewSize.Height - 58);
-        painel.Expanded += (_, _) => Dispatcher.InvokeAsync(() => painel.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+        painel.Click += (_, _) =>
+        {
+            var abrir = detalhes.Visibility != Visibility.Visible;
+            detalhes.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
+            painel.Content = abrir ? "Sistema, dispositivos e mídia  ⌃" : "Sistema, dispositivos e mídia  ⌄";
+            if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToBottom(), System.Windows.Threading.DispatcherPriority.Loaded);
+            else scroll.ScrollToTop();
+        };
         container.Children.Add(scroll);
     }
 }
