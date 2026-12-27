@@ -26,6 +26,8 @@ public static class TemaVisual
             ["BordaLinha"] = claro ? "#CAD4E0" : "#343235",
             ["TextoGelo"] = claro ? "#202E40" : "#FFFFFF",
             ["TextoNevoa"] = claro ? "#52657A" : "#B9B6BA",
+            ["TextoPerigo"] = claro ? "#921E2B" : "#FF9797",
+            ["FundoPerigo"] = claro ? "#FFEBED" : "#341518",
             ["SobreAcento"] = claro ? "#FFFFFF" : "#000000", ["AcaoCiano"] = Acento, ["CorVerde"] = Acento
         };
         foreach (var (key, hex) in colors)

@@ -29,6 +29,9 @@
       <SolidColorBrush x:Key="CorVermelho" Color="{StaticResource VermelhoNucleo}"/>
       <SolidColorBrush x:Key="CorVerde" Color="{StaticResource VerdeSistema}"/>
 
+      <SolidColorBrush x:Key="FundoPerigo" Color="#341518"/>
+      <SolidColorBrush x:Key="TextoPerigo" Color="#FF9797"/>
+
       <!-- Fontes -->
       <FontFamily x:Key="FonteTitulo">./Assets/Fonts/#Chakra Petch</FontFamily>
       <FontFamily x:Key="FonteTexto">./Assets/Fonts/#IBM Plex Sans</FontFamily>
@@ -63,56 +66,65 @@
       </Style>
       <Style TargetType="RadioButton"><Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/></Style>
       <Style TargetType="Label"><Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/></Style>
-      <!-- Botão Padrão (Sempre Arredondado) -->
+      <!-- A borda de foco fica sobre a superfície para não deslocar o conteúdo. -->
       <Style TargetType="Button">
-        <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.83"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger></Style.Triggers>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Button">
-              <Border Background="{TemplateBinding Background}"
-                      BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="{TemplateBinding BorderThickness}"
-                      x:Name="ButtonSurface" CornerRadius="16"
-                      Padding="{TemplateBinding Padding}">
-                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-              </Border>
+              <Grid Background="Transparent" UseLayoutRounding="True">
+                <Border x:Name="Surface" CornerRadius="10" Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+                <Border x:Name="Tint" CornerRadius="10" Background="{DynamicResource TextoGelo}" Opacity="0" IsHitTestVisible="False"/>
+                <ContentPresenter x:Name="Caption" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                    TextElement.Foreground="{TemplateBinding Foreground}"
+                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                <Border x:Name="Ring" CornerRadius="10" BorderThickness="2" IsHitTestVisible="False"/>
+              </Grid>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.78"/></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="ButtonSurface" Property="BorderThickness" Value="1"/></Trigger>
-                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.75"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Tint" Property="Opacity" Value=".085"/>
+                  <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource TextoNevoa}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Tint" Property="Background" Value="{DynamicResource AcaoCiano}"/>
+                  <Setter TargetName="Tint" Property="Opacity" Value=".22"/>
+                  <Setter TargetName="Caption" Property="Opacity" Value=".78"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextoGelo}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Cursor" Value="Arrow"/>
+                  <Setter TargetName="Surface" Property="Opacity" Value=".64"/>
+                  <Setter TargetName="Caption" Property="Opacity" Value=".57"/>
+                  <Setter TargetName="Tint" Property="Opacity" Value="0"/>
+                </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
       </Style>
-
-      <Style x:Key="BotaoCircular" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-          <Border Background="{TemplateBinding Background}" CornerRadius="24">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.85"/></Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate></Setter.Value></Setter>
-      </Style>
-      <!-- Agenda: seleção de data com os mesmos tokens do aplicativo. -->
       <Style x:Key="DiaAgenda" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
           <Border x:Name="Cell" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextElement.Foreground="{TemplateBinding Foreground}"/>
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Cell" Property="Opacity" Value="0.72"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Cell" Property="BorderThickness" Value="2"/></Trigger>
           </ControlTemplate.Triggers>
@@ -227,79 +239,19 @@
         <Setter Property="Padding" Value="14"/>
       </Style>
 
-      <!-- Botão Primário (Ciano Arredondado) -->
       <Style x:Key="BotaoPrimario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource AcaoCiano}"/>
         <Setter Property="Foreground" Value="{DynamicResource SobreAcento}"/>
-        <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="18,9"/>
-        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Template">
-          <Setter.Value>
-            <ControlTemplate TargetType="Button">
-              <Border Background="{TemplateBinding Background}" CornerRadius="12"
-                      Padding="{TemplateBinding Padding}">
-                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-              </Border>
-            </ControlTemplate>
-          </Setter.Value>
-        </Setter>
-      </Style>
-
-      <!-- Botão Secundário / Vidro Arredondado -->
-      <Style x:Key="BotaoSecundario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="Background" Value="{DynamicResource PainelVidroEscuroFundo}"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Padding" Value="14,8"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-          <Setter.Value>
-            <ControlTemplate TargetType="Button">
-              <Border Background="{TemplateBinding Background}"
-                      BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="12"
-                      Padding="{TemplateBinding Padding}">
-                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-              </Border>
-            </ControlTemplate>
-          </Setter.Value>
-        </Setter>
-      </Style>
-
-      <!-- Botão Perigo (Vermelho Arredondado) -->
-      <Style x:Key="BotaoPerigo" TargetType="Button">
-        <Setter Property="Background" Value="#381515"/>
-        <Setter Property="Foreground" Value="#FF4D3D"/>
-        <Setter Property="BorderBrush" Value="#662020"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
-        <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="14,7"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-          <Setter.Value>
-            <ControlTemplate TargetType="Button">
-              <Border Background="{TemplateBinding Background}"
-                      BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="12"
-                      Padding="{TemplateBinding Padding}">
-                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-              </Border>
-            </ControlTemplate>
-          </Setter.Value>
-        </Setter>
+        <Setter Property="Padding" Value="18,10"/>
+      </Style>
+      <Style x:Key="BotaoSecundario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"/>
+      <Style x:Key="BotaoPerigo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource FundoPerigo}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextoPerigo}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextoPerigo}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
       </Style>
 
       <!-- Campo de Texto / TextBox Arredondado -->
