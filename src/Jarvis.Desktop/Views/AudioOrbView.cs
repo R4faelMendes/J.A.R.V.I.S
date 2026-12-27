@@ -38,7 +38,7 @@ public sealed class AudioOrbView : Grid
     {
         IsHitTestVisible = false; ClipToBounds = true; Children.Add(_canvas); Children.Add(_fallback);
         _canvas.PaintSurface += (_, e) => {
-            try { EsferaDesktop.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel); }
+            try { EsferaDesktop.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel, TemaVisual.Atual == "ultron"); }
             catch { _skia = false; _canvas.Visibility = Visibility.Collapsed; _fallback.Visibility = Visibility.Visible; AtualizarDesenho(); }
         };
         _timer.Tick += (_, _) => {
@@ -78,7 +78,7 @@ public sealed class AudioOrbView : Grid
         {
             var center = new Point(ActualWidth / 2, ActualHeight / 2); var radius = Math.Min(ActualWidth, ActualHeight) * .285;
             var accent = (Color)ColorConverter.ConvertFromString(TemaVisual.Acento);
-            var fundo = (Color)ColorConverter.ConvertFromString(TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#09090B");
+            var fundo = (Color)ColorConverter.ConvertFromString(TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#000000");
             var energia = Estado is ReactorState.Falando or ReactorState.Ouvindo ? Nivel : 0;
             var halo = new RadialGradientBrush(Color.FromArgb(38, accent.R, accent.G, accent.B), Colors.Transparent);
             dc.DrawEllipse(halo, null, center, radius * 1.7, radius * 1.7);

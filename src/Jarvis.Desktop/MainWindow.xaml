@@ -17,7 +17,9 @@
  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="Horario" VerticalAlignment="Center" Margin="0,0,24,0" Foreground="{DynamicResource TextoNevoa}"/><Border Width="31" Height="31" Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="16"><TextBlock x:Name="TxtIniciaisTop" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AcaoCiano}" FontFamily="Consolas" FontSize="10"/></Border><TextBlock x:Name="TxtNomeTop" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource TextoGelo}" FontSize="12"/></StackPanel>
  </Grid></Border>
  <Grid Grid.Row="2">
-  <Grid.Background><RadialGradientBrush Center="0.5,0.32" GradientOrigin="0.5,0.32" RadiusX="0.53" RadiusY="0.68"><GradientStop Color="#190099FF"/><GradientStop Color="#000099FF" Offset="1"/></RadialGradientBrush></Grid.Background>
+  <Ellipse IsHitTestVisible="False" Opacity="0.105" Fill="{DynamicResource AcaoCiano}">
+    <Ellipse.OpacityMask><RadialGradientBrush><GradientStop Color="Black"/><GradientStop Color="Transparent" Offset="1"/></RadialGradientBrush></Ellipse.OpacityMask>
+  </Ellipse>
   <ContentControl x:Name="AreaConteudo" Margin="96,0,0,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
   <Border VerticalAlignment="Center" HorizontalAlignment="Left" Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="26" Padding="8" Margin="24,0,0,0"><views:SidebarControl x:Name="BarraLateral"/></Border>
  </Grid>

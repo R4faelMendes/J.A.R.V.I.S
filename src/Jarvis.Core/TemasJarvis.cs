@@ -21,15 +21,15 @@ public static class TemasJarvis
     public static uint Rgb(string hex) => Convert.ToUInt32(hex.TrimStart('#'), 16);
     public static uint CorBase(uint rgb) => rgb;
 
-    /// <summary>Converte cores legadas em preto, branco e verde; mantém cores semânticas de alerta.</summary>
+    /// <summary>Converte cores legadas em preto, branco e vermelho; mantém cores semânticas de alerta.</summary>
     public static uint Colorir(uint rgb)
     {
-        if (rgb is 0x000000 or 0x101010 or 0x333333 or 0xFFFFFF or 0xBBBBBB or 0x00D800) return rgb;
+        if (rgb is 0x000000 or 0x101010 or 0x333333 or 0xFFFFFF or 0xBBBBBB or 0xFF454F) return rgb;
         var role = rgb switch {
             0x030D16 or 0x050D18 or 0x172431 => Theme.Abismo,
             0x081B29 or 0x081422 or 0x1D2D3C or 0x243747 or 0x0B202F or 0x0D3348 or 0x0F2E45 or 0x1B2A38 => Theme.Vidro,
             0x1B3A57 or 0x3B5263 => Theme.Linha,
-            0x4FD6FF or 0x82E0E6 or 0x00D9CF or 0x4DE3A1 or 0x35F29A => Theme.VerdeSistema,
+            0x00D800 or 0x4FD6FF or 0x82E0E6 or 0x00D9CF or 0x4DE3A1 or 0x35F29A => Theme.VerdeSistema,
             0xE6F6FF or 0xEDF5F5 or 0xE0FFFF => Theme.Gelo,
             0x8FA9BF or 0xA5BBC7 or 0x7892A5 or 0x96AFBF or 0x778899 or 0x708090 => Theme.Nevoa,
             _ => null

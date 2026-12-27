@@ -103,7 +103,7 @@ public abstract class PaginaBase : UserControl
         };
     }
 
-    protected static Border CriarChip(string texto, string corHex = "#00D800", string fundoHex = "#0F2E45")
+    protected static Border CriarChip(string texto, string corHex = Theme.CianoHolo, string fundoHex = Theme.Vidro)
     {
         return new Border
         {

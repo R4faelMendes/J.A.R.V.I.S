@@ -12,20 +12,30 @@ internal static class EsferaDesktop
         return SKBitmap.Decode(stream);
     });
 
-    public static void Desenhar(SKCanvas canvas, int largura, int altura, double tempo, double volume)
+    public static void Desenhar(SKCanvas canvas, int largura, int altura, double tempo, double volume, bool ultron)
     {
         canvas.Clear(SKColors.Transparent);
         using var estado = new SKAutoCanvasRestore(canvas);
         canvas.Translate(largura / 2f, altura / 2f);
         canvas.Scale(Math.Min(largura / 1200f, altura / 840f) * (1 + .06f * (float)Math.Clamp(volume, 0, 1)));
-        canvas.DrawBitmap(Base.Value, -600, -420, new SKSamplingOptions(SKFilterMode.Linear));
+        using var filtro = ultron ? SKColorFilter.CreateColorMatrix(new float[]
+        {
+            0, 0, 1, 0, 0,
+            .80f, .16f, 0, 0, 0,
+            .78f, .12f, .08f, 0, 0,
+            0, 0, 0, 1, 0
+        }) : null;
+        using var basePaint = new SKPaint { ColorFilter = filtro };
+        canvas.DrawBitmap(Base.Value, -600, -420, new SKSamplingOptions(SKFilterMode.Linear), basePaint);
         using var pincel = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke,
             StrokeWidth = 1.55f, BlendMode = SKBlendMode.Plus };
         using var curva = new SKPathBuilder();
         var t = tempo * .55;
         for (int k = 0; k < 3; k++)
         {
-            pincel.Color = k switch { 0 => new SKColor(10,147,255,54), 1 => new SKColor(0,218,255,80), _ => new SKColor(23,107,255,60) };
+            pincel.Color = ultron
+                ? k switch { 0 => new SKColor(245,20,31,54), 1 => new SKColor(255,101,73,80), _ => new SKColor(255,30,48,60) }
+                : k switch { 0 => new SKColor(10,147,255,54), 1 => new SKColor(0,218,255,80), _ => new SKColor(23,107,255,60) };
             for (int j = 0; j < 40; j++)
             {
                 var f = j / 40d;

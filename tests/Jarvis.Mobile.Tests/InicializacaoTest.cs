@@ -19,8 +19,8 @@ public class InicializacaoTest
             var first = Render("azul",0); var second = Render("azul",4); var amber = Render("ambar",4);
             Assert.False(first.SequenceEqual(second)); Assert.True(second.SequenceEqual(amber));
             using var decoded = SkiaSharp.SKBitmap.Decode(second); Assert.Equal(0, decoded.GetPixel(0,0).Alpha);
-            var verdes = decoded.Pixels.Count(p => p.Alpha > 200 && p.Green > p.Red + 20 && p.Green > p.Blue + 20);
-            Assert.True(verdes > 100, $"O reator deve conter energia verde visível; encontrados {verdes} pixels.");
+            var vermelhos = decoded.Pixels.Count(p => p.Alpha > 200 && p.Red > p.Green + 20 && p.Red > p.Blue + 20);
+            Assert.True(vermelhos > 100, $"O reator deve conter energia vermelha visível; encontrados {vermelhos} pixels.");
         } finally { Jarvis.Core.TemasJarvis.Sincronizar(previous); }
     }
     [Fact] public void TemaAtualizaCartaoBotaoEGradienteSemRecriarAzul()

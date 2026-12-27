@@ -33,7 +33,7 @@ public static class ReatorRealista
             if (c.Blue <= c.Red + 4 || c.Green < c.Red || c.Blue < c.Green * .85) continue;
             var max = Math.Max(c.Red, Math.Max(c.Green, c.Blue)); var min = Math.Min(c.Red, Math.Min(c.Green, c.Blue)); float delta = max - min;
             if (max == 0 || delta < 7) continue;
-            // Realça a energia verde sem alterar os metais e as áreas transparentes.
+            // Realça a energia do tema sem alterar os metais e as áreas transparentes.
             {
                 var brilho = Math.Min(255f, max * 1.12f);
                 delta = Math.Min(brilho, delta * 1.4f);
