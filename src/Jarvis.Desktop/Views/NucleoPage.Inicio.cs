@@ -13,7 +13,7 @@ public sealed partial class NucleoPage
         var inicio = new Grid { MaxWidth = 1040, MaxHeight = 960, MinHeight = 485 };
         inicio.RowDefinitions.Add(new());
         inicio.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        var orb = new AudioOrbView { Margin = new Thickness(0, 0, 0, 0) };
+        var orb = new AudioOrbView();
         orb.SetBinding(AudioOrbView.EstadoProperty, new Binding("EstadoReator"));
         orb.SetBinding(AudioOrbView.NivelAudioProperty, new Binding("NivelAudio"));
         inicio.Children.Add(orb);
@@ -48,6 +48,8 @@ public sealed partial class NucleoPage
         painel.Click += (_, _) =>
         {
             var abrir = detalhes.Visibility != Visibility.Visible;
+            _detalhesAbertos = abrir;
+            AtualizarVisibilidade();
             detalhes.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
             painel.Content = abrir ? "Sistema, dispositivos e mídia  ⌃" : "Sistema, dispositivos e mídia  ⌄";
             if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToVerticalOffset(inicio.ActualHeight), System.Windows.Threading.DispatcherPriority.Loaded);
