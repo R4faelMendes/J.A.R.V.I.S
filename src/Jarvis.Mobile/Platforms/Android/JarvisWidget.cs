@@ -25,11 +25,18 @@ public sealed class JarvisWidget : AppWidgetProvider
         var upcoming = AgendaWidget.Proximos(cache?.Itens ?? [], DateTimeOffset.Now);
         foreach (var id in ids) {
             using var views = new RemoteViews(context.PackageName, Resource.Layout.jarvis_widget);
+            var claro = TemasJarvis.Claro;
+            views.SetInt(Resource.Id.jarvis_widget_root, "setBackgroundResource", claro ? Resource.Drawable.jarvis_widget_background_claro : Resource.Drawable.jarvis_widget_background);
+            views.SetInt(Resource.Id.jarvis_widget_agenda, "setBackgroundResource", claro ? Resource.Drawable.jarvis_widget_button_claro : Resource.Drawable.jarvis_widget_button);
+            views.SetTextViewCompoundDrawables(Resource.Id.jarvis_widget_title, claro ? Resource.Drawable.notification_jarvis_claro : Resource.Drawable.notification_jarvis, 0, 0, 0);
+            views.SetTextColor(Resource.Id.jarvis_widget_updated, Android.Graphics.Color.ParseColor(claro ? "#455A70" : "#BBBBBB"));
+            views.SetTextColor(Resource.Id.jarvis_widget_agenda, Android.Graphics.Color.ParseColor(claro ? "#174D83" : "#FFFFFF"));
             views.SetTextColor(Resource.Id.jarvis_widget_title, Android.Graphics.Color.ParseColor(Jarvis.Core.TemasJarvis.Atual.Acento));
             views.SetTextViewText(Resource.Id.jarvis_widget_updated, cache is null ? "Abra a agenda para sincronizar" : "Agenda local · atualizada " + cache.Atualizado.LocalDateTime.ToString("dd/MM HH:mm"));
             var rows = new[] { Resource.Id.jarvis_widget_event1, Resource.Id.jarvis_widget_event2, Resource.Id.jarvis_widget_event3, Resource.Id.jarvis_widget_event4 };
             for (var i = 0; i < rows.Length; i++) {
                 var item = i < upcoming.Count ? upcoming[i] : null;
+                views.SetTextColor(rows[i], Android.Graphics.Color.ParseColor(TemasJarvis.Atual.EnergiaSecundaria));
                 views.SetTextViewText(rows[i], item is not null ? $"{item.Inicio.LocalDateTime:dd/MM · HH:mm}   {item.Titulo}" : i == 0 ? "Nenhum compromisso próximo." : "");
                 views.SetViewVisibility(rows[i], item is not null || i == 0 ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone);
             }
