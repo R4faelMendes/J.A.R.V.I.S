@@ -2,15 +2,73 @@ namespace Jarvis.Mobile.Views;
 
 public partial class InicioPage : ContentPage
 {
-    public InicioPage() => InitializeComponent();
+    private bool _visivel;
+    private bool _duasColunas;
+
+    public InicioPage()
+    {
+        InitializeComponent();
+        SizeChanged += (_, _) =>
+        {
+            var largo = Width >= 690;
+            if (_duasColunas == largo) return;
+            _duasColunas = largo;
+            LayoutInicio.ColumnSpacing = largo ? 18 : 0;
+            LayoutInicio.ColumnDefinitions[1].Width = largo ? GridLength.Star : new GridLength(0);
+            Grid.SetColumn(PainelPc, largo ? 1 : 0);
+            Grid.SetRow(PainelPc, largo ? 0 : 1);
+            Reator.HeightRequest = largo ? 320 : 200;
+        };
+    }
 
     protected override void OnAppearing()
     {
-        base.OnAppearing(); Reator.Ativar(true); Player.Ativar(true); App.Conexao.EstadoMudou += Estado; App.Conexao.IniciarMonitor();
-        Estado(this, App.Conexao.Conectado ? "Online" : "Offline");
+        base.OnAppearing();
+        _visivel = true;
+        Reator.Ativar(true);
+        Player.Ativar(true);
+        App.Conexao.EstadoMudou += Estado;
+        App.Conexao.TelemetriaMudou += Medir;
+        App.Conexao.IniciarMonitor();
+        Estado(this, "");
     }
-    protected override void OnDisappearing() { Reator.Ativar(false); Player.Ativar(false); App.Conexao.EstadoMudou -= Estado; base.OnDisappearing(); }
-    private void Estado(object? sender, string text) => MainThread.BeginInvokeOnMainThread(() => { Status.Text = App.Conexao.Conectado ? "Conectado" : App.Conexao.PcAtivo is null ? "Adicione um computador" : "Sem conexão"; Status.TextColor = Color.FromArgb(App.Conexao.Conectado ? "#FF4545" : "#BBBBBB"); PcLinha.Text = App.Conexao.Identidade?.Nome ?? "Pareie seu computador"; });
+
+    protected override void OnDisappearing()
+    {
+        _visivel = false;
+        Reator.Ativar(false);
+        Player.Ativar(false);
+        App.Conexao.EstadoMudou -= Estado;
+        App.Conexao.TelemetriaMudou -= Medir;
+        base.OnDisappearing();
+    }
+
+    private void Estado(object? sender, string text) => MainThread.BeginInvokeOnMainThread(() =>
+    {
+        if (!_visivel) return;
+        var conectado = App.Conexao.Conectado;
+        Status.Text = conectado ? "● Conectado" : "Sem conexão";
+        Status.TextColor = Color.FromArgb(conectado ? "#FF4545" : "#BBBBBB");
+        PcLinha.Text = App.Conexao.Identidade?.Nome ?? "Computador";
+        Hoje.Text = DateTime.Today.ToString("dddd, d 'de' MMMM", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+        AtualizarMedidores();
+    });
+
+    private void Medir(object? sender, Jarvis.Core.TelemetriaPc t) => MainThread.BeginInvokeOnMainThread(AtualizarMedidores);
+
+    private void AtualizarMedidores()
+    {
+        if (!_visivel) return;
+        var t = App.Conexao.Conectado ? App.Conexao.Telemetria : null;
+        static void Aplicar(Label texto, ProgressBar barra, double? leitura)
+        {
+            var valor = leitura is double v && double.IsFinite(v) ? Math.Clamp(v, 0, 100) : (double?)null;
+            texto.Text = valor.HasValue ? $"{valor:0}%" : "—";
+            barra.Progress = (valor ?? 0) / 100;
+        }
+        Aplicar(Cpu, BarraCpu, t?.Cpu);
+        Aplicar(Ram, BarraRam, t?.Memoria);
+    }
 
     private async void LigarPc(object? s, EventArgs e)
     {
