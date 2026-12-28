@@ -8,7 +8,7 @@ using Jarvis.Desktop.Renderers;
 using SkiaSharp.Views.WPF;
 namespace Jarvis.Desktop.Views;
 
-/// <summary>Visualizador circular da voz do Jarvis, ocioso sem timer e com fallback WPF.</summary>
+/// <summary>Visualizador circular da voz do Jarvis, com movimento em repouso e com fallback WPF.</summary>
 public sealed class AudioOrbView : Grid
 {
     public static readonly DependencyProperty EstadoProperty = DependencyProperty.Register(nameof(Estado), typeof(ReactorState), typeof(AudioOrbView), new PropertyMetadata(ReactorState.Repouso, MudouPropriedade));
@@ -22,7 +22,7 @@ public sealed class AudioOrbView : Grid
     private Window? _window;
     private double _nivel, _ultimo, _fase;
     private bool _skia = true;
-    private bool Animar => _skia && !ConfiguracaoApp.ModoEconomico && Estado is ReactorState.Ouvindo or ReactorState.Pensando or ReactorState.Falando;
+    private bool Animar => !ConfiguracaoApp.ModoEconomico && Estado != ReactorState.Economico;
     private bool VozAtiva => Estado is ReactorState.Falando or ReactorState.Ouvindo;
     private bool Visivel => IsLoaded && IsVisible && _window?.WindowState != WindowState.Minimized;
     private double NivelAlvo => VozAtiva && double.IsFinite(NivelAudio) ? Math.Max(0, NivelAudio) : 0;
@@ -48,7 +48,7 @@ public sealed class AudioOrbView : Grid
             var intervalo = Math.Clamp(agora - _ultimo, 0, .15);
             _ultimo = agora;
             _nivel = FormaEsferaAudio.Suavizar(_nivel, alvo, intervalo);
-            _fase += intervalo * (Estado == ReactorState.Pensando ? 1.4 : .48 + 3.2 * _nivel);
+            _fase += intervalo * (Estado == ReactorState.Pensando ? 1.6 : .96 + 3.2 * _nivel);
             if (alvo == 0 && _nivel < .004) { _nivel = 0; if (!Animar) _timer.Stop(); }
             if (Animar || _nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
         };
@@ -60,7 +60,7 @@ public sealed class AudioOrbView : Grid
     private void Sincronizar()
     {
         var animar = Animar || NivelAlvo > 0 || _nivel > .004;
-        var intervalo = TimeSpan.FromMilliseconds(ConfiguracaoApp.ModoEconomico ? 125 : 1000d / 30);
+        var intervalo = TimeSpan.FromMilliseconds(ConfiguracaoApp.ModoEconomico ? 125 : VozAtiva || Estado == ReactorState.Pensando ? 1000d / 30 : 50);
         if (_timer.Interval != intervalo) _timer.Interval = intervalo;
         if (Visivel && animar && !ConfiguracaoApp.ReduzirAnimacoes) {
             if (!_timer.IsEnabled) { _ultimo = _clock.Elapsed.TotalSeconds; _timer.Start(); }
@@ -81,8 +81,9 @@ public sealed class AudioOrbView : Grid
         {
             var center = new Point(ActualWidth / 2, ActualHeight / 2); var radius = Math.Min(ActualWidth, ActualHeight) * .285;
             var accent = (Color)ColorConverter.ConvertFromString(TemaVisual.Acento);
-            var fundo = (Color)ColorConverter.ConvertFromString(TemaVisual.Atual == "jarvis" ? "#E8EDF3" : "#000000");
+            var fundo = (Color)ColorConverter.ConvertFromString(TemaVisual.Fundo);
             var energia = Estado is ReactorState.Falando or ReactorState.Ouvindo ? Nivel : 0;
+            radius *= 1 + .035 * Math.Sin(Tempo * 1.8);
             var halo = new RadialGradientBrush(Color.FromArgb(38, accent.R, accent.G, accent.B), Colors.Transparent);
             dc.DrawEllipse(halo, null, center, radius * 1.7, radius * 1.7);
             var sphere = new RadialGradientBrush(Color.FromArgb(95, accent.R, accent.G, accent.B), fundo) { GradientOrigin = new Point(.3, .25) };

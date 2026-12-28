@@ -19,7 +19,7 @@ internal static class EsferaDesktop
         using var estado = new SKAutoCanvasRestore(canvas);
         canvas.Translate(largura / 2f, altura / 2f);
         var energia = double.IsFinite(volume) ? (float)Math.Sqrt(Math.Clamp(volume, 0, 1)) : 0;
-        canvas.Scale(Math.Min(largura / 1200f, altura / 840f) * (1 + .095f * energia));
+        canvas.Scale(Math.Min(largura / 1200f, altura / 840f) * (1 + .095f * energia + .035f * (1 - energia) * (float)Math.Sin(tempo * 1.8)));
         using var filtro = ultron ? SKColorFilter.CreateColorMatrix(new float[]
         {
             0, 0, 1, 0, 0,
@@ -30,7 +30,24 @@ internal static class EsferaDesktop
         using var basePaint = new SKPaint { ColorFilter = filtro };
         canvas.DrawBitmap(Base.Value, -600, -420, new SKSamplingOptions(SKFilterMode.Linear), basePaint);
         using var pincel = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke,
-            StrokeWidth = 1.55f, BlendMode = SKBlendMode.Plus };
+            StrokeWidth = 1.55f, BlendMode = ultron ? SKBlendMode.Plus : SKBlendMode.SrcOver };
+        // As órbitas continuam em movimento mesmo nas pausas entre as palavras.
+        using var ponto = new SKPaint { IsAntialias = true };
+        var luz = ultron ? new SKColor(255, 70, 65) : new SKColor(30, 105, 197);
+        for (var i = 0; i < 3; i++)
+        {
+            using var orbita = new SKAutoCanvasRestore(canvas);
+            canvas.RotateDegrees((i - 1) * 22);
+            var angulo = tempo * (.66 + i * .14) + i * Math.Tau / 3;
+            var x = 375 * (float)Math.Cos(angulo);
+            var y = 118 * (float)Math.Sin(angulo);
+            pincel.Color = luz.WithAlpha(62);
+            canvas.DrawOval(0, 0, 375, 118, pincel);
+            ponto.Color = luz.WithAlpha(55);
+            canvas.DrawCircle(x, y, 13 + energia * 5, ponto);
+            ponto.Color = luz;
+            canvas.DrawCircle(x, y, 5 + energia * 3, ponto);
+        }
         using var curva = new SKPathBuilder();
         if (energia > .01f) DesenharPulso(canvas, pincel, tempo, energia, ultron);
         pincel.StrokeWidth = 1.55f + energia * .65f;
