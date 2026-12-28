@@ -195,6 +195,25 @@ public sealed partial class ConexaoPc
 
     private Func<HttpMessageHandler>? _fabricaHandler;
 
+    private void AplicarTemaDoPc(string? recebido, int versao)
+    {
+        var chave = "jarvis.tema." + IdentificadorPareamento;
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (versao != _versao || _pin is null) return;
+            try
+            {
+                var salvo = Preferences.Default.Get(chave, "ultron");
+                var tema = recebido ?? salvo;
+                if (tema is not ("ultron" or "jarvis")) return;
+                if (TemasJarvis.Estado.Id != tema)
+                    TemasJarvis.Sincronizar(new EstadoTema(tema, TemasJarvis.Estado.Revisao + 1));
+                if (salvo != tema) Preferences.Default.Set(chave, tema);
+            }
+            catch (Exception ex) { Debug.WriteLine("Tema do PC: " + ex.Message); }
+        });
+    }
+
     private void MontarHttp(string pinEsperado, string token)
     {
         _versao++;
@@ -204,7 +223,9 @@ public sealed partial class ConexaoPc
             _ultimaRespostaPc = null;
             Telemetria = null;
         }
+        var mudouPc = !string.Equals(_pin, pinEsperado, StringComparison.OrdinalIgnoreCase);
         _pin = pinEsperado; _token = token;
+        if (mudouPc) AplicarTemaDoPc(null, _versao);
         _fabricaHandler = () => new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = (msg, cert, cadeia, erros) =>
@@ -341,6 +362,9 @@ public sealed partial class ConexaoPc
             identityResponse.EnsureSuccessStatusCode();
             var identity = await identityResponse.Content.ReadFromJsonAsync<IdentidadePc>(cancellationToken: ct);
             if (version != _versao) return;
+            if (identity is not null && identityResponse.Headers.TryGetValues("X-Jarvis-Tema", out var temas)
+                && temas.FirstOrDefault() is { } tema)
+                AplicarTemaDoPc(tema, version);
             Conectado = identity is not null;
             if (identity is not null)
             {
