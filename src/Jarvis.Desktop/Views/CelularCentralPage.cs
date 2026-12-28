@@ -18,6 +18,12 @@ public sealed class CelularCentralPage : PaginaBase
     private readonly TextBlock _expiry = new();
     private DateTimeOffset _expires, _retry;
     private bool _busy;
+    private readonly Button _renovar = new() { Content = "Gerar novo código", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
+    private void CopiarLink(string endereco)
+    {
+        try { Clipboard.SetText(endereco); MostrarToast("Link copiado."); }
+        catch (System.Runtime.InteropServices.COMException) { MostrarToast("Não foi possível copiar o link. Tente novamente."); }
+    }
     private TabControl? _abas;
     internal void MostrarPareamento()
     {
@@ -31,6 +37,7 @@ public sealed class CelularCentralPage : PaginaBase
         _timer.Tick += async (_, _) => {
             var left = _expires - DateTimeOffset.UtcNow;
             _expiry.Text = left > TimeSpan.Zero ? $"Código · {left.Minutes:00}:{left.Seconds:00}" : "";
+            if (left <= TimeSpan.Zero) { _pin.Text = ""; _qr.Source = null; }
             if (left < TimeSpan.FromSeconds(25) && DateTimeOffset.UtcNow >= _retry) await GerarAsync();
         };
     }
@@ -53,8 +60,8 @@ public sealed class CelularCentralPage : PaginaBase
             Child = _qr, VerticalAlignment = VerticalAlignment.Top });
         var details = new StackPanel { Margin = new Thickness(24, 0, 0, 0) };
         details.Children.Add(_pin); details.Children.Add(_expiry); details.Children.Add(_status);
-        var renew = new Button { Content = "Gerar código", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
-        renew.Click += async (_, _) => await GerarAsync(); details.Children.Add(renew);
+        _renovar.Click += async (_, _) => await GerarAsync();
+        details.Children.Add(_renovar);
         Grid.SetColumn(details, 1); pair.Children.Add(details);
         tabs.Items.Add(new TabItem { Header = "Parear", Content = pair });
 
@@ -67,13 +74,13 @@ public sealed class CelularCentralPage : PaginaBase
         network.Children.Add(save);
         var install = ServicosAplicacao.ConexaoCelular.ObterInstalacao();
         var copy = new Button { Content = "Copiar link do Android", HorizontalAlignment = HorizontalAlignment.Left };
-        copy.Click += (_, _) => { Clipboard.SetText(install.Url); MostrarToast("Link copiado."); }; network.Children.Add(copy);
+        copy.Click += (_, _) => { CopiarLink(install.Url); }; network.Children.Add(copy);
         var test = new Button { Content = "Testar conexão", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         var result = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        test.Click += async (_, _) => { test.IsEnabled = false; try {
+        test.Click += async (_, _) => { test.IsEnabled = false; result.Text = "Verificando a conexão…"; try {
             var items = await ServicosAplicacao.Diagnostico.VerificarAsync(_life.Token);
             result.Text = string.Join("\n", items.Where(i => i.Nome is "Servidor local" or "Dados protegidos").Select(i => i.Nome + " · " + (i.Ok ? "OK" : i.Detalhe)));
-        } catch (OperationCanceledException) { } finally { test.IsEnabled = true; } };
+        } catch (OperationCanceledException) { result.Text = "Verificação cancelada."; } catch (Exception ex) { result.Text = ex.Message; } finally { test.IsEnabled = true; } };
         network.Children.Add(test); network.Children.Add(result);
         tabs.Items.Add(new TabItem { Header = "Conexão", Content = network });
 
@@ -87,9 +94,9 @@ public sealed class CelularCentralPage : PaginaBase
         }
         installPanel.Children.Add(new Border { Background = Brushes.White, Padding = new Thickness(8), Child = installQr });
         var copyInstall = new Button { Content = "Copiar link", Margin = new Thickness(0, 8, 0, 0) };
-        copyInstall.Click += (_, _) => { Clipboard.SetText(install.Url); MostrarToast("Link copiado."); };
+        copyInstall.Click += (_, _) => { CopiarLink(install.Url); };
         installPanel.Children.Add(copyInstall);
-        tabs.Items.Add(new TabItem { Header = "Instalar Android", Content = installPanel });
+        tabs.Items.Add(new TabItem { Header = "Instalar no Android", Content = installPanel });
 
         var access = new StackPanel { Margin = new Thickness(20) };
         void Refresh() {
@@ -98,9 +105,9 @@ public sealed class CelularCentralPage : PaginaBase
             if (pairs.Length == 0) access.Children.Add(new TextBlock { Text = "Nenhum celular pareado." });
             foreach (var par in pairs) {
                 var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-                var revoke = new Button { Content = "Revogar" }; DockPanel.SetDock(revoke, Dock.Right);
+                var revoke = new Button { Content = "Revogar acesso", Style = (Style)FindResource("BotaoPerigo") }; DockPanel.SetDock(revoke, Dock.Right);
                 revoke.Click += (_, _) => {
-                    if (MessageBox.Show($"Revogar acesso de {par.Nome}?", "Jarvis", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                    if (MessageBox.Show($"Revogar o acesso de {par.Nome}?", "Jarvis", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
                     try { ServicosAplicacao.CredenciaisCelulares.Revogar(par.Id); Refresh(); } catch (IOException ex) { MostrarToast(ex.Message); }
                 };
                 row.Children.Add(revoke); row.Children.Add(new TextBlock { Text = par.Nome, VerticalAlignment = VerticalAlignment.Center }); access.Children.Add(row);
@@ -112,7 +119,7 @@ public sealed class CelularCentralPage : PaginaBase
     private async Task GerarAsync()
     {
         if (_busy || _life.IsCancellationRequested) return;
-        _busy = true; _retry = DateTimeOffset.UtcNow.AddSeconds(15);
+        _busy = true; _renovar.IsEnabled = false; _retry = DateTimeOffset.UtcNow.AddSeconds(15);
         try {
             var pair = await ServicosAplicacao.ConexaoCelular.CriarPareamentoAsync(_life.Token);
             if (_life.IsCancellationRequested) return;
@@ -122,7 +129,14 @@ public sealed class CelularCentralPage : PaginaBase
             _pin.Text = pair.Codigo[..3] + " " + pair.Codigo[3..];
             _status.Text = pair.Ip + " · " + pair.Porta; _expires = pair.Expira;
         } catch (OperationCanceledException) { }
-        catch (Exception) { _status.Text = "Servidor indisponível."; }
-        finally { _busy = false; }
+        catch (Exception)
+        {
+            _qr.Source = null;
+            _pin.Text = "";
+            _expires = DateTimeOffset.MinValue;
+            _expiry.Text = "";
+            _status.Text = "Não foi possível gerar o código. Verifique a conexão e tente novamente.";
+        }
+        finally { _busy = false; _renovar.IsEnabled = true; }
     }
 }
