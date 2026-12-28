@@ -32,8 +32,8 @@ public static class WakeWordMatcher
     // Remove a wake word do início da frase (wake + comando na mesma frase).
     public static string StripWakeWord(string heard, string wakeWord)
     {
+        if (!AtivacaoNoInicio(heard, wakeWord)) return heard ?? string.Empty;
         var texto = NormalizarApelidos(heard, wakeWord);
-        if (!AtivacaoNoInicio(heard, wakeWord)) return texto;
         var partes = Normalize(texto).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var tamanho = Normalize(wakeWord).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         var saudacao = (partes[0] is "ei" or "oi" or "ola") && !ComecaComAtivacao(partes, wakeWord, tamanho);
