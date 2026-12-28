@@ -6,6 +6,21 @@ namespace Jarvis.Tests;
 public sealed class ModoJogoTest
 {
     [Fact]
+    public void HudUsaSomenteLeiturasDoDispositivoCorreto()
+    {
+        var amostra = new AmostraJogo(DateTimeOffset.Now, [
+            new("CPU · Pacote", "°C", 47),
+            new("GPU · Núcleo", "°C", null),
+            new("GPU · Sensor", "°C", 61),
+            new("GPU · Potência", "W", 83)
+        ], [], "Teste");
+        Assert.Equal(47d, amostra.Localizar("Temperatura CPU")?.Valor);
+        Assert.Equal(61d, amostra.Localizar("Temperatura GPU")?.Valor);
+        Assert.Equal(83d, amostra.Localizar("Potência GPU")?.Valor);
+        Assert.Null(amostra.Localizar("Clock GPU"));
+    }
+
+    [Fact]
     public async Task MonitorNaoMudaEconomiaAnimacoesNemSilenciaVoz()
     {
         var jogo = new ModoJogoService();

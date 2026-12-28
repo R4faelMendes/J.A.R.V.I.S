@@ -22,8 +22,8 @@ public sealed class ModoJogoPage : PaginaBase
     private void Monitor(StackPanel stack)
     {
         _hardware = DiagnosticoPage.Label("Consultando sensores disponíveis…"); stack.Children.Add(_hardware);
-        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
-        foreach (var name in new[] { "CPU", "GPU", "RAM", "Temperatura GPU", "Clock GPU", "Ventoinha" }) {
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4 };
+        foreach (var name in new[] { "CPU", "GPU", "RAM", "Temperatura CPU", "Temperatura GPU", "Clock GPU", "Potência GPU", "Ventoinha GPU" }) {
             var body = new StackPanel(); body.Children.Add(DiagnosticoPage.Label(name));
             var text = new TextBlock { Text = "—", FontSize = 30, Margin = new Thickness(0, 4, 0, 8) }; text.SetResourceReference(TextBlock.ForegroundProperty, "AcaoCiano"); body.Children.Add(text); _metrics[name] = text;
             var card = CriarCardVidro(conteudo: body); card.Margin = new Thickness(0, 0, 10, 10); card.CornerRadius = new CornerRadius(12); grid.Children.Add(card);
@@ -41,7 +41,7 @@ public sealed class ModoJogoPage : PaginaBase
             var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Registro de desempenho (*.csv)|*.csv", FileName = "jarvis-desempenho-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" };
             if (dialog.ShowDialog() != true) return;
             static string Quote(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
-            try { var lines = new List<string> { "instante;sensor;valor;unidade" }; foreach (var sample in _registro) foreach (var sensor in sample.Sensores) lines.Add($"{sample.Instante:O};{Quote(sensor.Nome)};{sensor.Valor?.ToString(System.Globalization.CultureInfo.InvariantCulture)};{Quote(sensor.Unidade)}"); System.IO.File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); _registrando = false; record.Content = "Registrar sessão de desempenho"; MostrarToast("Sessão exportada."); } catch (Exception ex) { MostrarToast(ex.Message); }
+            try { var lines = new List<string> { "instante;sensor;valor;unidade" }; foreach (var sample in _registro) foreach (var sensor in sample.Sensores) lines.Add($"{sample.Instante:O};{Quote(sensor.Nome)};{sensor.Valor?.ToString(System.Globalization.CultureInfo.InvariantCulture)};{Quote(sensor.Unidade)}"); System.IO.File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); _registrando = false; record.Content = "Registrar sessão"; MostrarToast("Sessão exportada."); } catch (Exception ex) { MostrarToast(ex.Message); }
         };
     }
     private async Task Atualizar()
@@ -58,9 +58,8 @@ public sealed class ModoJogoPage : PaginaBase
                 _gravar.Content = _registro.Count == 3600 ? "Limite atingido · exportar CSV" : $"Parar e exportar CSV · {_registro.Count} leituras";
             }
             _hardware.Text = string.IsNullOrWhiteSpace(sample.Hardware) ? "Sensores de CPU/GPU não disponibilizados pelo driver. Contadores do Windows continuam disponíveis." : sample.Hardware;
-            SensorJogo? Find(string name) => name switch { "Temperatura GPU" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "°C"), "Clock GPU" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "MHz"), "Ventoinha" => sample.Sensores.FirstOrDefault(s => s.Nome.StartsWith("GPU · ") && s.Unidade == "RPM"), _ => sample.Sensores.FirstOrDefault(s => s.Nome == name) };
-            foreach (var (name, label) in _metrics) { var s = Find(name); label.Text = s?.Valor is { } value ? $"{value:0.#} {s.Unidade}" : "—"; }
-            _cpu.Add(Find("CPU")?.Valor); _gpu.Add(Find("GPU")?.Valor);
+            foreach (var (name, label) in _metrics) { var s = sample.Localizar(name); label.Text = s?.Valor is { } value ? $"{value:0.#} {s.Unidade}" : "—"; }
+            _cpu.Add(sample.Localizar("CPU")?.Valor); _gpu.Add(sample.Localizar("GPU")?.Valor);
         } catch (OperationCanceledException) { } catch (Exception ex) { _hardware.Text = ex.Message; } finally { _busy = false; }
     }
     protected override void Montar(Grid container)
