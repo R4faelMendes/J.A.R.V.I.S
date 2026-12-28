@@ -119,8 +119,8 @@ public partial class MainWindow : Window
         if (TxtStatusCelular.Text == texto) return;
 
         TxtStatusCelular.Text = texto;
-        if (TryFindResource(celular is null ? "TextoNevoa" : "CorVerde") is Brush ponto) DotStatus.Fill = ponto;
-        if (TryFindResource(celular is null ? "TextoGelo" : "CorVerde") is Brush textoCor) TxtStatusCelular.Foreground = textoCor;
+        DotStatus.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, celular is null ? "TextoNevoa" : "CorVerde");
+        TxtStatusCelular.SetResourceReference(TextBlock.ForegroundProperty, celular is null ? "TextoGelo" : "CorVerde");
     }
 
     private void AtualizarConteudo(PageType pagina)
@@ -222,7 +222,7 @@ public partial class MainWindow : Window
             {
                 _abrindoMicrofone = Task.Run(_motor.Iniciar, _vidaJanela.Token);
             }
-            await _abrindoMicrofone;
+            if (_abrindoMicrofone is not null) await _abrindoMicrofone;
             if (!_fechando && !aguardarNome) _motor.AtivarEscutaPorTecla();
         }
         catch (Exception ex)
