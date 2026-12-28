@@ -29,13 +29,21 @@ public sealed class ReatorView : SKCanvasView
             }
             InvalidateSurface();
         };
-        Loaded += (_, _) => App.AtividadeMudou += AoMudarAtividade;
+        Loaded += (_, _) =>
+        {
+            App.AtividadeMudou += AoMudarAtividade;
+            TemasJarvis.Alterado += AoMudarTema;
+            InvalidateSurface();
+        };
         Unloaded += (_, _) =>
         {
+            TemasJarvis.Alterado -= AoMudarTema;
             App.AtividadeMudou -= AoMudarAtividade;
             Animar(false);
         };
     }
+
+    private void AoMudarTema(object? sender, EventArgs e) => InvalidateSurface();
 
     private void AoMudarAtividade(bool ativo)
     {

@@ -83,5 +83,5 @@ public class MainActivity : MauiAppCompatActivity
         if (intent?.DataString is { } link && link.StartsWith("jarvis://parear?", StringComparison.Ordinal))
             App.LinkPareamento = link;
     }
-    protected override void OnResume() { base.OnResume(); Services.AvisosAndroid.Restaurar(this); }
+    protected override void OnResume() { base.OnResume(); Services.TemaMobile.AtualizarBarras(); Services.AvisosAndroid.Restaurar(this); }
 }

@@ -22,6 +22,19 @@ public static class TemaMobile
 #endif
         });
     }
+#if ANDROID
+    internal static void AtualizarBarras()
+    {
+        var janela = Platform.CurrentActivity?.Window;
+        if (janela is null) return;
+        var claro = TemasJarvis.Claro;
+        var icones = AndroidX.Core.View.WindowCompat.GetInsetsController(janela, janela.DecorView);
+        icones.AppearanceLightStatusBars = claro;
+        icones.AppearanceLightNavigationBars = claro;
+        janela.SetStatusBarColor(Android.Graphics.Color.ParseColor(claro && !OperatingSystem.IsAndroidVersionAtLeast(23) ? "#101010" : TemasJarvis.Atual.Fundo));
+        janela.SetNavigationBarColor(Android.Graphics.Color.ParseColor(claro && !OperatingSystem.IsAndroidVersionAtLeast(26) ? "#101010" : TemasJarvis.Atual.Painel));
+    }
+#endif
     private static Color Map(Color c)
     {
         if (c is null) return Colors.Transparent;
@@ -67,12 +80,22 @@ public static class TemaMobile
         var state = Estados.GetOrCreateValue(element); if (state.Aplicando) return; state.Aplicando = true;
         try
         {
-            if (!state.Observando) { state.Observando = true; element.PropertyChanged += (_, e) => { if (!state.Aplicando && e.PropertyName is ("BackgroundColor" or "Background" or "TextColor" or "BorderColor" or "Stroke" or "Color" or "PlaceholderColor" or "TitleColor" or "OnColor" or "ThumbColor" or "ProgressColor" or "MinimumTrackColor" or "MaximumTrackColor" or "CancelButtonColor" or "Handler" or "Source")) AplicarElemento(element); }; }
+            if (!state.Observando) { state.Observando = true; element.PropertyChanged += (_, e) => { if (!state.Aplicando && e.PropertyName is ("BackgroundColor" or "Background" or "TextColor" or "BorderColor" or "Stroke" or "Fill" or "Color" or "PlaceholderColor" or "TitleColor" or "OnColor" or "ThumbColor" or "ProgressColor" or "MinimumTrackColor" or "MaximumTrackColor" or "CancelButtonColor" or "Handler" or "Source")) AplicarElemento(element); }; }
             if (element is Image { Source: FileImageSource arquivo } imagem &&
                 arquivo.File is "orbita_ultron.png" or "orbita_jarvis.png" && arquivo.File != Logo)
                 imagem.Source = Logo;
             if (element is Shell shell) {
-                Shell.SetBackgroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Fundo)); Shell.SetTabBarBackgroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Painel)); Shell.SetTabBarForegroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento)); Shell.SetTabBarTitleColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento)); Shell.SetForegroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento));
+                var tema = TemasJarvis.Atual;
+                Shell.SetBackgroundColor(shell, Color.FromArgb(tema.Fundo));
+                Shell.SetTabBarBackgroundColor(shell, Color.FromArgb(tema.Painel));
+                Shell.SetTabBarForegroundColor(shell, Color.FromArgb(tema.Acento));
+                Shell.SetTabBarTitleColor(shell, Color.FromArgb(tema.Acento));
+                Shell.SetTabBarUnselectedColor(shell, Color.FromArgb(TemasJarvis.Claro ? "#455A70" : "#BBBBBB"));
+                Shell.SetTitleColor(shell, Color.FromArgb(tema.EnergiaSecundaria));
+                Shell.SetForegroundColor(shell, Color.FromArgb(tema.Acento));
+#if ANDROID
+                AtualizarBarras();
+#endif
             }
             var properties = new List<BindableProperty>();
             if (element is VisualElement) { properties.Add(VisualElement.BackgroundColorProperty); properties.Add(VisualElement.BackgroundProperty); }
@@ -91,12 +114,20 @@ public static class TemaMobile
                 case Slider: properties.AddRange([Slider.MinimumTrackColorProperty, Slider.MaximumTrackColorProperty, Slider.ThumbColorProperty]); break;
                 case ActivityIndicator: properties.Add(ActivityIndicator.ColorProperty); break;
                 case BoxView: properties.Add(BoxView.ColorProperty); break;
+                case Microsoft.Maui.Controls.Shapes.Shape: properties.AddRange([Microsoft.Maui.Controls.Shapes.Shape.StrokeProperty, Microsoft.Maui.Controls.Shapes.Shape.FillProperty]); break;
                 case Border: properties.Add(Border.StrokeProperty); break;
             }
             foreach (var property in properties) {
                 var current = element.GetValue(property); if (current is not (Color or Brush)) continue;
                 if (!state.Cores.TryGetValue(property, out var saved) || !Equals(saved.Aplicado, current)) saved = new(GuardarBase(current), current);
                 object mapped = saved.Original is Color c ? (object)Map(c) : Map((Brush)saved.Original);
+                // O preto no texto de um botão primário é a cor sobre o destaque, não uma superfície.
+                if (TemasJarvis.Claro && saved.Original is Color original && original.Equals(Colors.Black)
+                    && (property == Button.TextColorProperty || property == Label.TextColorProperty))
+                    mapped = Colors.White;
+                if (TemasJarvis.Claro && saved.Original is SolidColorBrush { Color: { } stroke }
+                    && stroke.Equals(Colors.Black) && property == Microsoft.Maui.Controls.Shapes.Shape.StrokeProperty)
+                    mapped = new SolidColorBrush(Colors.White);
                 state.Cores[property] = new(saved.Original, mapped); if (!Equals(current, mapped)) element.SetValue(property, mapped);
             }
 #if ANDROID

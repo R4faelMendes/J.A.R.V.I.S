@@ -32,7 +32,7 @@ public static class TemasJarvis
     {
         0xD5DEE9 => 0x000000, 0xE5EBF2 => 0x101010, 0xB4C2D2 => 0x333333,
         0x326DA8 => 0xFF4545, 0x202E40 => 0xFFFFFF, 0x455A70 => 0xBBBBBB,
-        0xCADDF2 => 0x331719, 0x921E2B => 0xFFCECA, _ => rgb
+        0xCADDF2 => 0x331719, 0x174D83 => 0xFFCECA, _ => rgb
     };
 
     public static uint Colorir(uint rgb)
@@ -42,7 +42,7 @@ public static class TemasJarvis
         return cor switch
         {
             0x000000 => 0xD5DEE9, 0xFF4545 => 0x326DA8,
-            0x331719 or 0x591818 => 0xCADDF2, 0xFFCECA => 0x921E2B,
+            0x331719 or 0x591818 => 0xCADDF2, 0xFFCECA => 0x174D83,
             0xFFFFFF or 0xE3E6EA => 0x202E40,
             0x404044 => 0xB4C2D2, 0x151517 => 0xE5EBF2,
             _ when (cor >> 16) == (cor & 255) && (cor >> 8 & 255) == (cor & 255)
