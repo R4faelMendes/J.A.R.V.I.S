@@ -23,7 +23,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _ = new WindowFrameService(this);
         StateChanged += (_, _) => AtualizarBotaoJanela();
-        AtualizarBotaoJanela();
+        Loaded += (_, _) => AtualizarBotaoJanela();
         DataContext = _vm;
 
         AtualizarUsuario();
