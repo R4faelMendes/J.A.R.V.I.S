@@ -29,10 +29,13 @@ public class InicializacaoTest
         try {
             var button = new Button { BackgroundColor = Color.FromArgb("#4FD6FF"), TextColor = Colors.Black };
             var card = new Border { Content = button, Stroke = new SolidColorBrush(Color.FromArgb("#1B3A57")), Background = new LinearGradientBrush { GradientStops = { new GradientStop(Color.FromArgb("#102235"), 0), new GradientStop(Color.FromArgb("#08121E"), 1) } } };
-            var root = new ContentPage { Content = card };
-            foreach (var id in new[] { "rubi", "azul", "prata", "ambar", "violeta" }) {
+            var logo = new Image { Source = new FileImageSource { File = "orbita_ultron.png" } };
+            var root = new ContentPage { Content = new VerticalStackLayout { Children = { card, logo } } };
+            foreach (var id in new[] { "rubi", "azul", "prata", "ambar", "violeta", "jarvis", "ultron", "jarvis" }) {
                 Jarvis.Core.TemasJarvis.Escolher(id);
                 Services.TemaMobile.Aplicar(root);
+                Assert.Equal(id == "jarvis" ? "orbita_jarvis.png" : "orbita_ultron.png", ((FileImageSource)logo.Source).File);
+                Assert.Equal(id == "jarvis" ? Colors.White : Colors.Black, button.TextColor);
                 Assert.Equal(Color.FromArgb(Jarvis.Core.TemasJarvis.Atual.Acento), button.BackgroundColor);
                 Assert.NotEqual(Color.FromArgb("#102235"), ((LinearGradientBrush)card.Background).GradientStops[0].Color);
                 button.BackgroundColor = Color.FromArgb("#4FD6FF");

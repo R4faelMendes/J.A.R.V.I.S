@@ -7,7 +7,7 @@ public sealed class Revisao230Test
 {
     [Fact] public void PaletaRosaRemovidaEConfiguracaoAntigaMigrada() {
         var anterior = TemasJarvis.Estado;
-        try { Assert.DoesNotContain(TemasJarvis.Catalogo, p => p.Id == "rubi"); TemasJarvis.Sincronizar(new("rubi", anterior.Revisao + 1)); Assert.Equal("jarvis", TemasJarvis.Estado.Id); }
+        try { Assert.DoesNotContain(TemasJarvis.Catalogo, p => p.Id == "rubi"); TemasJarvis.Sincronizar(new("rubi", anterior.Revisao + 1)); Assert.Equal("ultron", TemasJarvis.Estado.Id); }
         finally { TemasJarvis.Sincronizar(anterior); }
     }
     [Fact] public void TonsAzuisIncluindoDetalhesSuavesAcompanhamTema() {
