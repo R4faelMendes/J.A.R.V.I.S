@@ -57,6 +57,17 @@ Vosk detecta a ativação, Whisper transcreve a fala e Piper sintetiza as respos
 A conversa com **Gemini, Groq ou OpenRouter** é opcional e começa desativada. Ao ativá-la, o texto da conversa pode sair do computador. As chaves ficam protegidas pelo DPAPI do Windows. E-mail, serviços de IA e outras integrações online dependem de rede e das permissões da conta.
 
 <details>
+<summary>Como conectar o Gmail sem Google Cloud?</summary>
+
+1. Ative a [verificação em duas etapas](https://myaccount.google.com/signinoptions/two-step-verification).
+2. [Crie uma senha de app](https://myaccount.google.com/apppasswords) para o Jarvis.
+3. No Jarvis, abra **E-mails**, informe o endereço completo, cole a senha de app e clique em **Conectar**.
+
+Use apenas a senha de app. O Jarvis a protege no Windows e abre a caixa de entrada em modo de leitura. [Algumas contas não permitem senhas de app](https://support.google.com/accounts/answer/185833?hl=pt-BR).
+
+</details>
+
+<details>
 <summary>Onde ficam os modelos de voz?</summary>
 
 A instalação local usa `%LocalAppData%\Jarvis\models`. Durante o desenvolvimento, o projeto também reconhece a pasta `models` na raiz do repositório.
