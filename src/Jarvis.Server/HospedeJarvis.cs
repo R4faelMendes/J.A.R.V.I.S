@@ -14,7 +14,7 @@ public static class HospedeJarvis
     public static WebApplication Criar(string[] args, int portaHttp = PortaHttp,
         int portaHttps = PortaHttps,
         System.Security.Cryptography.X509Certificates.X509Certificate2? cert = null, IControleRemoto? controle = null, string? apk = null, CentralAparelhos? central = null, Aparelhos? credenciais = null,
-        Func<Jarvis.Core.EstadoTema>? temaDoPc = null)
+        Func<Jarvis.Core.EstadoTema>? temaDoPc = null, Jarvis.Core.IModoJogo? jogo = null)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddSignalR();
@@ -157,7 +157,7 @@ public static class HospedeJarvis
             try { return Results.Ok(await pc.OrganizarAsync(corpo.Layout, corpo.Confirmado)); }
             catch (ArgumentException ex) { return Results.BadRequest(new { mensagem = ex.Message }); }
         });
-        app.MapGet("/api/tela/stream", TelaStream.Executar);
+        app.MapGet("/api/tela/stream", (HttpContext ctx, IControleRemoto pc) => TelaStream.Executar(ctx, pc, jogo));
         app.MapGet("/api/tela/entrada", (IControleRemoto pc) => Results.Ok(pc.Entrada()));
         app.MapPost("/api/tela/entrada", async (Jarvis.Core.PedidoToque pedido, IControleRemoto pc, HttpContext ctx) =>
         {

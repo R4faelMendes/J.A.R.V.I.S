@@ -5,6 +5,19 @@ namespace Jarvis.Tests;
 
 public sealed class ModoJogoTest
 {
+    [Theory]
+    [InlineData(60, 10)]
+    [InlineData(30, 10)]
+    [InlineData(5, 5)]
+    public async Task TransmissaoRecuperaTaxaAoSairDoJogo(int solicitado, int limite)
+    {
+        var jogo = new ModoJogoService();
+        await jogo.AtivarAsync();
+        Assert.Equal(limite, PerfilJogo.FpsTransmissao(solicitado, jogo.Ativo));
+        await jogo.DesativarAsync();
+        Assert.Equal(solicitado, PerfilJogo.FpsTransmissao(solicitado, jogo.Ativo));
+    }
+
     [Fact]
     public void HudUsaSomenteLeiturasDoDispositivoCorreto()
     {

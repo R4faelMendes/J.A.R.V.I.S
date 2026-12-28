@@ -8,3 +8,8 @@ public interface IModoJogo
     Task<ResultadoModoJogo> AtivarAsync();
     Task<ResultadoModoJogo> DesativarAsync();
 }
+
+public static class PerfilJogo
+{
+    public static int FpsTransmissao(int solicitado, bool ativo) => ativo ? Math.Min(10, solicitado) : solicitado;
+}

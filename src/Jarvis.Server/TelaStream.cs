@@ -7,7 +7,7 @@ namespace Jarvis.Server;
 internal static class TelaStream
 {
     private static readonly SemaphoreSlim Vagas = new(2, 2);
-    public static async Task Executar(HttpContext ctx, IControleRemoto pc)
+    public static async Task Executar(HttpContext ctx, IControleRemoto pc, IModoJogo? jogo)
     {
         if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
         var query = ctx.Request.Query;
@@ -39,7 +39,6 @@ internal static class TelaStream
                 finally { life.Cancel(); }
             }
             var confirmacoes = LerConfirmacoesAsync();
-            var intervalo = TimeSpan.FromSeconds(1d / options.Fps);
             try
             {
                 while (!life.IsCancellationRequested)
@@ -49,7 +48,8 @@ internal static class TelaStream
                         throw new InvalidOperationException("Celular sem responder. Reinicie a visualização.");
                     var jpeg = session.CapturarJpeg();
                     await socket.SendAsync(jpeg, WebSocketMessageType.Binary, true, life.Token);
-                    var delay = intervalo - Stopwatch.GetElapsedTime(inicioQuadro);
+                    var fps = PerfilJogo.FpsTransmissao(options.Fps, jogo?.Ativo == true);
+                    var delay = TimeSpan.FromSeconds(1d / fps) - Stopwatch.GetElapsedTime(inicioQuadro);
                     if (delay > TimeSpan.Zero) await Task.Delay(delay, life.Token);
                 }
             }
