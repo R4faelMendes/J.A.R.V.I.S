@@ -30,7 +30,37 @@ public sealed partial class NucleoPage
             Content = resposta, MaxHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         });
-        centro.Children.Add(Semana());
+        var semana = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        centro.Children.Add(semana);
+        var ultimaData = DateTime.Today;
+        var contagem = new int[7];
+        semana.Content = Semana(ultimaData, contagem);
+        DateTime proximaLeitura = DateTime.MinValue;
+        bool lendo = false;
+        async void AtualizarSemana(object? sender, EventArgs args)
+        {
+            if (lendo || !Ativo || DateTime.Now < proximaLeitura && ultimaData == DateTime.Today) return;
+            lendo = true;
+            try
+            {
+                var hoje = DateTime.Today;
+                var totais = await Task.Run(() =>
+                {
+                    var ativos = ServicosAplicacao.Agenda.Listar().Where(c => !c.Excluido).ToArray();
+                    return Enumerable.Range(0, 7).Select(i => hoje.AddDays(i))
+                        .Select(dia => ativos.Count(c => c.Inicio.LocalDateTime.Date <= dia && c.Fim.LocalDateTime.Date >= dia))
+                        .ToArray();
+                });
+                if (!Ativo || hoje == ultimaData && totais.SequenceEqual(contagem)) return;
+                semana.Content = Semana(hoje, totais);
+                ultimaData = hoje;
+                contagem = totais;
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("Calendário: " + ex.Message); }
+            finally { lendo = false; proximaLeitura = DateTime.Now.AddMinutes(1); }
+        }
+        semana.Loaded += (_, e) => AtualizarSemana(semana, e);
+        _timer.Tick += AtualizarSemana;
         container.ColumnDefinitions.Add(new());
         container.ColumnDefinitions.Add(new());
         container.Children.Add(inicio);
@@ -43,22 +73,20 @@ public sealed partial class NucleoPage
         Grid.SetColumn(scroll, 1);
         container.Children.Add(scroll);
     }
-    private Border Semana()
+    private Border Semana(DateTime data, int[] contagem)
     {
         var painel = new StackPanel();
         var dias = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7 };
         var cultura = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
-        var data = DateTime.Today;
         var abrir = Go("Calendário  ·  " + data.ToString("MMMM yyyy", cultura), PageType.Calendario);
         abrir.Margin = new Thickness(0, 0, 0, 6);
         abrir.Padding = new Thickness(6, 3, 6, 3);
         abrir.BorderThickness = new Thickness(0);
         painel.Children.Add(abrir);
-        var compromissos = ServicosAplicacao.Agenda.Listar().Where(c => !c.Excluido).ToArray();
         for (int i = 0; i < 7; i++)
         {
             var dia = data.AddDays(i);
-            var total = compromissos.Count(c => c.Inicio.LocalDateTime.Date <= dia && c.Fim.LocalDateTime.Date >= dia);
+            var total = contagem[i];
             var nome = dia.ToString("dddd, dd 'de' MMMM", cultura);
             var rotulo = new StackPanel();
             rotulo.Children.Add(new TextBlock { Text = dia.ToString("ddd", cultura).TrimEnd('.').ToUpper(cultura),
