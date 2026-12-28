@@ -103,22 +103,17 @@ public abstract class PaginaBase : UserControl
         };
     }
 
-    protected static Border CriarChip(string texto, string corHex = Theme.CianoHolo, string fundoHex = Theme.Vidro)
+    protected static Border CriarChip(bool aberto)
     {
-        return new Border
+        var label = new TextBlock { Text = aberto ? "● Aberto" : "Fechado", FontSize = 11, FontWeight = FontWeights.SemiBold };
+        label.SetResourceReference(TextBlock.ForegroundProperty, aberto ? "TextoStatus" : "TextoNevoa");
+        var chip = new Border
         {
-            Background = (Brush)new BrushConverter().ConvertFromString(fundoHex)!,
-            CornerRadius = new CornerRadius(5),
-            Padding = new Thickness(10, 4, 10, 4),
-            Margin = new Thickness(0, 0, 8, 0),
-            Child = new TextBlock
-            {
-                Text = texto,
-                FontSize = 11,
-                FontWeight = FontWeights.Medium,
-                Foreground = (Brush)new BrushConverter().ConvertFromString(corHex)!
-            }
+            CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 4, 10, 4),
+            Margin = new Thickness(0, 0, 8, 0), Child = label
         };
+        chip.SetResourceReference(Border.BackgroundProperty, aberto ? "FundoStatus" : "FundoAbismo");
+        return chip;
     }
 
     protected static string? PedirTexto(string titulo, string mensagem, string padrao = "")
@@ -289,9 +284,7 @@ public sealed class AppsPage : PaginaBase
 
             var stack = new StackPanel();
             var top = new DockPanel();
-            var chip = app.Aberto
-                ? CriarChip("● Aberto", Theme.VerdeSistema, "#143528")
-                : CriarChip("Fechado", "#BBBBBB", "#1B2A38");
+            var chip = CriarChip(app.Aberto);
             DockPanel.SetDock(chip, Dock.Right);
             var tit = new TextBlock { Text = $"{app.Icone} {app.Nome}", FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], TextTrimming = TextTrimming.CharacterEllipsis };
             top.Children.Add(chip);

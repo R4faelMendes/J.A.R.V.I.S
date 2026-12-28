@@ -51,7 +51,7 @@ public sealed class InterfaceSmokeTest
                         }
                     }
                     Assert.Equal("#326DA8", TemaVisual.Acento);
-                    Assert.Equal(Color.FromRgb(232, 237, 243), ((SolidColorBrush)app.Resources["FundoAbismo"]).Color);
+                    Assert.Equal(Color.FromRgb(213, 222, 233), ((SolidColorBrush)app.Resources["FundoAbismo"]).Color);
                 } finally { TemaVisual.Escolher(previous); app.Shutdown(); }
             } catch (Exception ex) { failure = ex; }
         });

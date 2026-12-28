@@ -7,6 +7,7 @@ public static class TemaVisual
 {
     public static string Atual { get; private set; } = "ultron";
     public static event EventHandler? Alterado;
+    public static string Fundo => Atual == "jarvis" ? "#D5DEE9" : "#000000";
     public static string Acento => Atual == "jarvis" ? "#326DA8" : Jarvis.Core.Theme.CianoHolo;
     public static void Escolher(string id)
     {
@@ -20,14 +21,16 @@ public static class TemaVisual
         if (Application.Current is not { } app) return;
         bool claro = Atual == "jarvis";
         var colors = new Dictionary<string, string> {
-            ["FundoAbismo"] = claro ? "#E8EDF3" : "#000000",
-            ["PainelVidroEscuroFundo"] = claro ? "#F3F6FA" : "#101010",
-            ["PainelVidroFundo"] = claro ? "#F3F6FA" : "#161516",
-            ["BordaLinha"] = claro ? "#CAD4E0" : "#343235",
+            ["FundoAbismo"] = Fundo,
+            ["PainelVidroEscuroFundo"] = claro ? "#E5EBF2" : "#101010",
+            ["PainelVidroFundo"] = claro ? "#E5EBF2" : "#161516",
+            ["BordaLinha"] = claro ? "#B4C2D2" : "#343235",
             ["TextoGelo"] = claro ? "#202E40" : "#FFFFFF",
-            ["TextoNevoa"] = claro ? "#52657A" : "#B9B6BA",
+            ["TextoNevoa"] = claro ? "#455A70" : "#B9B6BA",
+            ["FundoStatus"] = claro ? "#CADDF2" : "#401A1A",
+            ["TextoStatus"] = claro ? "#174D83" : "#FF9999",
             ["TextoPerigo"] = claro ? "#921E2B" : "#FF9797",
-            ["FundoPerigo"] = claro ? "#FFEBED" : "#341518",
+            ["FundoPerigo"] = claro ? "#F3DFE3" : "#341518",
             ["SobreAcento"] = claro ? "#FFFFFF" : "#000000", ["AcaoCiano"] = Acento, ["CorVerde"] = Acento
         };
         foreach (var (key, hex) in colors)
