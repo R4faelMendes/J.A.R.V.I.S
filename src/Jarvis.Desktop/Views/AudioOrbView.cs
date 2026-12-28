@@ -20,7 +20,7 @@ public sealed class AudioOrbView : Grid
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Render);
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private Window? _window;
-    private double _nivel, _ultimo;
+    private double _nivel, _ultimo, _fase;
     private bool _skia = true;
     private bool Animar => _skia && !ConfiguracaoApp.ModoEconomico && Estado is ReactorState.Ouvindo or ReactorState.Pensando or ReactorState.Falando;
     private bool VozAtiva => Estado is ReactorState.Falando or ReactorState.Ouvindo;
@@ -38,14 +38,17 @@ public sealed class AudioOrbView : Grid
     {
         IsHitTestVisible = false; ClipToBounds = true; Children.Add(_canvas); Children.Add(_fallback);
         _canvas.PaintSurface += (_, e) => {
-            try { EsferaDesktop.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _clock.Elapsed.TotalSeconds, _nivel, TemaVisual.Atual == "ultron"); }
+            try { EsferaDesktop.Desenhar(e.Surface.Canvas, e.Info.Width, e.Info.Height, _fase, _nivel, TemaVisual.Atual == "ultron"); }
             catch { _skia = false; _canvas.Visibility = Visibility.Collapsed; _fallback.Visibility = Visibility.Visible; AtualizarDesenho(); }
         };
         _timer.Tick += (_, _) => {
             var agora = _clock.Elapsed.TotalSeconds;
             var alvo = NivelAlvo;
             var nivelAnterior = _nivel;
-            _nivel = FormaEsferaAudio.Suavizar(_nivel, alvo, agora - _ultimo); _ultimo = agora;
+            var intervalo = Math.Clamp(agora - _ultimo, 0, .15);
+            _ultimo = agora;
+            _nivel = FormaEsferaAudio.Suavizar(_nivel, alvo, intervalo);
+            _fase += intervalo * (Estado == ReactorState.Pensando ? 1.4 : .48 + 3.2 * _nivel);
             if (alvo == 0 && _nivel < .004) { _nivel = 0; if (!Animar) _timer.Stop(); }
             if (Animar || _nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
         };
@@ -68,7 +71,7 @@ public sealed class AudioOrbView : Grid
     private void AtualizarDesenho()
     {
         if (_skia) _canvas.InvalidateVisual();
-        else { _fallback.Nivel = _nivel; _fallback.Tempo = _clock.Elapsed.TotalSeconds; _fallback.Estado = EstadoVisual; _fallback.InvalidateVisual(); }
+        else { _fallback.Nivel = _nivel; _fallback.Tempo = _fase; _fallback.Estado = EstadoVisual; _fallback.InvalidateVisual(); }
     }
     private sealed class Fallback : FrameworkElement
     {
