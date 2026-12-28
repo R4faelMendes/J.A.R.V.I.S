@@ -3,26 +3,55 @@ namespace Jarvis.Core;
 public sealed record PaletaJarvis(string Id, string Nome, string Fundo, string Painel, string Linha, string Acento, string EnergiaSecundaria);
 public sealed record EstadoTema(string Id, long Revisao);
 
-/// <summary>Identidade única. IDs antigos são aceitos apenas para compatibilidade com aparelhos já pareados.</summary>
 public static class TemasJarvis
 {
-    public static PaletaJarvis Atual { get; } = new("jarvis", "Jarvis", Theme.Abismo, Theme.Vidro, Theme.Linha, Theme.VerdeSistema, Theme.Gelo);
-    public static IReadOnlyList<PaletaJarvis> Catalogo { get; } = Array.AsReadOnly(new[] { Atual });
-    public static EstadoTema Estado { get; } = new("jarvis", 0);
-    // Compatibilidade com os renderizadores e clientes anteriores; não há troca de tema.
-    public static event EventHandler? Alterado { add { } remove { } }
-    public static EstadoTema Escolher(string id)
+    private static readonly PaletaJarvis Ultron = new("ultron", "Ultron", Theme.Abismo, Theme.Vidro, Theme.Linha, Theme.VerdeSistema, Theme.Gelo);
+    private static readonly PaletaJarvis JarvisClaro = new("jarvis", "Jarvis", "#D5DEE9", "#E5EBF2", "#B4C2D2", "#326DA8", "#202E40");
+    public static IReadOnlyList<PaletaJarvis> Catalogo { get; } = Array.AsReadOnly(new[] { Ultron, JarvisClaro });
+    public static PaletaJarvis Atual => Claro ? JarvisClaro : Ultron;
+    public static bool Claro => Estado.Id == "jarvis";
+    public static EstadoTema Estado { get; private set; } = new("ultron", 0);
+    public static event EventHandler? Alterado;
+    public static EstadoTema Escolher(string id) => Sincronizar(new(id, Estado.Revisao + 1));
+    public static EstadoTema Sincronizar(EstadoTema estado)
     {
-        if (id is not ("jarvis" or "azul" or "ambar" or "violeta" or "esmeralda" or "prata" or "rubi"))
-            throw new ArgumentException("Tema desconhecido.", nameof(id));
+        var id = estado.Id switch
+        {
+            "jarvis" or "ultron" => estado.Id,
+            "azul" or "ambar" or "violeta" or "esmeralda" or "prata" or "rubi" => "ultron",
+            _ => throw new ArgumentException("Tema desconhecido.", nameof(estado))
+        };
+        var mudou = Estado.Id != id;
+        Estado = estado with { Id = id };
+        if (mudou) Alterado?.Invoke(null, EventArgs.Empty);
         return Estado;
     }
-    public static EstadoTema Sincronizar(EstadoTema estado) => Escolher(estado.Id);
     public static uint Rgb(string hex) => Convert.ToUInt32(hex.TrimStart('#'), 16);
-    public static uint CorBase(uint rgb) => rgb;
+    // Toda árvore de controles é armazenada na paleta base para permitir a volta ao Ultron.
+    public static uint CorBase(uint rgb) => rgb switch
+    {
+        0xD5DEE9 => 0x000000, 0xE5EBF2 => 0x101010, 0xB4C2D2 => 0x333333,
+        0x326DA8 => 0xFF4545, 0x202E40 => 0xFFFFFF, 0x455A70 => 0xBBBBBB,
+        0xCADDF2 => 0x331719, 0x921E2B => 0xFFCECA, _ => rgb
+    };
 
-    /// <summary>Converte cores legadas em preto, branco e vermelho; mantém cores semânticas de alerta.</summary>
     public static uint Colorir(uint rgb)
+    {
+        var cor = Normalizar(CorBase(rgb));
+        if (!Claro) return cor;
+        return cor switch
+        {
+            0x000000 => 0xD5DEE9, 0xFF4545 => 0x326DA8,
+            0x331719 or 0x591818 => 0xCADDF2, 0xFFCECA => 0x921E2B,
+            0xFFFFFF or 0xE3E6EA => 0x202E40,
+            0x404044 => 0xB4C2D2, 0x151517 => 0xE5EBF2,
+            _ when (cor >> 16) == (cor & 255) && (cor >> 8 & 255) == (cor & 255)
+                => (cor & 255) switch { < 44 => 0xE5EBF2, < 96 => 0xB4C2D2, < 220 => 0x455A70, _ => 0x202E40 },
+            _ => cor
+        };
+    }
+
+    private static uint Normalizar(uint rgb)
     {
         if (rgb is 0x000000 or 0x101010 or 0x333333 or 0xFFFFFF or 0xBBBBBB or 0xFF4545) return rgb;
         var role = rgb switch {
