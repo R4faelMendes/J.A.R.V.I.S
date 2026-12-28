@@ -77,6 +77,35 @@ public sealed class Revisao200Test
         public Task<string> TranscreverAsync(byte[] pcm, CancellationToken ct) { Transcricoes++; Assert.Equal(32000, pcm.Length); return Task.FromResult("Jarvis, abrir calculadora"); }
     }
     private static int Port() { using var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start(); return ((IPEndPoint)listener.LocalEndpoint).Port; }
+    [Fact]
+    public async Task IdentidadeAcompanhaTemaDoPcSemPermitirAlteracaoPeloCelular()
+    {
+        using var cert = CertificadoLocal.Gerar("127.0.0.1");
+        var plain = Port(); var tls = Port();
+        var tema = new EstadoTema("ultron", 0);
+        await using var app = HospedeJarvis.Criar([], plain, tls, cert, new Pc(), temaDoPc: () => tema);
+        await app.StartAsync();
+        var pares = app.Services.GetRequiredService<Aparelhos>();
+        var token = pares.Parear("Teste de tema");
+        try
+        {
+            using var https = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Thumbprint == cert.Thumbprint }) { BaseAddress = new($"https://127.0.0.1:{tls}") };
+            https.DefaultRequestHeaders.Add("X-Jarvis-Token", token);
+            foreach (var id in new[] { "ultron", "jarvis", "ultron" })
+            {
+                tema = new(id, tema.Revisao + 1);
+                using var resposta = await https.GetAsync("/api/identidade");
+                resposta.EnsureSuccessStatusCode();
+                Assert.Equal(id, Assert.Single(resposta.Headers.GetValues("X-Jarvis-Tema")));
+                Assert.True(resposta.Headers.CacheControl?.NoStore);
+                Assert.Equal(tema, await https.GetFromJsonAsync<EstadoTema>("/api/tema"));
+            }
+            using var escrita = await https.PostAsJsonAsync("/api/tema", new EstadoTema("jarvis", 9));
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, escrita.StatusCode);
+        }
+        finally { pares.Remover(token); await app.StopAsync(); }
+    }
+
     [Fact] public async Task VozETemaExigemTokenETlsEAudioNaoExecutaComando()
     {
         var anterior = TemasJarvis.Estado; using var cert = CertificadoLocal.Gerar("127.0.0.1"); var pc = new Pc(); var plain = Port(); var tls = Port();
