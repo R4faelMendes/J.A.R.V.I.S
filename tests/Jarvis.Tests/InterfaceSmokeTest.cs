@@ -17,6 +17,37 @@ public sealed class AplicacaoWpfCollection { }
 [Collection("Aplicação WPF")]
 public sealed class InterfaceSmokeTest
 {
+    private static void VerificarMiniReator(string output, string theme)
+    {
+        var host = new Window { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000 };
+        var mini = new Jarvis.Desktop.Views.MiniOverlay(host) { Left = -5000, Top = -5000 };
+        try
+        {
+            host.Show();
+            Assert.False(mini.IsVisible);
+            host.WindowState = WindowState.Minimized;
+            Assert.True(mini.IsVisible);
+            Assert.Null(mini.Owner);
+            mini.UpdateLayout();
+            var bmp = new RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render((FrameworkElement)mini.Content);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bmp));
+            using var stream = File.Create(Path.Combine(output, theme + "-Mini.png"));
+            png.Save(stream);
+            mini.Restaurar();
+            Assert.False(mini.IsVisible);
+            Assert.Equal(WindowState.Normal, host.WindowState);
+            host.WindowState = WindowState.Minimized;
+            host.Hide();
+            Assert.True(mini.IsVisible);
+            mini.Restaurar();
+            Assert.True(host.IsVisible);
+            Assert.False(mini.IsVisible);
+        }
+        finally { mini.Close(); host.Close(); }
+    }
+
     [Fact]
     public void Paginas_E_Temas_Usam_Recursos_Validos()
     {
@@ -37,6 +68,7 @@ public sealed class InterfaceSmokeTest
                     Directory.CreateDirectory(output);
                     foreach (var theme in new[] { "ultron", "jarvis" }) {
                         TemaVisual.Escolher(theme);
+                        VerificarMiniReator(output, theme);
                         foreach (var type in new[] { PageType.Nucleo, PageType.Apps, PageType.Desempenho, PageType.Emails, PageType.Agenda, PageType.Calendario, PageType.Celular, PageType.ModoJogo, PageType.Configuracoes, PageType.Diagnostico, PageType.PreparacaoVoz, PageType.Atualizacoes }) {
                             var page = FabricaPaginas.Criar(type);
                             var host = new Border { Width = 1180, Height = 680, Background = (Brush)app.Resources["FundoAbismo"], Child = page };
