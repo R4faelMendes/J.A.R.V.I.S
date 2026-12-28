@@ -91,7 +91,6 @@ public sealed class ConfiguracoesPage : PaginaBase
                 var ativo = (string)b.Tag == TemaVisual.Atual;
                 b.SetResourceReference(BorderBrushProperty, ativo ? "AcaoCiano" : "BordaLinha");
                 b.BorderThickness = new Thickness(ativo ? 2 : 1);
-                b.IsEnabled = true;
                 b.ToolTip = ativo ? "Tema atual" : "Usar este tema";
             }
         }
@@ -114,8 +113,19 @@ public sealed class ConfiguracoesPage : PaginaBase
         System.Windows.Automation.AutomationProperties.SetName(lista, "Voz de saída");
         foreach (var (titulo, arquivo) in new[] { ("Faber", "pt_BR-faber-medium.onnx"), ("Cadu", "pt_BR-cadu-medium.onnx"), ("Edresson", "pt_BR-edresson-low.onnx") })
             lista.Items.Add(new ComboBoxItem { Content = titulo, Tag = arquivo, IsSelected = ConfiguracaoApp.ModeloVoz == arquivo });
-        lista.SelectionChanged += (_, _) => { if (lista.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); } };
+        var avisoVoz = Texto("", 12, true);
+        void ConferirVoz()
+        {
+            var recurso = ServicosAplicacao.PreparacaoVoz.Verificar().FirstOrDefault(r => r.Nome == "Voz em português");
+            var atual = lista.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag as string == recurso?.Detalhe);
+            avisoVoz.Text = recurso?.Pronto != true ? "Instale uma voz em Recursos de voz." :
+                recurso.Detalhe != ConfiguracaoApp.ModeloVoz ? $"Usando {atual?.Content ?? recurso.Detalhe} até instalar a voz selecionada." : "";
+            avisoVoz.Visibility = avisoVoz.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        }
+        ConferirVoz();
+        lista.SelectionChanged += (_, _) => { if (lista.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); ConferirVoz(); } };
         voz.Children.Add(lista);
+        voz.Children.Add(avisoVoz);
         var ritmo = new DockPanel { Margin = new Thickness(0,10,0,10) };
         var speed = new Slider { Minimum = .7, Maximum = 1.3, Value = ConfiguracaoApp.VelocidadeVoz, TickFrequency = .05, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
         System.Windows.Automation.AutomationProperties.SetName(speed, "Velocidade");
