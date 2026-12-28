@@ -17,17 +17,21 @@ public sealed class TelemetryGauge : FrameworkElement
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(double), typeof(TelemetryGauge), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
     public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
-    public Brush Accent { get; set; } = Brushes.DeepSkyBlue;
+    public string Label { get; init; } = "";
     protected override void OnRender(DrawingContext dc)
     {
-        var text = new FormattedText(double.IsFinite(Value) ? $"{Value:0}%" : "—", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Light"), 22, (Brush)Application.Current.Resources["TextoGelo"], VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        dc.DrawText(text, new Point(0, 0));
-        var count = Math.Max(1, (int)(ActualWidth / 6));
-        for (var i = 0; i < count; i++) {
-            var filled = double.IsFinite(Value) && i < count * Math.Clamp(Value,0,100) / 100;
-            dc.DrawRectangle(filled ? CorTelemetria.Aplicar(Accent) : CorTelemetria.Aplicar(new SolidColorBrush(Color.FromRgb(27,58,87))), null, new Rect(i * 6, Math.Max(30,ActualHeight - 6), 3, 4));
-        }
-
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        FormattedText Texto(string text, int size, string color) =>
+            new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Semibold"),
+                size, (Brush)FindResource(color), dpi);
+        var label = Texto(Label, 13, "TextoNevoa");
+        var percent = Texto(double.IsFinite(Value) ? $"{Value:0}%" : "—", 21, "TextoGelo");
+        dc.DrawText(label, new Point(0, 9));
+        dc.DrawText(percent, new Point(Math.Max(0, ActualWidth - percent.Width), 1));
+        dc.DrawRoundedRectangle((Brush)FindResource("BordaLinha"), null, new Rect(0, 36, ActualWidth, 7), 3.5, 3.5);
+        if (double.IsFinite(Value))
+            dc.DrawRoundedRectangle((Brush)FindResource("AcaoCiano"), null,
+                new Rect(0, 36, ActualWidth * Math.Clamp(Value / 100, 0, 1), 7), 3.5, 3.5);
     }
 }
 public sealed class TelemetryTrend : FrameworkElement

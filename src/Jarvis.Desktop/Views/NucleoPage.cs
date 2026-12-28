@@ -10,7 +10,7 @@ namespace Jarvis.Desktop.Views.Pages;
 public sealed partial class NucleoPage : PaginaBase
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
-    private bool _busy; private TextBlock _song = null!, _artist = null!, _device = null!, _connection = null!, _tempo = null!; private TelemetryGauge _cpuGauge = null!, _ramGauge = null!; private TelemetryTrend _cpuTrend = null!, _ramTrend = null!; private Image _cover = null!; private ProgressBar _posicao = null!; private Button _reproducao = null!;
+    private bool _busy; private TextBlock _song = null!, _artist = null!, _device = null!, _connection = null!, _tempo = null!; private TelemetryGauge _cpuGauge = null!, _ramGauge = null!; private Image _cover = null!; private ProgressBar _posicao = null!; private Button _reproducao = null!;
     private Window? _janela;
     private byte[]? _ultimaCapa;
     private int _larguraCapa;
@@ -42,7 +42,6 @@ public sealed partial class NucleoPage : PaginaBase
         _timer.Start();
         _ = AtualizarAsync();
     }
-    private static Brush B(string cor) => (Brush)new BrushConverter().ConvertFromString(cor)!;
     private static TextBlock T(string text, double size = 12, string cor = Theme.Nevoa)
     {
         var label = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, FontFamily = (FontFamily)Application.Current.Resources["FonteTexto"] };
@@ -88,9 +87,14 @@ public sealed partial class NucleoPage : PaginaBase
             button.Margin = new Thickness(4, 4, 4, 0);
             button.Padding = new Thickness(8, 6, 8, 6);
         }
-        var sys = new StackPanel(); sys.Children.Add(T("Computador", 13, Theme.Gelo));
-        Grid Metric(string label, TelemetryGauge gauge, TelemetryTrend trend) { var row = new Grid { Margin = new Thickness(0, 5, 0, 0) }; row.ColumnDefinitions.Add(new() { Width = new GridLength(42) }); row.ColumnDefinitions.Add(new() { Width = new GridLength(100) }); row.ColumnDefinitions.Add(new()); var text = T(label, 11, Theme.Gelo); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text); gauge.Width = 96; gauge.Height = 42; Grid.SetColumn(gauge, 1); row.Children.Add(gauge); trend.Height = 32; trend.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(trend, 2); row.Children.Add(trend); return row; }
-        _cpuGauge = new TelemetryGauge(); _ramGauge = new TelemetryGauge { Accent = B(Theme.Gelo) }; _cpuTrend = new TelemetryTrend(); _ramTrend = new TelemetryTrend { Accent = B(Theme.Gelo) }; sys.Children.Add(Metric("CPU", _cpuGauge, _cpuTrend)); sys.Children.Add(Metric("RAM", _ramGauge, _ramTrend)); var detail = Go("Ver desempenho", PageType.Desempenho); detail.Margin = new Thickness(0, 8, 0, 0); sys.Children.Add(detail); root.Children.Add(Card(sys)); root.Children.Add(quick);
+        var sys = new StackPanel();
+        var metrics = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+        _cpuGauge = new TelemetryGauge { Label = "CPU", Margin = new Thickness(0, 0, 12, 0), Height = 48 };
+        _ramGauge = new TelemetryGauge { Label = "RAM", Margin = new Thickness(12, 0, 0, 0), Height = 48 };
+        metrics.Children.Add(_cpuGauge);
+        metrics.Children.Add(_ramGauge);
+        sys.Children.Add(metrics);
+        var detail = Go("Ver desempenho", PageType.Desempenho); detail.Margin = new Thickness(0, 8, 0, 0); sys.Children.Add(detail); root.Children.Add(Card(sys)); root.Children.Add(quick);
         var phone = new StackPanel(); phone.Children.Add(T("Celular", 13, Theme.Gelo)); _device = T("Nenhum celular conectado", 13, Theme.Gelo); _device.Margin = new Thickness(0, 6, 0, 2); phone.Children.Add(_device); _connection = T("Leia o código QR no celular.", 10); phone.Children.Add(_connection); phone.Children.Add(Go("Parear celular", PageType.Celular, true)); var phoneCard = Card(phone); phoneCard.Margin = new Thickness(0, 8, 0, 0); root.Children.Add(phoneCard);
         var music = new StackPanel(); music.Children.Add(T("Música", 13, Theme.Gelo)); var track = new Grid { Margin = new Thickness(0, 6, 0, 6) }; track.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); track.ColumnDefinitions.Add(new()); _cover = new Image { Stretch = Stretch.UniformToFill }; var album = new Grid(); var fundoAlbum = new Border { CornerRadius = new CornerRadius(8) };
         fundoAlbum.SetResourceReference(Border.BackgroundProperty, "BordaLinha");
@@ -138,7 +142,7 @@ public sealed partial class NucleoPage : PaginaBase
     {
         if (_busy || !Ativo) return; _busy = true; try
         {
-            var t = await ServicosAplicacao.Telemetria.ObterAsync(); if (!Ativo) return; _cpuGauge.Value = t.Cpu ?? double.NaN; _ramGauge.Value = t.Memoria ?? double.NaN; _cpuTrend.Add(t.Cpu); _ramTrend.Add(t.Memoria);
+            var t = await ServicosAplicacao.Telemetria.ObterAsync(); if (!Ativo) return; _cpuGauge.Value = t.Cpu ?? double.NaN; _ramGauge.Value = t.Memoria ?? double.NaN;
             var device = ServicosAplicacao.EstadoCelular; _device.Text = device?.Nome ?? "Nenhum celular conectado"; _connection.Text = device is null ? "Conecte o app pelo QR code" : device.Conexao + (device.Bateria.HasValue ? $" · {device.Bateria}% de bateria" : " · app autenticado");
             var m = await ServicosAplicacao.Midia.ObterEstadoAsync(); if (!Ativo) return; _song.Text = m.Disponivel ? m.Titulo : "Spotify"; _artist.Text = m.Disponivel ? m.Artista : "Inicie uma música no seu aplicativo de áudio.";
             if (m.Tocando) DefinirIcone(_reproducao, "Pausar", "M4 2 H8 V18 H4 Z M12 2 H16 V18 H12 Z");
