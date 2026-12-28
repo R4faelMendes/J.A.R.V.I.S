@@ -29,13 +29,21 @@ public sealed partial class NucleoPage
             Content = resposta, MaxHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         });
+        var rotulo = T("Sistema, dispositivos e mídia", 14, Theme.Gelo);
+        var seta = new System.Windows.Shapes.Path { Width = 14, Height = 10, StrokeThickness = 1.6,
+            Data = Geometry.Parse("M1 2 L7 8 L13 2"), Margin = new Thickness(12,0,0,0),
+            VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5,.5) };
+        seta.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "AcaoCiano");
+        var titulo = new StackPanel { Orientation = Orientation.Horizontal };
+        titulo.Children.Add(rotulo);
+        titulo.Children.Add(seta);
         var painel = new Button
         {
-            Content = "Sistema, dispositivos e mídia  ⌄", HorizontalAlignment = HorizontalAlignment.Center,
-            Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            Content = titulo, HorizontalAlignment = HorizontalAlignment.Center,
+            Padding = new Thickness(18,10,18,10),
             Margin = new Thickness(0, 12, 0, 0)
         };
-        painel.SetResourceReference(ForegroundProperty, "TextoNevoa");
+        System.Windows.Automation.AutomationProperties.SetName(painel, rotulo.Text);
         detalhes.Visibility = Visibility.Collapsed;
         var pilha = new StackPanel { MaxWidth = 1050 };
         pilha.Children.Add(inicio);
@@ -51,7 +59,7 @@ public sealed partial class NucleoPage
             _detalhesAbertos = abrir;
             AtualizarVisibilidade();
             detalhes.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
-            painel.Content = abrir ? "Sistema, dispositivos e mídia  ⌃" : "Sistema, dispositivos e mídia  ⌄";
+            seta.RenderTransform = new RotateTransform(abrir ? 180 : 0);
             if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToVerticalOffset(inicio.ActualHeight), System.Windows.Threading.DispatcherPriority.Loaded);
             else scroll.ScrollToTop();
         };

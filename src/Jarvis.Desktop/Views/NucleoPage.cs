@@ -10,7 +10,7 @@ namespace Jarvis.Desktop.Views.Pages;
 public sealed partial class NucleoPage : PaginaBase
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
-    private bool _busy; private TextBlock _song = null!, _artist = null!, _device = null!, _connection = null!, _tempo = null!; private TelemetryGauge _cpuGauge = null!, _ramGauge = null!; private TelemetryTrend _cpuTrend = null!, _ramTrend = null!; private Image _cover = null!; private ProgressBar _posicao = null!; private TextBlock _iconePlay = null!;
+    private bool _busy; private TextBlock _song = null!, _artist = null!, _device = null!, _connection = null!, _tempo = null!; private TelemetryGauge _cpuGauge = null!, _ramGauge = null!; private TelemetryTrend _cpuTrend = null!, _ramTrend = null!; private Image _cover = null!; private ProgressBar _posicao = null!; private Button _reproducao = null!;
     private Window? _janela;
     private byte[]? _ultimaCapa;
     private int _larguraCapa;
@@ -88,19 +88,51 @@ public sealed partial class NucleoPage : PaginaBase
         Grid Metric(string label, TelemetryGauge gauge, TelemetryTrend trend) { var row = new Grid { Margin = new Thickness(0, 18, 0, 0) }; row.ColumnDefinitions.Add(new() { Width = new GridLength(42) }); row.ColumnDefinitions.Add(new() { Width = new GridLength(100) }); row.ColumnDefinitions.Add(new()); var text = T(label, 11, Theme.Gelo); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text); gauge.Width = 96; gauge.Height = 42; Grid.SetColumn(gauge, 1); row.Children.Add(gauge); trend.Height = 32; trend.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(trend, 2); row.Children.Add(trend); return row; }
         _cpuGauge = new TelemetryGauge(); _ramGauge = new TelemetryGauge { Accent = B(Theme.Gelo) }; _cpuTrend = new TelemetryTrend(); _ramTrend = new TelemetryTrend { Accent = B(Theme.Gelo) }; sys.Children.Add(Metric("CPU", _cpuGauge, _cpuTrend)); sys.Children.Add(Metric("RAM", _ramGauge, _ramTrend)); var detail = Go("Ver desempenho", PageType.Desempenho); detail.Margin = new Thickness(0, 12, 0, 0); sys.Children.Add(detail); left.Children.Add(Card(sys)); left.Children.Add(quick);
         var phone = new StackPanel(); phone.Children.Add(T("Celular", 13, Theme.Gelo)); _device = T("Nenhum celular conectado", 13, Theme.Gelo); _device.Margin = new Thickness(0, 16, 0, 4); phone.Children.Add(_device); _connection = T("Leia o código QR no celular.", 10); phone.Children.Add(_connection); phone.Children.Add(Go("Parear celular", PageType.Celular, true)); var phoneCard = Card(phone); phoneCard.Margin = new Thickness(0, 12, 0, 0); side.Children.Add(phoneCard); root.Children.Add(side);
-        var music = new StackPanel(); music.Children.Add(T("Música", 13, Theme.Gelo)); var track = new Grid { Margin = new Thickness(0, 16, 0, 12) }; track.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); track.ColumnDefinitions.Add(new()); _cover = new Image { Stretch = Stretch.UniformToFill }; var album = new Grid(); album.Children.Add(new Border { Background = (Brush)Application.Current.Resources["BordaLinha"], CornerRadius = new CornerRadius(8) }); album.Children.Add(new TextBlock { Text = "♫", FontSize = 26, Foreground = (Brush)Application.Current.Resources["AcaoCiano"], HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }); album.Children.Add(_cover); album.Width = 54; album.Height = 54; track.Children.Add(album); var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; _song = T("Spotify", 15, Theme.Gelo); _artist = T("Conecte seu player para ouvir.", 11); names.Children.Add(_song); names.Children.Add(_artist); Grid.SetColumn(names, 1); track.Children.Add(names); music.Children.Add(track); _posicao = new ProgressBar { Height = 3, Maximum = 100, Margin = new Thickness(0, 0, 0, 5) }; _tempo = T("", 10); music.Children.Add(_posicao); music.Children.Add(_tempo); var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-        foreach (var (label, cmd) in new[] { ("|‹", ComandoMidia.Anterior), ("▶", ComandoMidia.Alternar), ("›|", ComandoMidia.Proxima) }) { var icone = T(label,16,Theme.CianoHolo); var b = new Button { Content = icone, FontSize = 16, Width = 48, Height = 40, Padding = new Thickness(0), Margin = new Thickness(0, 0, 12, 0), Foreground = B(Theme.CianoHolo), Background = Brushes.Transparent }; b.Click += async (_, _) => await MidiaAsync(cmd); controls.Children.Add(b); if (cmd == ComandoMidia.Alternar) _iconePlay = icone; }
+        var music = new StackPanel(); music.Children.Add(T("Música", 13, Theme.Gelo)); var track = new Grid { Margin = new Thickness(0, 16, 0, 12) }; track.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); track.ColumnDefinitions.Add(new()); _cover = new Image { Stretch = Stretch.UniformToFill }; var album = new Grid(); album.Children.Add(new Border { Background = (Brush)Application.Current.Resources["BordaLinha"], CornerRadius = new CornerRadius(8) }); album.Children.Add(new TextBlock { Text = "♫", FontSize = 26, Foreground = (Brush)Application.Current.Resources["AcaoCiano"], HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }); album.Children.Add(_cover); album.Width = 54; album.Height = 54; track.Children.Add(album); var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; _song = T("Spotify", 15, Theme.Gelo); _artist = T("Inicie a reprodução no computador.", 11); names.Children.Add(_song); names.Children.Add(_artist); Grid.SetColumn(names, 1); track.Children.Add(names); music.Children.Add(track); _posicao = new ProgressBar { Height = 3, Maximum = 100, Margin = new Thickness(0, 0, 0, 5) }; _tempo = T("", 10); music.Children.Add(_posicao); music.Children.Add(_tempo); var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        foreach (var (nome, comando, desenho) in new[]
+        {
+            ("Faixa anterior", ComandoMidia.Anterior, "M3 2 H5 V18 H3 Z M17 2 L6 10 L17 18 Z"),
+            ("Reproduzir", ComandoMidia.Alternar, "M4 2 L18 10 L4 18 Z"),
+            ("Próxima faixa", ComandoMidia.Proxima, "M15 2 H17 V18 H15 Z M3 2 L14 10 L3 18 Z")
+        })
+        {
+            var botao = new Button { Width = 48, Height = 42, Padding = new Thickness(0), Margin = new Thickness(0,0,10,0) };
+            if (comando == ComandoMidia.Alternar)
+            {
+                _reproducao = botao;
+                botao.Style = (Style)FindResource("BotaoPrimario");
+            }
+            DefinirIcone(botao, nome, desenho);
+            botao.Click += async (_, _) =>
+            {
+                botao.IsEnabled = false;
+                try { await MidiaAsync(comando); }
+                finally { botao.IsEnabled = true; }
+            };
+            controls.Children.Add(botao);
+        }
         music.Children.Add(controls); var mc = Card(music); mc.Margin = new Thickness(0, 16, 0, 0); side.Children.Add(mc);
         MontarInicio(container, root);
     }
-    private async Task MidiaAsync(ComandoMidia cmd) { try { if (!await ServicosAplicacao.Midia.ExecutarAsync(cmd)) MostrarToast("Abra o Spotify e inicie uma música no PC."); await AtualizarAsync(); } catch (Exception ex) { MostrarToast(ex.Message); } }
+    private static void DefinirIcone(Button botao, string nome, string desenho)
+    {
+        if (Equals(botao.ToolTip, nome)) return;
+        var icone = new System.Windows.Shapes.Path { Data = Geometry.Parse(desenho), Width = 20, Height = 20 };
+        icone.SetBinding(System.Windows.Shapes.Shape.FillProperty, new Binding("Foreground") { Source = botao });
+        botao.Content = icone;
+        botao.ToolTip = nome;
+        System.Windows.Automation.AutomationProperties.SetName(botao, nome);
+    }
+    private async Task MidiaAsync(ComandoMidia cmd) { try { if (!await ServicosAplicacao.Midia.ExecutarAsync(cmd)) MostrarToast("Inicie a reprodução no computador e tente novamente."); await AtualizarAsync(); } catch (Exception ex) { MostrarToast(ex.Message); } }
     private async Task AtualizarAsync()
     {
         if (_busy || !Ativo) return; _busy = true; try
         {
             var t = await ServicosAplicacao.Telemetria.ObterAsync(); if (!Ativo) return; _cpuGauge.Value = t.Cpu ?? double.NaN; _ramGauge.Value = t.Memoria ?? double.NaN; _cpuTrend.Add(t.Cpu); _ramTrend.Add(t.Memoria);
             var device = ServicosAplicacao.EstadoCelular; _device.Text = device?.Nome ?? "Nenhum celular conectado"; _connection.Text = device is null ? "Conecte o app pelo QR code" : device.Conexao + (device.Bateria.HasValue ? $" · {device.Bateria}% de bateria" : " · app autenticado");
-            var m = await ServicosAplicacao.Midia.ObterEstadoAsync(); if (!Ativo) return; _song.Text = m.Disponivel ? m.Titulo : "Spotify"; _artist.Text = m.Disponivel ? m.Artista : "Abra o player e inicie uma música."; _iconePlay.Text = m.Tocando ? "Ⅱ" : "▶";
+            var m = await ServicosAplicacao.Midia.ObterEstadoAsync(); if (!Ativo) return; _song.Text = m.Disponivel ? m.Titulo : "Spotify"; _artist.Text = m.Disponivel ? m.Artista : "Inicie uma música no seu aplicativo de áudio.";
+            if (m.Tocando) DefinirIcone(_reproducao, "Pausar", "M4 2 H8 V18 H4 Z M12 2 H16 V18 H12 Z");
+            else DefinirIcone(_reproducao, "Reproduzir", "M4 2 L18 10 L4 18 Z");
             await AtualizarCapaAsync(m.Capa);
             if (!Ativo) return;
             _posicao.Value = m.DuracaoSegundos > 0 ? Math.Clamp(m.PosicaoSegundos / m.DuracaoSegundos * 100, 0, 100) : 0; _tempo.Text = m.DuracaoSegundos > 0 ? $"{TimeSpan.FromSeconds(m.PosicaoSegundos):m\\:ss}   /   {TimeSpan.FromSeconds(m.DuracaoSegundos):m\\:ss}" : "";
