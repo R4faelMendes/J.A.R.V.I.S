@@ -34,7 +34,7 @@ Diga **“Jarvis, abrir calculadora”** para experimentar um comando local. Par
 | **Aplicativos e janelas** | Abrir aplicativos, alternar entre janelas e distribuí-las pelos monitores em colunas ou quadrantes. |
 | **Música** | Consultar a faixa atual, pausar, retomar e avançar pelo PC ou pelo Android. |
 | **Desempenho** | Acompanhar CPU e memória, consultar processos e visualizar os sensores disponíveis no computador. |
-| **Modo de jogo** | Exibir oito métricas em um painel flutuante, arrastá-lo para um canto da tela e exportar amostras em CSV. Os aplicativos continuam abertos. |
+| **Modo de jogo** | Exibir oito métricas em um painel flutuante, arrastá-lo para um canto da tela e exportar amostras em CSV. O Jarvis reduz as animações e limita a transmissão do PC para o celular a 10 FPS durante a partida. Os aplicativos continuam abertos. |
 | **Agenda e e-mail** | Consultar os próximos sete dias no início, arrastar compromissos no quadro e abrir o calendário completo. Ouvir um resumo das mensagens de uma conta conectada. |
 | **Celular** | Ver a bateria e o armazenamento do aparelho, localizar o celular pelo som e usar o espelhamento com as permissões necessárias. |
 | **Temas** | Escolher **Jarvis** ou **Ultron** no PC. O Android pareado acompanha as cores do painel, do reator, do logo e do widget de agenda. |

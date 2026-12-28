@@ -59,6 +59,7 @@ public partial class MainWindow : Window
     {
         if (_fechando) return;
         var jogo = ServicosAplicacao.Jogo;
+        SincronizarMedidores();
         if (!jogo.Ativo) { _hud?.Close(); return; }
         if (_hud is not null) return;
         _hud = new Views.JogoHudWindow(ServicosAplicacao.InstrumentacaoJogo);
@@ -113,7 +114,7 @@ public partial class MainWindow : Window
                 return;
             }
             _medidor.Interval = TimeSpan.FromMilliseconds(
-                ConfiguracaoApp.ModoEconomico ? 250 : _vm.EstadoReator == ReactorState.Falando ? 33 : 100);
+                ServicosAplicacao.Jogo.Ativo || ConfiguracaoApp.ModoEconomico ? 250 : _vm.EstadoReator == ReactorState.Falando ? 33 : 100);
             if (!_medidor.IsEnabled)
             {
                 AtualizarNivelAudio();

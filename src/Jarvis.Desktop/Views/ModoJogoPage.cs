@@ -49,6 +49,7 @@ public sealed class ModoJogoPage : PaginaBase
         if (_busy || _life.IsCancellationRequested) return;
         _sincronizar?.Invoke();
         if (!_registrando && (!IsVisible || Window.GetWindow(this)?.WindowState == WindowState.Minimized)) return;
+        if (!_registrando && ServicosAplicacao.Jogo.Ativo && Window.GetWindow(this)?.IsActive == false) return;
         _busy = true;
         try {
             var sample = await ServicosAplicacao.InstrumentacaoJogo.LerAsync(_life.Token); if (_life.IsCancellationRequested) return;
@@ -72,8 +73,8 @@ public sealed class ModoJogoPage : PaginaBase
         botoes.Children.Add(ativar);
         botoes.Children.Add(_gravar);
         painel.Children.Add(botoes);
-        painel.Children.Add(DiagnosticoPage.Label("O HUD mostra os sensores sobre o jogo em janela ou tela cheia sem bordas. Arraste-o para mudar de posição."));
-        _sincronizar = () => ativar.Content = jogo.Ativo ? "Fechar HUD" : "Abrir HUD";
+        painel.Children.Add(DiagnosticoPage.Label("O modo jogo reduz as animações do Jarvis e limita a transmissão do PC para o celular a 10 FPS. Arraste o painel de sensores para posicioná-lo."));
+        _sincronizar = () => ativar.Content = jogo.Ativo ? "Desativar modo jogo" : "Ativar modo jogo";
         _sincronizar();
         ativar.Click += async (_, _) =>
         {

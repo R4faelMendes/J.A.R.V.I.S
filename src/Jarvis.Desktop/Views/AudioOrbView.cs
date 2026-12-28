@@ -52,15 +52,15 @@ public sealed class AudioOrbView : Grid
             if (alvo == 0 && _nivel < .004) { _nivel = 0; if (!Animar) _timer.Stop(); }
             if (Animar || _nivel > 0 || nivelAnterior > 0) AtualizarDesenho();
         };
-        Loaded += (_, _) => { _window = Window.GetWindow(this); if (_window is not null) _window.StateChanged += Mudou; ConfiguracaoApp.ConfiguracoesAlteradas += Mudou; TemaVisual.Alterado += Mudou; Sincronizar(); };
-        Unloaded += (_, _) => { _timer.Stop(); if (_window is not null) _window.StateChanged -= Mudou; ConfiguracaoApp.ConfiguracoesAlteradas -= Mudou; TemaVisual.Alterado -= Mudou; _window = null; };
+        Loaded += (_, _) => { _window = Window.GetWindow(this); if (_window is not null) _window.StateChanged += Mudou; ConfiguracaoApp.ConfiguracoesAlteradas += Mudou; ServicosAplicacao.Jogo.Alterado += Mudou; TemaVisual.Alterado += Mudou; Sincronizar(); };
+        Unloaded += (_, _) => { _timer.Stop(); if (_window is not null) _window.StateChanged -= Mudou; ConfiguracaoApp.ConfiguracoesAlteradas -= Mudou; ServicosAplicacao.Jogo.Alterado -= Mudou; TemaVisual.Alterado -= Mudou; _window = null; };
         IsVisibleChanged += (_, _) => Sincronizar();
     }
     private void Mudou(object? s, EventArgs e) => Dispatcher.InvokeAsync(Sincronizar);
     private void Sincronizar()
     {
         var animar = Animar || NivelAlvo > 0 || _nivel > .004;
-        var intervalo = TimeSpan.FromMilliseconds(ConfiguracaoApp.ModoEconomico ? 125 : VozAtiva || Estado == ReactorState.Pensando ? 1000d / 30 : 50);
+        var intervalo = TimeSpan.FromMilliseconds(ServicosAplicacao.Jogo.Ativo ? 250 : ConfiguracaoApp.ModoEconomico ? 125 : VozAtiva || Estado == ReactorState.Pensando ? 1000d / 30 : 50);
         if (_timer.Interval != intervalo) _timer.Interval = intervalo;
         if (Visivel && animar && !ConfiguracaoApp.ReduzirAnimacoes) {
             if (!_timer.IsEnabled) { _ultimo = _clock.Elapsed.TotalSeconds; _timer.Start(); }

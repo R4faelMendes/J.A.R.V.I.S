@@ -1,7 +1,7 @@
 using Jarvis.Core;
 namespace Jarvis.Sistema;
 
-/// <summary>O modo de jogo controla apenas a visibilidade do monitor de desempenho.</summary>
+/// <summary>O modo de jogo coordena o HUD, a renderização e o limite de transmissão.</summary>
 public sealed class ModoJogoService : IModoJogo
 {
     private int _ativo;
@@ -17,7 +17,7 @@ public sealed class ModoJogoService : IModoJogo
         if (Interlocked.Exchange(ref _ativo, valor) != valor)
             Alterado?.Invoke(this, EventArgs.Empty);
         return Task.FromResult(new ResultadoModoJogo(ativo, ativo
-            ? "Monitor de desempenho aberto."
-            : "Monitor de desempenho fechado."));
+            ? "Modo jogo ativado."
+            : "Modo jogo desativado."));
     }
 }

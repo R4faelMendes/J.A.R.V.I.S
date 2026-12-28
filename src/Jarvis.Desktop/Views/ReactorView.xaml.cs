@@ -86,7 +86,7 @@ public partial class ReactorView : UserControl
 
     private void ProximoQuadro()
     {
-        _timer.Interval = TimeSpan.FromMilliseconds(ConfiguracaoApp.ModoEconomico || ConfiguracaoApp.ReduzirAnimacoes ? 1000 : 1000.0 / 24);
+        _timer.Interval = TimeSpan.FromMilliseconds(Jarvis.Desktop.Services.ServicosAplicacao.Jogo.Ativo || ConfiguracaoApp.ModoEconomico || ConfiguracaoApp.ReduzirAnimacoes ? 1000 : 1000.0 / 24);
         var agora = _relogio.Elapsed.TotalSeconds;
         _quadros++;
         if (agora - _ultimoFps >= 1.0)
