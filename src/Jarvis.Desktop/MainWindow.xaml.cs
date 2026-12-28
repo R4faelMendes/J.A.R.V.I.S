@@ -34,7 +34,10 @@ public partial class MainWindow : Window
         _vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.PaginaAtual))
+            {
                 AtualizarConteudo(_vm.PaginaAtual);
+                SincronizarMedidores();
+            }
             if (e.PropertyName == nameof(MainViewModel.EstadoReator))
             {
                 RotuloEstado.Text = Rotulo(_vm.EstadoReator);
@@ -101,6 +104,14 @@ public partial class MainWindow : Window
         }
         if (_medidor is not null)
         {
+            // Só o reator e a barra de voz consomem amostras. A escuta continua independente.
+            if ((_vm.PaginaAtual != PageType.Nucleo && !BarraVoz.IsVisible) ||
+                _vm.EstadoReator is not (ReactorState.Ouvindo or ReactorState.Falando))
+            {
+                _medidor.Stop();
+                _vm.NivelAudio = 0;
+                return;
+            }
             _medidor.Interval = TimeSpan.FromMilliseconds(
                 ConfiguracaoApp.ModoEconomico ? 250 : _vm.EstadoReator == ReactorState.Falando ? 33 : 100);
             if (!_medidor.IsEnabled)
