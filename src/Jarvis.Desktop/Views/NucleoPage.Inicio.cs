@@ -8,9 +8,9 @@ namespace Jarvis.Desktop.Views.Pages;
 
 public sealed partial class NucleoPage
 {
-    private void MontarInicio(Grid container, Grid detalhes)
+    private void MontarInicio(Grid container, StackPanel detalhes)
     {
-        var inicio = new Grid { MaxWidth = 1040, MaxHeight = 960, MinHeight = 485 };
+        var inicio = new Grid { MaxWidth = 1040, MaxHeight = 960 };
         inicio.RowDefinitions.Add(new());
         inicio.RowDefinitions.Add(new() { Height = GridLength.Auto });
         var orb = new AudioOrbView();
@@ -29,40 +29,16 @@ public sealed partial class NucleoPage
             Content = resposta, MaxHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         });
-        var rotulo = T("Sistema, dispositivos e mídia", 14, Theme.Gelo);
-        var seta = new System.Windows.Shapes.Path { Width = 14, Height = 10, StrokeThickness = 1.6,
-            Data = Geometry.Parse("M1 2 L7 8 L13 2"), Margin = new Thickness(12,0,0,0),
-            VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5,.5) };
-        seta.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "AcaoCiano");
-        var titulo = new StackPanel { Orientation = Orientation.Horizontal };
-        titulo.Children.Add(rotulo);
-        titulo.Children.Add(seta);
-        var painel = new Button
+        container.ColumnDefinitions.Add(new());
+        container.ColumnDefinitions.Add(new());
+        container.Children.Add(inicio);
+        var scroll = new ScrollViewer
         {
-            Content = titulo, HorizontalAlignment = HorizontalAlignment.Center,
-            Padding = new Thickness(18,10,18,10),
-            Margin = new Thickness(0, 12, 0, 0)
+            Content = detalhes, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalContentAlignment = VerticalAlignment.Center
         };
-        System.Windows.Automation.AutomationProperties.SetName(painel, rotulo.Text);
-        detalhes.Visibility = Visibility.Collapsed;
-        var pilha = new StackPanel { MaxWidth = 1050 };
-        pilha.Children.Add(inicio);
-        pilha.Children.Add(painel);
-        pilha.Children.Add(detalhes);
-        var scroll = new ScrollViewer { Content = pilha, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        container.Margin = new Thickness(0,0,96,0);
-        container.SizeChanged += (_, e) => inicio.Height = Math.Max(485, e.NewSize.Height - 58);
-        painel.Click += (_, _) =>
-        {
-            var abrir = detalhes.Visibility != Visibility.Visible;
-            _detalhesAbertos = abrir;
-            AtualizarVisibilidade();
-            detalhes.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
-            seta.RenderTransform = new RotateTransform(abrir ? 180 : 0);
-            if (abrir) Dispatcher.InvokeAsync(() => scroll.ScrollToVerticalOffset(inicio.ActualHeight), System.Windows.Threading.DispatcherPriority.Loaded);
-            else scroll.ScrollToTop();
-        };
+        Grid.SetColumn(scroll, 1);
         container.Children.Add(scroll);
     }
 }

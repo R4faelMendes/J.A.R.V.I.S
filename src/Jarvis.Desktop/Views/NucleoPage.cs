@@ -14,8 +14,7 @@ public sealed partial class NucleoPage : PaginaBase
     private Window? _janela;
     private byte[]? _ultimaCapa;
     private int _larguraCapa;
-    private bool _detalhesAbertos;
-    private bool Ativo => _detalhesAbertos && IsLoaded && IsVisible && _janela?.WindowState != WindowState.Minimized;
+    private bool Ativo => IsLoaded && IsVisible && _janela?.WindowState != WindowState.Minimized;
     public NucleoPage() : base("", "", false)
     {
         _timer.Tick += async (_, _) => await AtualizarAsync();
@@ -51,7 +50,7 @@ public sealed partial class NucleoPage : PaginaBase
         return label;
     }
     private static Border Card(UIElement content) {
-        var card = new Border { Child = content, Padding = new Thickness(16), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16) };
+        var card = new Border { Child = content, Padding = new Thickness(14, 10, 14, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16) };
         card.SetResourceReference(Border.BackgroundProperty, "PainelVidroEscuroFundo"); card.SetResourceReference(Border.BorderBrushProperty, "BordaLinha"); return card;
     }
     private Button Go(string titulo, PageType pagina, bool abrirSegundaAba = false)
@@ -62,9 +61,9 @@ public sealed partial class NucleoPage : PaginaBase
         seta.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextoNevoa");
         DockPanel.SetDock(seta, Dock.Right);
         linha.Children.Add(seta);
-        linha.Children.Add(T(titulo, 14, Theme.Gelo));
+        linha.Children.Add(T(titulo, 13, Theme.Gelo));
         var botao = new Button { Content = linha, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(14, 11, 14, 11) };
+            Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(12, 7, 12, 7) };
         System.Windows.Automation.AutomationProperties.SetName(botao, titulo);
         botao.Click += (_, _) =>
         {
@@ -76,19 +75,21 @@ public sealed partial class NucleoPage : PaginaBase
     }
     protected override void Montar(Grid container)
     {
-        var root = new Grid { Margin = new Thickness(0, 18, 0, 0) };
-        root.ColumnDefinitions.Add(new());
-        root.ColumnDefinitions.Add(new());
-        var left = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
-        var quick = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };  quick.Children.Add(Go("Aplicativos", PageType.Apps)); quick.Children.Add(Go("Organizar janelas", PageType.Apps, true));
-        quick.Children.Add(Go("Modo de jogo", PageType.ModoJogo)); root.Children.Add(left);
-        var side = new StackPanel { Margin = new Thickness(10, 0, 0, 0) };
-        Grid.SetColumn(side, 1);
+        var root = new StackPanel { MaxWidth = 690, Margin = new Thickness(12, 4, 14, 4), VerticalAlignment = VerticalAlignment.Center };
+        var quick = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(-4, 2, -4, 0) };
+        quick.Children.Add(Go("Aplicativos", PageType.Apps));
+        quick.Children.Add(Go("Organizar janelas", PageType.Apps, true));
+        quick.Children.Add(Go("Modo de jogo", PageType.ModoJogo));
+        foreach (Button button in quick.Children)
+        {
+            button.Margin = new Thickness(4, 4, 4, 0);
+            button.Padding = new Thickness(8, 6, 8, 6);
+        }
         var sys = new StackPanel(); sys.Children.Add(T("Computador", 13, Theme.Gelo));
-        Grid Metric(string label, TelemetryGauge gauge, TelemetryTrend trend) { var row = new Grid { Margin = new Thickness(0, 18, 0, 0) }; row.ColumnDefinitions.Add(new() { Width = new GridLength(42) }); row.ColumnDefinitions.Add(new() { Width = new GridLength(100) }); row.ColumnDefinitions.Add(new()); var text = T(label, 11, Theme.Gelo); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text); gauge.Width = 96; gauge.Height = 42; Grid.SetColumn(gauge, 1); row.Children.Add(gauge); trend.Height = 32; trend.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(trend, 2); row.Children.Add(trend); return row; }
-        _cpuGauge = new TelemetryGauge(); _ramGauge = new TelemetryGauge { Accent = B(Theme.Gelo) }; _cpuTrend = new TelemetryTrend(); _ramTrend = new TelemetryTrend { Accent = B(Theme.Gelo) }; sys.Children.Add(Metric("CPU", _cpuGauge, _cpuTrend)); sys.Children.Add(Metric("RAM", _ramGauge, _ramTrend)); var detail = Go("Ver desempenho", PageType.Desempenho); detail.Margin = new Thickness(0, 12, 0, 0); sys.Children.Add(detail); left.Children.Add(Card(sys)); left.Children.Add(quick);
-        var phone = new StackPanel(); phone.Children.Add(T("Celular", 13, Theme.Gelo)); _device = T("Nenhum celular conectado", 13, Theme.Gelo); _device.Margin = new Thickness(0, 16, 0, 4); phone.Children.Add(_device); _connection = T("Leia o código QR no celular.", 10); phone.Children.Add(_connection); phone.Children.Add(Go("Parear celular", PageType.Celular, true)); var phoneCard = Card(phone); phoneCard.Margin = new Thickness(0, 12, 0, 0); side.Children.Add(phoneCard); root.Children.Add(side);
-        var music = new StackPanel(); music.Children.Add(T("Música", 13, Theme.Gelo)); var track = new Grid { Margin = new Thickness(0, 16, 0, 12) }; track.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); track.ColumnDefinitions.Add(new()); _cover = new Image { Stretch = Stretch.UniformToFill }; var album = new Grid(); album.Children.Add(new Border { Background = (Brush)Application.Current.Resources["BordaLinha"], CornerRadius = new CornerRadius(8) }); album.Children.Add(new TextBlock { Text = "♫", FontSize = 26, Foreground = (Brush)Application.Current.Resources["AcaoCiano"], HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }); album.Children.Add(_cover); album.Width = 54; album.Height = 54; track.Children.Add(album); var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; _song = T("Spotify", 15, Theme.Gelo); _artist = T("Inicie a reprodução no computador.", 11); names.Children.Add(_song); names.Children.Add(_artist); Grid.SetColumn(names, 1); track.Children.Add(names); music.Children.Add(track); _posicao = new ProgressBar { Height = 3, Maximum = 100, Margin = new Thickness(0, 0, 0, 5) }; _tempo = T("", 10); music.Children.Add(_posicao); music.Children.Add(_tempo); var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        Grid Metric(string label, TelemetryGauge gauge, TelemetryTrend trend) { var row = new Grid { Margin = new Thickness(0, 5, 0, 0) }; row.ColumnDefinitions.Add(new() { Width = new GridLength(42) }); row.ColumnDefinitions.Add(new() { Width = new GridLength(100) }); row.ColumnDefinitions.Add(new()); var text = T(label, 11, Theme.Gelo); text.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(text); gauge.Width = 96; gauge.Height = 42; Grid.SetColumn(gauge, 1); row.Children.Add(gauge); trend.Height = 32; trend.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(trend, 2); row.Children.Add(trend); return row; }
+        _cpuGauge = new TelemetryGauge(); _ramGauge = new TelemetryGauge { Accent = B(Theme.Gelo) }; _cpuTrend = new TelemetryTrend(); _ramTrend = new TelemetryTrend { Accent = B(Theme.Gelo) }; sys.Children.Add(Metric("CPU", _cpuGauge, _cpuTrend)); sys.Children.Add(Metric("RAM", _ramGauge, _ramTrend)); var detail = Go("Ver desempenho", PageType.Desempenho); detail.Margin = new Thickness(0, 8, 0, 0); sys.Children.Add(detail); root.Children.Add(Card(sys)); root.Children.Add(quick);
+        var phone = new StackPanel(); phone.Children.Add(T("Celular", 13, Theme.Gelo)); _device = T("Nenhum celular conectado", 13, Theme.Gelo); _device.Margin = new Thickness(0, 6, 0, 2); phone.Children.Add(_device); _connection = T("Leia o código QR no celular.", 10); phone.Children.Add(_connection); phone.Children.Add(Go("Parear celular", PageType.Celular, true)); var phoneCard = Card(phone); phoneCard.Margin = new Thickness(0, 8, 0, 0); root.Children.Add(phoneCard);
+        var music = new StackPanel(); music.Children.Add(T("Música", 13, Theme.Gelo)); var track = new Grid { Margin = new Thickness(0, 6, 0, 6) }; track.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); track.ColumnDefinitions.Add(new()); _cover = new Image { Stretch = Stretch.UniformToFill }; var album = new Grid(); album.Children.Add(new Border { Background = (Brush)Application.Current.Resources["BordaLinha"], CornerRadius = new CornerRadius(8) }); album.Children.Add(new TextBlock { Text = "♫", FontSize = 26, Foreground = (Brush)Application.Current.Resources["AcaoCiano"], HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }); album.Children.Add(_cover); album.Width = 54; album.Height = 54; track.Children.Add(album); var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; _song = T("Spotify", 15, Theme.Gelo); _artist = T("Inicie a reprodução no computador.", 11); names.Children.Add(_song); names.Children.Add(_artist); Grid.SetColumn(names, 1); track.Children.Add(names); music.Children.Add(track); _posicao = new ProgressBar { Height = 3, Maximum = 100, Margin = new Thickness(0, 0, 0, 5) }; _tempo = T("", 10); music.Children.Add(_posicao); music.Children.Add(_tempo); var controls = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
         foreach (var (nome, comando, desenho) in new[]
         {
             ("Faixa anterior", ComandoMidia.Anterior, "M3 2 H5 V18 H3 Z M17 2 L6 10 L17 18 Z"),
@@ -111,7 +112,7 @@ public sealed partial class NucleoPage : PaginaBase
             };
             controls.Children.Add(botao);
         }
-        music.Children.Add(controls); var mc = Card(music); mc.Margin = new Thickness(0, 16, 0, 0); side.Children.Add(mc);
+        music.Children.Add(controls); var mc = Card(music); mc.Margin = new Thickness(0, 10, 0, 0); root.Children.Add(mc);
         MontarInicio(container, root);
     }
     private static void DefinirIcone(Button botao, string nome, string desenho)
