@@ -81,7 +81,9 @@ jobs:
           $files = @("artifacts/release/Jarvis-Android.apk#Android $version", 'artifacts/release/Jarvis-Windows-x64.exe', 'artifacts/release/SHA256SUMS.txt')
           gh release view $env:RELEASE_TAG *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:RELEASE_TAG @files --title "Jarvis $env:RELEASE_TAG" --generate-notes
+            $notes = "docs/releases/$env:RELEASE_TAG.md"
+            $options = if (Test-Path -LiteralPath $notes) { @('--notes-file', $notes) } else { @('--generate-notes') }
+            gh release create $env:RELEASE_TAG @files --verify-tag --title "Jarvis $env:RELEASE_TAG" @options
           } else {
             gh release upload $env:RELEASE_TAG @files --clobber
           }
