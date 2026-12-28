@@ -6,7 +6,38 @@
  <Border BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="5" Background="{DynamicResource FundoAbismo}">
  <Grid><Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="66"/><RowDefinition Height="*"/><RowDefinition Height="0"/><RowDefinition Height="0"/><RowDefinition Height="0"/></Grid.RowDefinitions>
  <Border Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="0,0,0,1">
-  <DockPanel LastChildFill="False" Margin="18,0,0,0"><StackPanel DockPanel.Dock="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal"><Button Content="−" Width="45" Height="31" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0" Click="Minimizar_Click" ToolTip="Minimizar"/><Button Content="□" Width="45" Height="31" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0" Click="Maximizar_Click" ToolTip="Maximizar"/><Button Content="×" Width="45" Height="31" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0" Click="Fechar_Click" ToolTip="Continuar na bandeja"/></StackPanel></DockPanel>
+  <StackPanel HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal">
+   <StackPanel.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+     <Setter Property="Width" Value="46"/><Setter Property="Height" Value="31"/>
+     <Setter Property="MinHeight" Value="0"/><Setter Property="Padding" Value="0"/>
+     <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+     <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="Button">
+       <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
+        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource BordaLinha}"/></Trigger>
+        <MultiTrigger>
+         <MultiTrigger.Conditions><Condition Property="Tag" Value="Close"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+         <Setter TargetName="Frame" Property="Background" Value="#BD2230"/><Setter Property="Foreground" Value="White"/>
+        </MultiTrigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".62"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate>
+     </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Path">
+     <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     <Setter Property="StrokeThickness" Value="1.25"/><Setter Property="Width" Value="14"/><Setter Property="Height" Value="14"/>
+    </Style>
+   </StackPanel.Resources>
+   <Button Click="Minimizar_Click" ToolTip="Minimizar" AutomationProperties.Name="Minimizar"><Path Data="M2 7.5 H12"/></Button>
+   <Button x:Name="TamanhoJanela" Click="Maximizar_Click"><Path x:Name="IconeTamanho" Data="M2 2 H12 V12 H2Z"/></Button>
+   <Button Tag="Close" Click="Fechar_Click" ToolTip="Minimizar para a bandeja" AutomationProperties.Name="Minimizar para a bandeja"><Path Data="M2 2 L12 12 M12 2 L2 12"/></Button>
+  </StackPanel>
  </Border>
  <Border Grid.Row="1" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="0,0,0,1"><Grid Margin="28,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

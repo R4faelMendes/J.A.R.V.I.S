@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _ = new WindowFrameService(this);
+        StateChanged += (_, _) => AtualizarBotaoJanela();
+        AtualizarBotaoJanela();
         DataContext = _vm;
 
         AtualizarUsuario();
@@ -148,6 +150,15 @@ public partial class MainWindow : Window
     }
 
     private void Interromper_Click(object sender, RoutedEventArgs e) => _motor?.Interromper();
+    private void AtualizarBotaoJanela()
+    {
+        var maximizada = WindowState == WindowState.Maximized;
+        var nome = maximizada ? "Restaurar janela" : "Maximizar";
+        TamanhoJanela.ToolTip = nome;
+        System.Windows.Automation.AutomationProperties.SetName(TamanhoJanela, nome);
+        IconeTamanho.Data = Geometry.Parse(maximizada ? "M2 5 H9 V12 H2Z M5 5 V2 H12 V9 H9" : "M2 2 H12 V12 H2Z");
+    }
+
     private void Minimizar_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximizar_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Fechar_Click(object sender, RoutedEventArgs e) { WindowState = WindowState.Minimized; Hide(); }
