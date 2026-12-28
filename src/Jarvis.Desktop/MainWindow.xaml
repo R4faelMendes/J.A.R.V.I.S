@@ -41,7 +41,7 @@
  </Border>
  <Border Grid.Row="1" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="0,0,0,1"><Grid Margin="28,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-  <Path Data="M3 16v5 M9 10v16 M15 4v28 M21 9v18 M27 13v10 M33 16v4" Stroke="{DynamicResource AcaoCiano}" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="38" Height="36"/>
+  <Image Source="{DynamicResource LogoOrbita}" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Jarvis"/>
   <TextBlock Text="J A R V I S" Foreground="{DynamicResource TextoGelo}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,22,0"/>
   <Border x:Name="ChipStatusConexao" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource BordaLinha}" Padding="20,0,0,0"><StackPanel Orientation="Horizontal"><Ellipse x:Name="DotStatus" Width="7" Height="7" Margin="0,0,9,0"/><TextBlock x:Name="TxtStatusCelular" FontSize="13" VerticalAlignment="Center"/></StackPanel></Border>
  </StackPanel>

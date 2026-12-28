@@ -20,6 +20,10 @@ public static class TemaVisual
     {
         if (Application.Current is not { } app) return;
         bool claro = Atual == "jarvis";
+        var logo = new System.Windows.Media.Imaging.BitmapImage(
+            new Uri($"pack://application:,,,/Jarvis.Desktop;component/Assets/Artwork/orbita_{Atual}.png"));
+        logo.Freeze();
+        app.Resources["LogoOrbita"] = logo;
         var colors = new Dictionary<string, string> {
             ["FundoAbismo"] = Fundo,
             ["PainelVidroEscuroFundo"] = claro ? "#E5EBF2" : "#101010",
