@@ -8,7 +8,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o desktop.' }
     $exeJarvis = Join-Path $destinoJarvis 'Jarvis.Desktop.exe'
     if (!(Test-Path -LiteralPath $exeJarvis)) { throw 'Executável não gerado.' }
-    $exeRaiz = Join-Path $raizJarvis 'Jarvis.exe'
+    $exeRaiz = Join-Path $raizJarvis 'Jarvis.Desktop.exe'
     try {
         Copy-Item -LiteralPath $exeJarvis -Destination $exeRaiz -Force
     } catch [System.IO.IOException] {
@@ -26,6 +26,6 @@ try {
     $releaseJarvis = Join-Path $raizJarvis 'artifacts/release'
     New-Item -ItemType Directory -Path $releaseJarvis -Force | Out-Null
     Copy-Item -LiteralPath $exeJarvis -Destination (Join-Path $releaseJarvis 'Jarvis-Windows-x64.exe') -Force
-    Write-Output "Executável pronto: $raizJarvis\Jarvis.exe"
+    Write-Output "Executável pronto: $raizJarvis\Jarvis.Desktop.exe"
     Write-Output 'Runtime .NET incluído. Os modelos de voz são instalados separadamente.'
 } finally { Pop-Location }

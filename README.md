@@ -139,7 +139,7 @@ Testes de voz e integrações dependem de modelos, áudio, permissões e serviç
 ./scripts/Publicar-Desktop.ps1
 ```
 
-Gera **`Jarvis.exe` na raiz** e uma cópia em `artifacts/release/`, com runtime e bibliotecas nativas incluídos. O binário gerado fica fora do Git; o script e o perfil de publicação são versionados. Os downloads ficam em [Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
+Gera **`Jarvis.Desktop.exe` na raiz** e uma cópia em `artifacts/release/`, com runtime e bibliotecas nativas incluídos. O binário gerado fica fora do Git; o script e o perfil de publicação são versionados. Os downloads ficam em [Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
 
 ## Site e atualizações
 
