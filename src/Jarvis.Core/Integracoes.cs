@@ -24,13 +24,24 @@ public interface IEmailService
 
 public static class ResumoCaixaEntrada
 {
+    public static string NomeRemetente(string valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor)) return "Sem remetente";
+        if (System.Net.Mail.MailAddress.TryCreate(valor, out var endereco))
+            return string.IsNullOrWhiteSpace(endereco.DisplayName) ? endereco.Address : endereco.DisplayName;
+        return valor.Trim();
+    }
+
+    public static EmailResumo[] Recentes(CaixaEntrada caixa, int limite = 5) =>
+        caixa.Mensagens.OrderByDescending(m => m.Data).Take(Math.Clamp(limite, 1, 10)).ToArray();
+
     public static string ParaFala(CaixaEntrada caixa, int limite = 5)
     {
         if (caixa.Total == 0) return "Sua caixa de entrada está vazia.";
-        var mensagens = caixa.Mensagens.OrderByDescending(m => m.Data).Take(Math.Clamp(limite, 1, 10)).ToArray();
+        var mensagens = Recentes(caixa, limite);
         var inicio = $"Você tem {caixa.Total} mensagens na caixa de entrada, sendo {caixa.NaoLidos} não lidas. ";
         if (mensagens.Length == 0) return inicio;
         return inicio + $"Vou ler os {mensagens.Length} assuntos mais recentes. " +
-            string.Join(" ", mensagens.Select((m, i) => $"{i + 1}. De {m.Remetente}. Assunto: {m.Assunto}."));
+            string.Join(" ", mensagens.Select((m, i) => $"{i + 1}. De {NomeRemetente(m.Remetente)}. Assunto: {m.Assunto}."));
     }
 }
