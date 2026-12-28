@@ -186,6 +186,11 @@ public partial class MainWindow : Window
         if (_motor is null || _fechando || _abrindoMicrofone is { IsCompleted: false }) return;
         try
         {
+            if (!_motor.Voz.MicrofoneLigado)
+            {
+                _motor.AtivarEscutaPorTecla();
+                return;
+            }
             if (_abrindoMicrofone is not { IsCompletedSuccessfully: true })
             {
                 _vm.UltimaTranscricao = "Preparando o microfone…";
