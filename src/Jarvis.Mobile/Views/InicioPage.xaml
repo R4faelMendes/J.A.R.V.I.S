@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Jarvis.Mobile.Views"
              x:Class="Jarvis.Mobile.Views.InicioPage" Title="Início" Shell.NavBarIsVisible="False">
   <ScrollView>
     <VerticalStackLayout Padding="20,20,20,28" Spacing="16" MaximumWidthRequest="760">
@@ -11,7 +12,7 @@
       </Grid>
       <Border Style="{StaticResource Painel}" Padding="20,18" Margin="0">
         <VerticalStackLayout Spacing="12">
-          <Image Source="orbita_ultron.png" WidthRequest="132" HeightRequest="132" HorizontalOptions="Center"/>
+          <views:OrbitaInicio x:Name="Reator" HeightRequest="208" InputTransparent="True"/>
           <Label x:Name="PcLinha" FontFamily="ChakraPetchSemiBold" FontSize="22" HorizontalTextAlignment="Center"/>
           <Label x:Name="Status" HorizontalTextAlignment="Center"/>
           <Button Text="Falar com o Jarvis" Style="{StaticResource Primario}" Clicked="Falar"/>
@@ -33,7 +34,7 @@
         <Button Grid.Row="2" Grid.Column="1" Text="Acordar PC" Clicked="LigarPc"/>
       </Grid>
       <Button Text="Calendário" Clicked="Calendario"/>
-      <views:MidiaCard xmlns:views="clr-namespace:Jarvis.Mobile.Views" x:Name="Player"/>
+      <views:MidiaCard x:Name="Player"/>
     </VerticalStackLayout>
   </ScrollView>
 </ContentPage>
