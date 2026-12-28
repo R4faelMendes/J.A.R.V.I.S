@@ -1,49 +1,51 @@
 <!doctype html>
-<html lang="pt-BR" data-tema="jarvis">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050911">
+<meta name="theme-color" content="#090708">
 <meta name="description" content="Controle o Windows por voz em português e organize janelas pelo Android. Veja o Jarvis em ação e baixe os aplicativos.">
-<link rel="icon" href="orbita.svg" type="image/svg+xml">
+<link rel="icon" href="orbita_ultron.png" type="image/png">
 <title>J.A.R.V.I.S · Assistente para Windows e Android</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=ultron">
 <script src="app.js" defer></script>
-<script src="temas.js" defer></script>
+<script src="temas.js?v=ultron" defer></script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header><div class="wrap bar">
-<a class="brand" href="#conteudo"><img src="orbita.svg" alt="" width="40" height="40">JARVIS</a>
-<nav><a href="#recursos">Recursos</a><a href="#interface">Interface</a><a href="#evolucao">Histórico</a></nav>
+<a class="brand" href="#conteudo"><img src="orbita_ultron.png" alt="" width="40" height="40">JARVIS</a>
+<nav><a href="#interface">Interface</a><a href="#recursos">Recursos</a><a href="#evolucao">Histórico</a></nav>
 <a class="btn" href="#downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Baixar</a>
 </div></header>
 <main id="conteudo">
 <section class="hero wrap">
 <div class="copy">
-<p class="label"><i></i> Windows + Android</p>
-<h1>Seu PC, ao som<br>da <em>sua voz.</em></h1>
-<p class="intro">Abra aplicativos, controle a música e organize janelas. Fale em português ou use seu celular como controle remoto.</p>
+<img class="logo" src="orbita_ultron.png" width="86" height="86" alt="">
+<h1>J.A.R.V.I.S</h1>
+<p class="intro">Controle o Windows por voz, em português.<br>Leve os controles para o Android.</p>
+<img class="wave" src="voz-ultron.svg" alt="" width="960" height="64">
 <div class="actions"><a class="btn main" href="#downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Baixar o Jarvis</a><a href="https://github.com/R4faelMendes/J.A.R.V.I.S">Ver no GitHub ↗</a></div>
 </div>
-<div class="stage" aria-hidden="true"><img src="orb.png" alt="" fetchpriority="high" width="1200" height="840"><div class="orbit"></div></div>
+</section>
+<section class="wrap" id="interface">
+<div class="row"><h2>Interface do Windows</h2>
+<div class="switch" role="group" aria-label="Escolher tema da prévia"><button data-id="ultron" aria-pressed="true">Ultron</button><button data-id="jarvis" aria-pressed="false">Jarvis</button></div></div>
+<figure><a id="ampliar" href="interface/ultron.png" aria-label="Ampliar captura de tela"><img id="preview" src="interface/ultron.png" width="1400" height="860" fetchpriority="high" alt="Tela inicial no tema Ultron, com reator vermelho, e-mails recentes e calendário"></a><figcaption>Captura com dados de demonstração. Clique para ampliar.</figcaption></figure>
 </section>
 <section id="recursos" class="wrap features">
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg><h3>Voz local</h3><p>Diga “Jarvis, abrir calculadora”. Depois de instalar os modelos de voz, você pode usar comandos locais sem internet.</p></article>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v15H2zM11 4v15m0-8h11M8 22h8"/></svg><h3>Janelas em ordem</h3><p>Escolha um monitor, arraste cada aplicativo para uma posição e confirme a disposição pelo PC ou pelo celular.</p></article>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM10 18h4"/></svg><h3>Android conectado</h3><p>Leia o QR code do PC para parear. Controle a reprodução, consulte a agenda e acompanhe o uso de CPU e memória.</p></article>
-</section>
-<section class="wrap section" id="interface">
-<div class="row"><div><p class="label">Interface do Windows</p><h2>Um painel, dois temas.</h2></div>
-<div class="switch" role="group" aria-label="Escolher tema da prévia"><button data-id="jarvis" aria-pressed="true">Jarvis</button><button data-id="ultron" aria-pressed="false">Ultron</button></div></div>
-<p>O reator pulsa com a fala do Jarvis. Ao trocar o tema no PC, o Android pareado acompanha as cores.</p>
-<figure><img id="preview" src="interface/jarvis.png" width="1400" height="860" loading="lazy" alt="Tela inicial no tema Jarvis, com reator azul e painel de controle"><figcaption>Prévia com dados de demonstração. Os recursos disponíveis dependem da versão instalada.</figcaption></figure>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 6 9 7 9-7"/></svg><h3>E-mails recentes</h3><p>Veja as três últimas mensagens no início. Clique em uma delas para abrir a prévia ou peça ao Jarvis para ler os cinco assuntos mais recentes.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-30 12 12)"/></svg><h3>Mini reator</h3><p>Minimize o Jarvis para manter a esfera flutuando na tela. Arraste para mover e dê dois cliques para voltar ao painel.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><h3>Modo jogo</h3><p>Acompanhe os sensores sobre o jogo e exporte as medições em CSV. O Jarvis reduz as animações e mantém seus aplicativos abertos.</p></article>
 </section>
 <section id="downloads"><div class="wrap section">
-<p class="label">Downloads</p><h2>Comece pelo Windows.</h2>
+<p class="label">Downloads</p><h2>Baixe o Jarvis.</h2>
 <div class="packages">
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l20-3v20L2 19zM11 4v16M2 12h20"/></svg><h3>Windows</h3>
-<p>Windows 10 a partir da compilação 19041, 64 bits. O executável portátil inclui o .NET.</p>
+<p>Windows 10 (compilação 19041 ou superior) ou Windows 11, 64 bits. O executável portátil inclui o .NET.</p>
 <a class="btn main" data-asset="Jarvis-Windows-x64.exe" href="https://github.com/R4faelMendes/J.A.R.V.I.S/releases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Baixar para Windows</a>
 <small>Arquivo EXE · Instale os modelos de voz nas configurações.</small></article>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM10 18h4"/></svg><h3>Android</h3>
