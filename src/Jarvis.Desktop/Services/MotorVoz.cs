@@ -20,7 +20,8 @@ public sealed class MotorVoz : IDisposable
     private readonly object _falaGate = new();
     private CancellationTokenSource? _fala;
     private int _ocupado;
-    private bool _microfonePronto;
+    private volatile bool _microfonePronto;
+    internal bool MicrofonePronto => _microfonePronto;
     private (AppInfo App, DateTime Ate)? _confirmacao;
     private (AppInfo App, DateTime Ate)? _contextoApp;
 
@@ -73,6 +74,12 @@ public sealed class MotorVoz : IDisposable
     }
     public void Iniciar()
     {
+        _micGate.Wait(_vida.Token);
+        try { IniciarCaptura(); }
+        finally { _micGate.Release(); }
+    }
+    private void IniciarCaptura()
+    {
         RegistrarVoz("boot", "carregando Vosk");
         try
         {
@@ -99,6 +106,7 @@ public sealed class MotorVoz : IDisposable
         try
         {
             if (_vida.IsCancellationRequested) return;
+            if (!_microfonePronto) { _voz.FiltroMicrofone = ConfiguracaoApp.MicrofonePreferido; return; }
             await Task.Run(() => { _wake.Parar(); _voz.FiltroMicrofone = ConfiguracaoApp.MicrofonePreferido; _wake.LiberarComando(); _wake.Iniciar(); });
             _microfonePronto = true; Transcricao?.Invoke(this, "Escuta ativa em " + _voz.NomeMicrofone);
         }
@@ -172,7 +180,9 @@ public sealed class MotorVoz : IDisposable
             {
                 rearmar = !_aguardandoComplemento && WakeWordMatcher.AtivacaoNoInicio(texto, ConfiguracaoApp.PalavraAtivacao);
                 _aguardandoComplemento = rearmar;
-                Transcricao?.Invoke(this, rearmar ? "Pode falar o comando. Estou ouvindo." : "Não captei o comando. Diga Jarvis e fale novamente."); return;
+                if (rearmar && _voz.MicrofoneLigado) await FalarAsync("Estou ouvindo.");
+                else Transcricao?.Invoke(this, "Não captei o comando. Diga Jarvis e fale novamente.");
+                return;
             }
             _aguardandoComplemento = false;
             RegistrarVoz("comando-local", comando);
@@ -181,7 +191,7 @@ public sealed class MotorVoz : IDisposable
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { RegistrarVoz("comando-erro", ex.GetType().Name + ": " + ex.Message); Transcricao?.Invoke(this, "Não consegui concluir o comando: " + ex.Message); }
-        finally { Interlocked.Exchange(ref _ocupado, 0); _wake.LiberarComando(rearmar); if (rearmar && !_vida.IsCancellationRequested) _wake.AtivarComando(); else if (!_tts.Falando) EstadoMudou?.Invoke(this, _voz.MicrofoneLigado ? ReactorState.Repouso : ReactorState.Mudo); }
+        finally { Interlocked.Exchange(ref _ocupado, 0); _wake.LiberarComando(rearmar); if (rearmar && _voz.MicrofoneLigado && !_vida.IsCancellationRequested) _wake.AtivarComando(); else if (!_tts.Falando) EstadoMudou?.Invoke(this, _voz.MicrofoneLigado ? ReactorState.Repouso : ReactorState.Mudo); }
     }
     public async Task<string> ExecutarComandoAsync(string comando, bool falar = true, CancellationToken ct = default, string origem = "voz")
     {

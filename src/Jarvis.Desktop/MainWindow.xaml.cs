@@ -168,7 +168,11 @@ public partial class MainWindow : Window
     private void Minimizar_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximizar_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Fechar_Click(object sender, RoutedEventArgs e) { WindowState = WindowState.Minimized; Hide(); }
-    public void DefinirEscuta(bool ligada) => _motor?.DefinirEscuta(ligada);
+    public void DefinirEscuta(bool ligada)
+    {
+        _motor?.DefinirEscuta(ligada);
+        if (ligada && ConfiguracaoApp.WakeWordAtiva) _ = AtivarMicrofoneAsync(aguardarNome: true);
+    }
     private void AtivarMicrofone_Click(object sender, RoutedEventArgs e) => _vm.AtivarEscutaCommand.Execute(null);
 
     private MotorVoz? _motor;
@@ -187,23 +191,22 @@ public partial class MainWindow : Window
     private readonly CancellationTokenSource _vidaJanela = new();
     private Task? _inicioVoz;
     private Task? _abrindoMicrofone;
-    private async Task AtivarMicrofoneAsync()
+    private async Task AtivarMicrofoneAsync(bool aguardarNome = false)
     {
-        if (_motor is null || _fechando || _abrindoMicrofone is { IsCompleted: false }) return;
+        if (_motor is null || _fechando) return;
         try
         {
             if (!_motor.Voz.MicrofoneLigado)
             {
-                _motor.AtivarEscutaPorTecla();
+                if (!aguardarNome) _motor.AtivarEscutaPorTecla();
                 return;
             }
-            if (_abrindoMicrofone is not { IsCompletedSuccessfully: true })
+            if (!_motor.MicrofonePronto && _abrindoMicrofone is not { IsCompleted: false })
             {
-                _vm.UltimaTranscricao = "Preparando o microfone…";
                 _abrindoMicrofone = Task.Run(_motor.Iniciar, _vidaJanela.Token);
-                await _abrindoMicrofone;
             }
-            if (!_fechando) _motor.AtivarEscutaPorTecla();
+            await _abrindoMicrofone;
+            if (!_fechando && !aguardarNome) _motor.AtivarEscutaPorTecla();
         }
         catch (Exception ex)
         {
@@ -258,6 +261,8 @@ public partial class MainWindow : Window
         try
         {
             if (Environment.GetCommandLineArgs().Contains("--startup")) await Task.Delay(6000, _vidaJanela.Token);
+            // A ativação por nome só abre a escuta. O atalho inicia um comando sem a palavra de ativação.
+            if (ConfiguracaoApp.WakeWordAtiva) await AtivarMicrofoneAsync(aguardarNome: true);
             if (!_fechando && ConfiguracaoApp.LerEmailsAoAbrir && ServicosAplicacao.Email.Conectado)
             {
                 try
