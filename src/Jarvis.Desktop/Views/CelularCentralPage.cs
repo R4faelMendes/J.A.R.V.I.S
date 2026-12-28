@@ -69,19 +69,31 @@ public sealed class CelularCentralPage : PaginaBase
         network.Children.Add(new TextBlock { Text = "Endereço direto HTTPS", Margin = new Thickness(0, 0, 0, 8) });
         var address = new TextBox { Text = ServicosAplicacao.AcessoExterno.Endereco ?? "", MaxLength = 250 };
         network.Children.Add(address);
-        var save = new Button { Content = "Salvar endereço", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
+        var actions = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(-5, 14, -5, 14) };
+        network.Children.Add(actions);
+        Button Acao(string nome, string icone)
+        {
+            var linha = new StackPanel { Orientation = Orientation.Horizontal };
+            linha.Children.Add(new TextBlock { Text = icone, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0,0,9,0) });
+            linha.Children.Add(new TextBlock { Text = nome, VerticalAlignment = VerticalAlignment.Center });
+            var button = new Button { Content = linha, Margin = new Thickness(5,0,5,0), MinHeight = 46 };
+            System.Windows.Automation.AutomationProperties.SetName(button, nome);
+            actions.Children.Add(button);
+            return button;
+        }
+        var save = Acao("Salvar endereço", "\uE74E");
+        save.SetResourceReference(StyleProperty, "BotaoPrimario");
         save.Click += (_, _) => { try { ServicosAplicacao.AcessoExterno.Salvar(address.Text); MostrarToast("Endereço salvo."); } catch (Exception ex) { MostrarToast(ex.Message); } };
-        network.Children.Add(save);
         var install = ServicosAplicacao.ConexaoCelular.ObterInstalacao();
-        var copy = new Button { Content = "Copiar link do Android", HorizontalAlignment = HorizontalAlignment.Left };
-        copy.Click += (_, _) => { CopiarLink(install.Url); }; network.Children.Add(copy);
-        var test = new Button { Content = "Testar conexão", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        var copy = Acao("Copiar link do Android", "\uE8C8");
+        copy.Click += (_, _) => { CopiarLink(install.Url); };
+        var test = Acao("Testar conexão", "\uE701");
         var result = new TextBlock { TextWrapping = TextWrapping.Wrap };
         test.Click += async (_, _) => { test.IsEnabled = false; result.Text = "Verificando a conexão…"; try {
             var items = await ServicosAplicacao.Diagnostico.VerificarAsync(_life.Token);
             result.Text = string.Join("\n", items.Where(i => i.Nome is "Servidor local" or "Dados protegidos").Select(i => i.Nome + " · " + (i.Ok ? "OK" : i.Detalhe)));
         } catch (OperationCanceledException) { result.Text = "Verificação cancelada."; } catch (Exception ex) { result.Text = ex.Message; } finally { test.IsEnabled = true; } };
-        network.Children.Add(test); network.Children.Add(result);
+        network.Children.Add(result);
         tabs.Items.Add(new TabItem { Header = "Conexão", Content = network });
 
         var installPanel = new StackPanel { Margin = new Thickness(20), HorizontalAlignment = HorizontalAlignment.Left };
