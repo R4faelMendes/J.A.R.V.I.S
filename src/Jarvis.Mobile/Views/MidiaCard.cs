@@ -1,7 +1,7 @@
 namespace Jarvis.Mobile.Views;
 public sealed class MidiaCard : ContentView
 {
-    private readonly Image _cover = new() { HeightRequest = 64, WidthRequest = 64, Aspect = Aspect.AspectFill };
+    private readonly Image _cover = new() { Source = Services.TemaMobile.Logo, HeightRequest = 64, WidthRequest = 64, Aspect = Aspect.AspectFill };
     private readonly Label _title = new() { Text = "Spotify no computador", FontSize = 15, MaxLines = 2 };
     private readonly Label _artist = new() { Text = "Conecte-se ao PC e inicie uma música", FontSize = 12 };
     private readonly Label _status = new() { FontSize = 11, TextColor = Color.FromArgb("#BBBBBB") };
@@ -64,7 +64,7 @@ public sealed class MidiaCard : ContentView
         if (_cover.Source is null || !ReferenceEquals(state.Capa, _coverBytes))
         {
             _coverBytes = state.Capa;
-            _cover.Source = state.Capa is { Length: > 0 } bytes ? ImageSource.FromStream(() => new MemoryStream(bytes, false)) : "jarvis_mark.png";
+            _cover.Source = state.Capa is { Length: > 0 } bytes ? ImageSource.FromStream(() => new MemoryStream(bytes, false)) : Services.TemaMobile.Logo;
         }
     }
 }

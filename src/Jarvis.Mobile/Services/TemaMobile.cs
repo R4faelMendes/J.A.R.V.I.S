@@ -3,6 +3,14 @@ using Jarvis.Core;
 namespace Jarvis.Mobile.Services;
 public static class TemaMobile
 {
+    public static string Logo
+    {
+        get
+        {
+            var acento = Color.FromArgb(TemasJarvis.Atual.Acento);
+            return acento.Red > acento.Blue ? "orbita_ultron.png" : "orbita_jarvis.png";
+        }
+    }
     private sealed record CorAplicada(object Original, object Aplicado);
     private sealed class Estado { public bool Aplicando; public bool Observando; public Dictionary<BindableProperty, CorAplicada> Cores = new(); }
     private static readonly ConditionalWeakTable<BindableObject, Estado> Estados = new();
@@ -60,6 +68,9 @@ public static class TemaMobile
         try
         {
             if (!state.Observando) { state.Observando = true; element.PropertyChanged += (_, e) => { if (!state.Aplicando && e.PropertyName is ("BackgroundColor" or "Background" or "TextColor" or "BorderColor" or "Stroke" or "Color" or "PlaceholderColor" or "TitleColor" or "OnColor" or "ThumbColor" or "ProgressColor" or "MinimumTrackColor" or "MaximumTrackColor" or "CancelButtonColor" or "Handler" or "Source")) AplicarElemento(element); }; }
+            if (element is Image { Source: FileImageSource arquivo } imagem &&
+                arquivo.File is "orbita_ultron.png" or "orbita_jarvis.png" && arquivo.File != Logo)
+                imagem.Source = Logo;
             if (element is Shell shell) {
                 Shell.SetBackgroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Fundo)); Shell.SetTabBarBackgroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Painel)); Shell.SetTabBarForegroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento)); Shell.SetTabBarTitleColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento)); Shell.SetForegroundColor(shell, Color.FromArgb(TemasJarvis.Atual.Acento));
             }
