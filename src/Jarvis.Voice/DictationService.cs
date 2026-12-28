@@ -64,7 +64,7 @@ public sealed class DictationService : IDisposable
             var samples = new float[pcm16k.Length / 2]; double energia = 0;
             for (var i = 0; i < samples.Length; i++) { samples[i] = BitConverter.ToInt16(pcm16k, i * 2) / 32768f; energia += samples[i] * samples[i]; }
             if (Math.Sqrt(energia / samples.Length) < .001) return "";
-            using var proc = fabrica.CreateBuilder().WithLanguage("pt").WithThreads(Math.Clamp(Environment.ProcessorCount / 2, 1, 4)).WithNoContext().WithPrompt("Jarvis. Português brasileiro. Aplicativos: calculadora, Spotify, Chrome, Edge, bloco de notas.").WithTemperature(0).Build();
+            using var proc = fabrica.CreateBuilder().WithLanguage("pt").WithThreads(Math.Clamp(Environment.ProcessorCount / 2, 1, 4)).WithNoContext().WithPrompt("Comandos de voz em português do Brasil. Jarvis, abra o navegador. Jarvis, toque música. Aplicativos: calculadora, Spotify, Chrome, Edge, bloco de notas.").WithTemperature(0).Build();
             var sb = new System.Text.StringBuilder();
             await foreach (var seg in proc.ProcessAsync(samples, ct).ConfigureAwait(false)) sb.Append(seg.Text).Append(' ');
             return sb.ToString().Trim();
