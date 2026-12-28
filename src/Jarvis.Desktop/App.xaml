@@ -379,7 +379,7 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl">
           <Grid KeyboardNavigation.TabNavigation="Local">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <TabPanel IsItemsHost="True" Margin="0,0,0,10"/>
+            <WrapPanel IsItemsHost="True" Margin="0,0,0,6" KeyboardNavigation.TabNavigation="Once"/>
             <Border Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="12">
               <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
             </Border>
@@ -388,14 +388,24 @@
       </Style>
       <Style TargetType="TabItem">
         <Setter Property="Foreground" Value="{DynamicResource TextoNevoa}"/>
-        <Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="0,0,6,6"/>
+        <Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="14"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
-          <Border x:Name="Tab" Background="{DynamicResource PainelVidroEscuroFundo}" BorderBrush="{DynamicResource BordaLinha}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
-            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          <Border x:Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Tab" Property="Background" Value="{DynamicResource PainelVidroFundo}"/>
+              <Setter Property="Foreground" Value="{DynamicResource TextoGelo}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource AcaoCiano}"/>
+              <Setter TargetName="Tab" Property="Background" Value="{DynamicResource PainelVidroFundo}"/>
+              <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>

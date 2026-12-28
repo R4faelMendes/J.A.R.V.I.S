@@ -36,11 +36,25 @@ public sealed class SidebarControl : UserControl
         foreach (var (page, button) in _items)
         {
             var active = page == PaginaAtual;
-            button.Background = active ? (Brush)FindResource("BordaLinha") : Brushes.Transparent;
+            if (active) button.SetResourceReference(BackgroundProperty, "BordaLinha");
+            else button.Background = Brushes.Transparent;
             button.SetResourceReference(ForegroundProperty, active ? "AcaoCiano" : "TextoNevoa");
         }
     }
-    protected override void OnKeyDown(KeyEventArgs e) { var keys = _items.Keys.ToArray(); var i = Array.IndexOf(keys, PaginaAtual); if (e.Key is Key.Down or Key.Up) { PaginaAtual = keys[Math.Clamp(i + (e.Key == Key.Down ? 1 : -1), 0, keys.Length - 1)]; Navegar?.Invoke(this, PaginaAtual); e.Handled = true; } base.OnKeyDown(e); }
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key is Key.Down or Key.Up)
+        {
+            var keys = _items.Keys.ToArray();
+            var i = Array.FindIndex(keys, key => _items[key].IsKeyboardFocusWithin);
+            if (i < 0) i = Array.IndexOf(keys, PaginaAtual);
+            PaginaAtual = keys[Math.Clamp(i + (e.Key == Key.Down ? 1 : -1), 0, keys.Length - 1)];
+            _items[PaginaAtual].Focus();
+            Navegar?.Invoke(this, PaginaAtual);
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
 }
 
 
