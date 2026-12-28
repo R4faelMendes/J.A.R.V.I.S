@@ -16,7 +16,7 @@ async function render(releases) {
   const links = [windows, apk].map(asset => ({ dataset: { asset }, href: 'fallback' }));
   const children = [];
   const elements = {
-    '#android-version': {}, '#android-updates': { hidden: true },
+    '#windows-version': {}, '#android-version': {}, '#android-updates': { hidden: true },
     '#android-history': { childNodes: children, replaceChildren() { children.length = 0; }, append(item) { children.push(item); } }
   };
   await runInNewContext(script, {
@@ -24,7 +24,7 @@ async function render(releases) {
     fetch: async url => ({ ok: !!releases && url.includes('/releases?'), json: async () => releases }),
     document: { querySelectorAll: () => links, querySelector: key => elements[key], createElement: () => ({}) }
   });
-  return { links, children, version: elements['#android-version'].textContent };
+  return { links, children, desktop: elements['#windows-version'].textContent, version: elements['#android-version'].textContent };
 }
 
 test('cada plataforma usa a última publicação estável com arquivo completo', async () => {
@@ -46,4 +46,10 @@ test('cada plataforma usa a última publicação estável com arquivo completo',
 test('sem API, mantém os links estáveis', async () => {
   const { links } = await render(null);
   assert.ok(links.every(link => link.href === 'fallback'));
+});
+
+test('a página identifica os dois pacotes da mesma versão', async () => {
+  const { desktop, version } = await render([release('v2.6.1', 7, windows), release('v2.6.1', 7, apk, 'Android 2.6.1')]);
+  assert.equal(desktop, 'EXE 2.6.1 · 1 MB');
+  assert.equal(version, 'APK 2.6.1 · 1 MB');
 });

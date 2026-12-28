@@ -51,8 +51,11 @@ async function loadRelease() {
         continue;
       }
       link.href = repository + '/releases/download/' + current.tag + '/' + encodeURIComponent(name);
-      if (name !== 'Jarvis-Android.apk') continue;
       const size = (current.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      if (name === 'Jarvis-Windows-x64.exe') {
+        document.querySelector('#windows-version').textContent = 'EXE ' + current.version.replace(/^v(?=\d)/, '') + ' · ' + size + ' MB';
+        continue;
+      }
       document.querySelector('#android-version').textContent = 'APK ' + current.version + ' · ' + size + ' MB';
       const history = document.querySelector('#android-history');
       history.replaceChildren();
