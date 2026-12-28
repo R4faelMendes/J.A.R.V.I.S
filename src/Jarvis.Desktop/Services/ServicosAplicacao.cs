@@ -34,6 +34,16 @@ public static class ServicosAplicacao
     public static IInstrumentacaoJogo InstrumentacaoJogo { get; } = new InstrumentacaoJogoService();
     public static IModoJogo Jogo { get; } = new ModoJogoService(instrumentacao: InstrumentacaoJogo);
     public static IConexaoCelular ConexaoCelular { get; } = new ConexaoCelularService();
-    public static string ArquivoApk => Path.Combine(AppContext.BaseDirectory, "mobile", "Jarvis.apk");
+    public static string ArquivoApk
+    {
+        get
+        {
+            var pasta = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+            var publicado = Path.Combine(pasta, "artifacts", "release", "Jarvis-Android.apk");
+            if (File.Exists(publicado)) return publicado;
+            var local = Path.Combine(pasta, "mobile", "Jarvis.apk");
+            return File.Exists(local) ? local : Path.Combine(AppContext.BaseDirectory, "mobile", "Jarvis.apk");
+        }
+    }
 }
 internal sealed class AudioDispositivos : IAudioDispositivos { public IReadOnlyList<string> ListarMicrofones() => Jarvis.Voice.VoiceService.ListarMicrofones(); }

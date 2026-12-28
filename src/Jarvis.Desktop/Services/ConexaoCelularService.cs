@@ -7,7 +7,7 @@ using Jarvis.Server;
 namespace Jarvis.Desktop.Services;
 public sealed class ConexaoCelularService : IConexaoCelular
 {
-    public string ArquivoApk => Path.Combine(AppContext.BaseDirectory, "mobile", "Jarvis.apk");
+    public string ArquivoApk => ServicosAplicacao.ArquivoApk;
     public string? CelularOnline => PresencaRemota.NomeOnline;
     public byte[] ObterQrInstalacao(string url) => PareamentoService.QrPng(url);
     public InstalacaoMobile ObterInstalacao()
