@@ -1,66 +1,59 @@
 <div align="center">
 
+<img src="docs/logos/Orbita.png" width="88" height="88" alt="Logo Órbita">
+
 # J.A.R.V.I.S
 
-**Seu computador. Sua voz.**
+**Controle o Windows por voz em português ou pelo celular Android.**
 
-Assistente pessoal para Windows, com reconhecimento de voz local,<br>automação e um aplicativo companheiro para Android.
+[Baixar o Jarvis](https://R4faelMendes.github.io/J.A.R.V.I.S/) · [Versões publicadas](https://github.com/R4faelMendes/J.A.R.V.I.S/releases) · [Primeiros passos](#primeiros-passos) · [Compilar e testar](#compilar-e-testar)
 
-[![Site](https://img.shields.io/badge/Site-00D800?style=for-the-badge&logo=githubpages&logoColor=081B15)](https://R4faelMendes.github.io/J.A.R.V.I.S/)
-[![Downloads](https://img.shields.io/badge/Downloads-102E25?style=for-the-badge&logo=github&logoColor=00D800)](https://github.com/R4faelMendes/J.A.R.V.I.S/releases/latest)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![Site](https://github.com/R4faelMendes/J.A.R.V.I.S/actions/workflows/site.yml/badge.svg)](https://github.com/R4faelMendes/J.A.R.V.I.S/actions/workflows/site.yml)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/interface/ultron.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/interface/jarvis.png">
+  <img src="docs/interface/ultron.png" width="100%" alt="Tela inicial do Jarvis no Windows. À esquerda, o reator acompanha a voz. À direita ficam CPU, memória, janelas, celular e música.">
+</picture>
 
-[Recursos](#o-que-o-jarvis-reúne) · [Instalar](#primeiros-passos) · [Desenvolver](#compilar-e-testar) · [Distribuição](docs/distribuicao.md)
+<sub>Interface do Windows com dados de demonstração · <a href="docs/interface/jarvis.png">Ver Jarvis em azul</a> · <a href="docs/interface/ultron.png">Ver Ultron em vermelho</a></sub>
 
 </div>
 
----
+## O que o Jarvis faz
 
-## Baixar
+Diga **“Jarvis, abrir calculadora”** para experimentar um comando local. Para organizar a área de trabalho pelo celular, escolha um monitor, arraste cada janela para uma posição e confirme. O Windows aplica a disposição escolhida.
 
-**[Acesse o site oficial e os downloads →](https://R4faelMendes.github.io/J.A.R.V.I.S/)**
-
-| Plataforma | Download | Requisitos |
-| --- | --- | --- |
-| Windows | [Jarvis-Windows-x64.exe](https://github.com/R4faelMendes/J.A.R.V.I.S/releases/latest/download/Jarvis-Windows-x64.exe) | Windows 10 build 19041 ou posterior, 64 bits |
-| Android | [Jarvis-Android.apk](https://github.com/R4faelMendes/J.A.R.V.I.S/releases/latest/download/Jarvis-Android.apk) | Android 5.0 ou posterior; Jarvis no PC para funções remotas |
-
-Os links acompanham a última release publicada. Consulte as [notas e verificações SHA-256](https://github.com/R4faelMendes/J.A.R.V.I.S/releases) antes de instalar.
-
-**Versão experimental de desenvolvimento.** O Windows recebe um executável portátil com runtime .NET incluído; os modelos de voz são preparados separadamente. O Android é distribuído como APK fora da Play Store. O site apresenta o projeto e os downloads dos aplicativos nativos; não há versão do assistente executável no navegador.
-
-## O que o Jarvis reúne
-
-- **Voz em português:** Vosk para ativação, Whisper.net para transcrição e Piper para síntese local. Ativação também por `Ctrl + Espaço`.
-- **Primeiro uso guiado:** instalação e reparo de Vosk, Whisper, Piper e voz em português, com progresso, cancelamento e testes locais.
-- **Comandos digitados:** histórico local de voz e texto, edição da transcrição e repetição de comandos.
-- **Rotinas:** editor com prévia das ações, perfis iniciais para trabalho/estudo/programação/reunião, ativação por voz e horário semanal enquanto o Jarvis estiver aberto.
-- **Resumo do dia:** compromissos locais pendentes e assuntos de e-mails não lidos, com fonte e horário.
-- **Atualização no app:** notas da release, download oficial com SHA-256 e instalação/reinício após confirmação.
-- **Modo discreto em jogos:** economia, animações reduzidas e silêncio, com restauração dos ajustes anteriores ao sair.
-- **Controle do Windows:** aplicativos, janelas e layouts, mídia, volume e bloqueio, com confirmações previstas pelo projeto.
-- **Central pessoal:** conversa, aplicativos, desempenho, agenda, e-mails, rotinas, celular, segurança e configurações.
-- **Telemetria:** informações do sistema e processos, com sensores dependentes de hardware e permissões.
-- **PC + Android:** servidor local e SignalR, pareamento por código/QR e validação do certificado no companheiro.
-- **Janela adaptável:** abre maximizada na área útil do monitor, respeitando resolução, escala e barra de tarefas. F11 continua disponível para tela cheia.
-- **Agenda com contraste:** data selecionada em verde, calendário e campos de data no tema do Jarvis, navegação por mês/ano e semana iniciando na segunda-feira.
-- **Interface própria:** WPF com MVVM, reator SkiaSharp com fallback WPF, fontes locais e tema único preto e branco com verde `#00D800`, sem seletor de paletas.
-
-E-mails dependem da conexão da conta e ficam vazios quando desconectados. A agenda local do Jarvis funciona sem conta; integrações Google dependem de conexão. Clima e notícias usam serviços externos. As integrações dependem de autorizações, rede e recursos da máquina.
-
-### Inteligência artificial
-
-Os modelos de voz são de terceiros, não treinados neste projeto. Ações conhecidas passam por um roteador local de intenções.
-
-A conversa com Gemini, Groq e OpenRouter é **opcional e começa desativada**. Ative-a em Configurações → Conversa com IA e forneça sua própria chave, protegida por DPAPI. Há fallback entre provedores configurados e um limite local de **20 tentativas por dia**, contando falhas. A resposta identifica o provedor; o texto da IA nunca é executado como comando. E-mails, agenda e histórico não são enviados automaticamente. Serviços podem cobrar conforme sua conta.
+| Recurso | O que você pode fazer |
+| --- | --- |
+| **Voz em português** | Ativar o assistente por voz, dar comandos e ouvir respostas. O reator acompanha a intensidade da fala. |
+| **Aplicativos e janelas** | Abrir aplicativos, alternar entre janelas e distribuí-las pelos monitores em colunas ou quadrantes. |
+| **Música** | Consultar a faixa atual, pausar, retomar e avançar pelo PC ou pelo Android. |
+| **Desempenho** | Acompanhar CPU e memória, consultar processos e visualizar os sensores disponíveis no computador. |
+| **Modo de jogo** | Silenciar a voz, reduzir animações e escolher quais aplicativos fechar antes de jogar. |
+| **Agenda e e-mail** | Criar compromissos com lembretes, consultar o calendário e ouvir um resumo das mensagens de uma conta conectada. |
+| **Celular** | Ver a bateria e o armazenamento do aparelho, localizar o celular pelo som e usar o espelhamento com as permissões necessárias. |
+| **Temas** | Escolher **Jarvis** ou **Ultron** no PC. O Android pareado acompanha as cores do painel, do reator, do logo e do widget de agenda. |
 
 ## Primeiros passos
 
-1. Baixe o executável Windows, coloque-o em uma pasta de sua escolha e abra o Jarvis. Ele não possui assinatura Authenticode; o Windows pode identificar o editor como desconhecido.
-2. Abra **Configurações → Preparar / reparar voz** e clique em **Instalar / reparar recursos**. O assistente baixa aproximadamente 200 MB das fontes oficiais, valida os arquivos e permite testar síntese, transcrição e microfone. Reabra o Jarvis após a primeira instalação para carregar a escuta. Você também pode preparar manualmente os arquivos abaixo em `%LocalAppData%/Jarvis/models`; o checkout aceita `models/` na raiz.
-3. Configure o microfone e as integrações nas páginas do aplicativo. Conecte uma conta para usar e-mails/agenda; provedores externos exigem credenciais próprias.
-4. Instale o APK Android, permita a instalação pela origem utilizada e faça o pareamento com o Jarvis aberto no PC. Comece com os dois dispositivos na mesma rede local.
+1. **No Windows**, [baixe o executável portátil](https://R4faelMendes.github.io/J.A.R.V.I.S/) e abra o Jarvis. Use Windows 10 de 64 bits, compilação 19041 ou posterior. O runtime .NET já vem incluído.
+2. **Prepare a voz** em Configurações. Instale os modelos, teste o microfone e reinicie o Jarvis para iniciar a escuta local.
+3. **No Android**, instale o APK da [página de versões](https://github.com/R4faelMendes/J.A.R.V.I.S/releases). Para o primeiro pareamento, conecte os dois dispositivos à mesma rede Wi-Fi.
+4. **No PC**, clique em **Parear celular**. Leia o QR code pelo aplicativo e confirme o pareamento. Mantenha o Jarvis aberto no computador para usar os controles remotos.
+
+> **Atualizar pelo celular**
+>
+> Em **Mais → Configurações → Procurar atualizações**, o aplicativo verifica se o PC pareado oferece um APK mais recente. O Android pede confirmação antes de instalar. Se o PC não tiver o pacote, consulte as [versões publicadas](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
+
+## Voz, privacidade e integrações
+
+Vosk detecta a ativação, Whisper transcreve a fala e Piper sintetiza as respostas. Depois da instalação dos modelos, os comandos locais funcionam sem uma chave de IA. A agenda local também funciona sem conta.
+
+A conversa com **Gemini, Groq ou OpenRouter** é opcional e começa desativada. Ao ativá-la, o texto da conversa pode sair do computador. As chaves ficam protegidas pelo DPAPI do Windows. E-mail, serviços de IA e outras integrações online dependem de rede e das permissões da conta.
+
+<details>
+<summary>Onde ficam os modelos de voz?</summary>
+
+A instalação local usa `%LocalAppData%\Jarvis\models`. Durante o desenvolvimento, o projeto também reconhece a pasta `models` na raiz do repositório.
 
 ```text
 models/
@@ -73,17 +66,9 @@ models/
     └── pt_BR-faber-medium.onnx.json
 ```
 
-Consulte `Jarvis.Voice`, os [modelos Vosk](https://alphacephei.com/vosk/models) e os cartões em [docs/voices](docs/voices/). Cada ferramenta/modelo mantém sua licença. O pacote não inclui modelos, dados pessoais, bancos, tokens de contas ou certificados privados. Se um APK anterior usa outra assinatura, será necessário removê-lo antes de instalar esta distribuição.
+Consulte `Jarvis.Voice`, os [modelos Vosk](https://alphacephei.com/vosk/models) e os cartões em [docs/voices](docs/voices/). Cada ferramenta/modelo mantém sua licença. O pacote não inclui modelos, dados pessoais, bancos, tokens de contas ou certificados privados.
 
-## Usar os novos recursos
-
-- **Comandos:** digite `que horas são`, corrija uma transcrição em Editar ou repita uma ação pelo histórico. Enter envia; Shift + Enter cria uma linha.
-- **Rotinas:** escolha um perfil, ajuste as etapas e salve. Diga `executar rotina Estudar`, usando o nome salvo. A prévia lista todas as ações. Horários usam o relógio local; o PC precisa estar ligado e o Jarvis aberto. Horários perdidos não são recuperados; cada horário roda no máximo uma vez por dia. Ações que exigem confirmação devem ser executadas individualmente.
-- **Resumo:** use o acesso rápido na página inicial ou diga `resumo do dia`. A agenda é a agenda local do Jarvis; não implica sincronização com o Google Calendar.
-- **Atualizações:** em Configurações → Atualizações do Jarvis, consulte as notas e baixe a versão. Instalar e reiniciar pede confirmação e mantém uma cópia do executável anterior. O atualizador funciona no executável portátil publicado; em pastas protegidas, mova o aplicativo para uma pasta gravável.
-- **Privacidade:** os últimos 200 comandos ficam em SQLite neste computador. Limpe o histórico pela central de comandos. A IA precisa de consentimento explícito.
-
-Veja o [registro das melhorias implementadas e seus limites](docs/ideias-e-simplificacoes.md).
+</details>
 
 ## Arquitetura
 
@@ -91,11 +76,11 @@ Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**; companheiro em **.NET MAUI*
 
 | Projeto | Responsabilidade |
 | --- | --- |
-| `Jarvis.Core` | Contratos, configurações e tokens do tema único |
+| `Jarvis.Core` | Contratos, configurações e paletas de cores |
 | `Jarvis.Desktop` | Interface WPF, composição, bandeja e overlay |
 | `Jarvis.Mobile` | Companheiro MAUI, pareamento e conexão |
 | `Jarvis.Voice` | Captura, ativação, reconhecimento e síntese |
-| `Jarvis.System` | Windows, aplicativos, janelas, mídia e telemetria; namespace `Jarvis.Sistema` |
+| `Jarvis.System` | Windows, aplicativos, janelas, mídia e telemetria no namespace `Jarvis.Sistema` |
 | `Jarvis.Ai` | Intenções locais, serviços de e-mail e conectores de IA |
 | `Jarvis.Server` | Servidor embutido, comunicação e pareamento |
 | `Jarvis.Data` | SQLite, rotinas e persistência |
@@ -105,7 +90,7 @@ Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**; companheiro em **.NET MAUI*
 
 ## Compilar e testar
 
-Requisitos: Windows, SDK **.NET 8 atualizado** e Git. Para Android: workload `maui-android`, JDK 17 e Android SDK com plataforma 34 e build-tools 34.0.0. Para todos os alvos Windows do MAUI, instale também `maui-windows`.
+Para compilar no Windows, use Git e o SDK **.NET 8 atualizado**. Para Android, instale o workload `maui-android`, JDK 17 e Android SDK com plataforma 34 e build-tools 34.0.0. Para todos os alvos Windows do MAUI, instale também `maui-windows`.
 
 ```powershell
 git clone https://github.com/R4faelMendes/J.A.R.V.I.S.git
@@ -139,24 +124,14 @@ Testes de voz e integrações dependem de modelos, áudio, permissões e serviç
 ./scripts/Publicar-Desktop.ps1
 ```
 
-Gera **`Jarvis.Desktop.exe` na raiz** e uma cópia em `artifacts/release/`, com runtime e bibliotecas nativas incluídos. O binário gerado fica fora do Git; o script e o perfil de publicação são versionados. Os downloads ficam em [Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
+Gera **`Jarvis.Desktop.exe` na raiz** e uma cópia em `artifacts/release/`, com runtime e bibliotecas nativas incluídos. O binário gerado fica fora do Git. O script e o perfil de publicação são versionados. Os downloads ficam em [Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
 
-## Site e atualizações
+## Publicação e atualizações
 
-O site fica no **GitHub Pages**, com código em `site/`. A cada push em `main`, o workflow publica a página e atualiza o histórico. Os botões usam URLs estáveis da última release.
+A branch `main` contém o código em desenvolvimento. Um push nessa branch aciona a publicação do [site](https://R4faelMendes.github.io/J.A.R.V.I.S/). O site busca o pacote estável mais recente de cada plataforma e exibe o histórico de versões do Android.
 
-Novos aplicativos são compilados e publicados quando uma tag `v*` é enviada. A assinatura Android usa secrets de Actions e mantém a mesma chave entre versões. Veja o [guia de distribuição](docs/distribuicao.md) para scripts, assinatura e publicação.
+Os instaladores são distribuídos em [GitHub Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases). A publicação dos binários usa uma tag `v*` ou a execução manual do workflow de lançamento. Veja o [guia de distribuição](docs/distribuicao.md).
 
-## Validação e limitações
+## Contribuir
 
-Projeto em desenvolvimento. Consulte a [validação desta atualização](docs/validacao-publicacao-2026-11-12.md) e o [registro anterior](docs/validacao-publicacao-2026-11-04.md) para resultados e falhas conhecidas. Documentos em `docs/` registram etapas antigas e podem descrever comportamentos anteriores.
-
-Não comite credenciais, certificados, chaves de assinatura ou bancos pessoais. Modelos e segredos locais ficam fora do repositório; mantenha backup privado da assinatura Android.
-
-## Próximas melhorias
-
-Veja a [revisão de ideias e simplificações](docs/ideias-e-simplificacoes.md), baseada nos fluxos implementados: primeiro uso da voz, comandos digitados, acesso às rotinas e remoção de ações apenas demonstrativas.
-
-## Contribuir e relatar problemas
-
-Leia [AGENTS.md](AGENTS.md) antes de alterar a arquitetura. [Abra uma issue](https://github.com/R4faelMendes/J.A.R.V.I.S/issues) com plataforma, versão, passos para reproduzir e logs sem dados pessoais. Em alterações de interface, inclua uma captura e registre a validação.
+Leia as [orientações do projeto](AGENTS.md). Para [relatar um problema](https://github.com/R4faelMendes/J.A.R.V.I.S/issues), informe a plataforma, a versão, o que você esperava e os passos para reproduzir a falha. Remova dados pessoais, códigos de pareamento e credenciais de capturas e logs.
