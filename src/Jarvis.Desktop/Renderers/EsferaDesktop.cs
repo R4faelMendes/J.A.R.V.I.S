@@ -59,7 +59,7 @@ internal static class EsferaDesktop
             ponto.Color = luz;
             canvas.DrawCircle(x, y, 5 + energia * 3, ponto);
         }
-        using var curva = new SKPathBuilder();
+        var pontos = new SKPoint[45];
         if (energia > .01f) DesenharPulso(canvas, pincel, tempo, energia, ultron);
         pincel.StrokeWidth = 1.55f + energia * .65f;
         var t = tempo * .55 + energia * 1.2;
@@ -71,16 +71,14 @@ internal static class EsferaDesktop
             for (int j = 0; j < 40; j++)
             {
                 var f = j / 40d;
-                for (int i = -220; i <= 220; i += 5)
+                for (int i = -220; i <= 220; i += 10)
                 {
                     var q = i / 220d;
                     var y = Math.Sqrt(1-q*q) * ((48+32*k+46*energia)*Math.Sin(4*q+t+k*1.8+f*1.1)
                         +(37+energia*22)*Math.Sin(6*q-t+f*2+k)+energia*16*Math.Sin(14*q+tempo*9+f)+85*(f-.5)) + q*(k-1)*45;
-                    if (i == -220) curva.MoveTo(i, (float)y);
-                    else curva.LineTo(i, (float)y);
+                    pontos[(i + 220) / 10] = new SKPoint(i, (float)y);
                 }
-                using var faixa = curva.Detach();
-                canvas.DrawPath(faixa, pincel);
+                canvas.DrawPoints(SKPointMode.Polygon, pontos, pincel);
             }
         }
     }
