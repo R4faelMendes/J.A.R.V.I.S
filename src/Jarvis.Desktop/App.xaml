@@ -4,6 +4,16 @@
              ShutdownMode="OnMainWindowClose">
   <Application.Resources>
     <ResourceDictionary xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
+      <!-- O WPF exibe este indicador apenas na navegação pelo teclado. -->
+      <Style x:Key="{x:Static SystemParameters.FocusVisualStyleKey}" TargetType="Control">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Control">
+              <Border BorderBrush="{DynamicResource AcaoCiano}" BorderThickness="2" CornerRadius="9" IsHitTestVisible="False"/>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
       <!-- Cores Principais -->
       <Color x:Key="Abismo">#000000</Color>
       <Color x:Key="Vidro">#101010</Color>
@@ -59,7 +69,7 @@
             <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
             <Trigger Property="IsChecked" Value="{x:Null}"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/><Setter TargetName="Tick" Property="Text" Value="−"/><Setter TargetName="Tick" Property="Foreground" Value="{DynamicResource AcaoCiano}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderThickness" Value="2.5"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
@@ -92,7 +102,6 @@
                     TextElement.Foreground="{TemplateBinding Foreground}"
                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                <Border x:Name="Ring" CornerRadius="10" BorderThickness="2" IsHitTestVisible="False"/>
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
@@ -104,9 +113,7 @@
                   <Setter TargetName="Tint" Property="Opacity" Value=".22"/>
                   <Setter TargetName="Caption" Property="Opacity" Value=".78"/>
                 </Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True">
-                  <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextoGelo}"/>
-                </Trigger>
+
                 <Trigger Property="IsEnabled" Value="False">
                   <Setter Property="Cursor" Value="Arrow"/>
                   <Setter TargetName="Surface" Property="Opacity" Value=".64"/>
@@ -126,7 +133,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Cell" Property="Opacity" Value="0.72"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Cell" Property="BorderThickness" Value="2"/></Trigger>
+
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
@@ -143,7 +150,7 @@
             <Trigger Property="IsToday" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
             <Trigger Property="IsInactive" Value="True"><Setter Property="Opacity" Value="0.45"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Day" Property="Background" Value="#173017"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Day" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/><Setter TargetName="Day" Property="BorderThickness" Value="2"/></Trigger>
+
             <Trigger Property="IsSelected" Value="True"><Setter TargetName="Day" Property="Background" Value="{DynamicResource AcaoCiano}"/><Setter Property="Foreground" Value="{DynamicResource SobreAcento}"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Opacity" Value="1"/></Trigger>
             <Trigger Property="IsBlackedOut" Value="True"><Setter Property="Opacity" Value="0.25"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.25"/></Trigger>
@@ -338,7 +345,7 @@
               <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
             </Track>
           </Grid>
-          <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Opacity" Value="0.85"/></Trigger></ControlTemplate.Triggers>
+          <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger></ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
       <Style TargetType="ScrollBar">
@@ -388,7 +395,7 @@
                       <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter></Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource PainelVidroFundo}"/><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".72"/></Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -435,7 +442,7 @@
               <Setter TargetName="Tab" Property="Background" Value="{DynamicResource PainelVidroFundo}"/>
               <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource BordaLinha}"/>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>

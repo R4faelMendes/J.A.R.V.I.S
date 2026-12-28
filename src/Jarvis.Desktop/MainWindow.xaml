@@ -24,7 +24,7 @@
          <Setter TargetName="Frame" Property="Background" Value="#BD2230"/><Setter Property="Foreground" Value="White"/>
         </MultiTrigger>
         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".62"/></Trigger>
-        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AcaoCiano}"/></Trigger>
+
        </ControlTemplate.Triggers>
       </ControlTemplate>
      </Setter.Value></Setter>
