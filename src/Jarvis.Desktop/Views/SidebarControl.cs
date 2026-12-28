@@ -15,7 +15,7 @@ public sealed class SidebarControl : UserControl
     public SidebarControl()
     {
         var column = new StackPanel { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Center };
-        foreach (var (page, label, icon) in new[] { (PageType.Nucleo, "Início", "home"), (PageType.ModoJogo, "Modo jogo", "game"), (PageType.Apps, "Aplicativos", "layout-grid"), (PageType.Desempenho, "Desempenho", "gauge"), (PageType.Emails, "E-mails", "mail"), (PageType.Agenda, "Agenda", "calendar-days"), (PageType.Celular, "Dispositivos", "smartphone"), (PageType.Configuracoes, "Configurações", "settings") })
+        foreach (var (page, label, icon) in new[] { (PageType.Nucleo, "Início", "home"), (PageType.ModoJogo, "Modo jogo", "game"), (PageType.Apps, "Aplicativos", "layout-grid"), (PageType.Desempenho, "Desempenho", "gauge"), (PageType.Emails, "E-mails", "mail"), (PageType.Agenda, "Agenda", "quadro"), (PageType.Calendario, "Calendário", "calendar-days"), (PageType.Celular, "Dispositivos", "smartphone"), (PageType.Configuracoes, "Configurações", "settings") })
         {
             var button = new Button
             {

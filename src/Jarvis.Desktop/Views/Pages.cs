@@ -819,6 +819,7 @@ public static class FabricaPaginas
             PageType.Apps => new AppsPage(),
             PageType.Desempenho => new DesempenhoPage(),
             PageType.Agenda => new AgendaPage(),
+            PageType.Calendario => new AgendaPage(calendario: true),
             PageType.Atualizacoes => new AtualizacoesPage(),
             PageType.ResumoDia => new ResumoDiaPage(),
 

@@ -6,17 +6,16 @@ using System.Windows.Media.Animation;
 using Jarvis.Core;
 using Jarvis.Desktop.Services;
 namespace Jarvis.Desktop.Views.Pages;
-public sealed class AgendaPage : PaginaBase
+public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compromissos", calendario ? "Calendário" : "Agenda")
 {
     private readonly IAgendaService _agenda = ServicosAplicacao.Agenda;
     private readonly Grid _calendar = new() { Margin = new Thickness(0, 0, 22, 0) };
     private DateTime _day = DateTime.Today;
     private DateTime _month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private readonly StackPanel _items = new();
-    public AgendaPage() : base("Seus compromissos", "Agenda") { }
     private readonly StackPanel _board = new();
     private readonly TextBox _search = new() { MinWidth = 180, MaxWidth = 320, ToolTip = "Buscar compromisso" };
-    private bool _quadro = true;
+    private readonly bool _quadro = !calendario;
     private Grid? _calendarRoot;
     private string? _movido;
     private int _direcao;
@@ -36,12 +35,13 @@ public sealed class AgendaPage : PaginaBase
             { EasingFunction = curva, FillBehavior = FillBehavior.Stop });
     }
 
-    private void Exibir(bool quadro)
+    internal void AbrirDia(DateTime dia)
     {
-        if (_quadro == quadro) return;
-        _quadro = quadro;
+        if (!AgendaDatas.PodeSelecionar(dia, DateTime.Today)) return;
+        _day = dia.Date;
+        _month = new DateTime(dia.Year, dia.Month, 1);
         Carregar();
-        Entrada(quadro ? _board : _calendarRoot!, quadro ? -22 : 22);
+        Entrada(_items, 14);
     }
 
     protected override void Montar(Grid container)
@@ -56,8 +56,12 @@ public sealed class AgendaPage : PaginaBase
             return botao;
         }
         Acao("Novo compromisso", () => Editar(null)).Style = (Style)FindResource("BotaoPrimario");
-        var quadro = Acao("Quadro", () => Exibir(true));
-        var calendario = Acao("Calendário", () => Exibir(false));
+        if (_quadro) Acao("Calendário", () => Navegar(PageType.Calendario));
+        else
+        {
+            Acao("Hoje", () => AbrirDia(DateTime.Today));
+            Acao("Quadro", () => Navegar(PageType.Agenda));
+        }
         Acao("Atualizar", Carregar);
         Acao("Resumo do dia", () => Navegar(PageType.ResumoDia));
         var busca = new Grid { Margin = new Thickness(0, 0, 0, 8) };
@@ -74,16 +78,7 @@ public sealed class AgendaPage : PaginaBase
             dica.Visibility = _search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             DesenharQuadro();
         };
-        void Sincronizar()
-        {
-            busca.Visibility = _quadro ? Visibility.Visible : Visibility.Collapsed;
-            quadro.SetResourceReference(BorderBrushProperty, _quadro ? "AcaoCiano" : "BordaLinha");
-            calendario.SetResourceReference(BorderBrushProperty, _quadro ? "BordaLinha" : "AcaoCiano");
-        }
-        quadro.Click += (_, _) => Sincronizar();
-        calendario.Click += (_, _) => Sincronizar();
-        Sincronizar();
-        toolbar.Children.Add(busca);
+        if (_quadro) toolbar.Children.Add(busca);
         container.Children.Add(toolbar);
         _calendarRoot = new Grid(); _calendarRoot.ColumnDefinitions.Add(new() { Width = new GridLength(2.4, GridUnitType.Star) }); _calendarRoot.ColumnDefinitions.Add(new() { MinWidth = 260 });
         _calendarRoot.Children.Add(_calendar); var details = new ScrollViewer { Content = _items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; Grid.SetColumn(details, 1); _calendarRoot.Children.Add(details);
@@ -139,6 +134,7 @@ public sealed class AgendaPage : PaginaBase
     {
         if (_calendarRoot is not null) _calendarRoot.Visibility = _quadro ? Visibility.Collapsed : Visibility.Visible;
         _board.Visibility = _quadro ? Visibility.Visible : Visibility.Collapsed; DesenharQuadro();
+        if (_quadro) return;
         if (_day < DateTime.Today) _day = DateTime.Today;
         _items.Children.Clear(); var day = _day; DesenharCalendario();
         _items.Children.Add(new TextBlock { Text = day.ToString("dddd, dd 'de' MMMM", CultureInfo.GetCultureInfo("pt-BR")), FontSize = 22, Foreground = (Brush)FindResource("TextoGelo"), Margin = new Thickness(0, 0, 0, 18) });
@@ -178,7 +174,7 @@ public sealed class AgendaPage : PaginaBase
             if (daily.Length > 0) content.Children.Add(new TextBlock { Text = $"● {daily.Length}", FontSize = 11, Foreground = selected ? (Brush)FindResource("SobreAcento") : (Brush)Application.Current.Resources["AcaoCiano"], Margin = new Thickness(0, 5, 0, 0) });
             if (today || selected) content.Children.Add(new TextBlock { Text = selected ? "Selecionado" : "Hoje", FontSize = 9, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0) });
             var button = new Button { Style = (Style)Application.Current.Resources["DiaAgenda"], Content = content, IsEnabled = valid, Opacity = valid ? 1 : .28, Padding = new Thickness(5), Margin = new Thickness(2), HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top, ToolTip = valid ? date.ToString("dd/MM/yyyy") + (daily.Length > 0 ? "\n" + string.Join("\n", daily.Select(c => c.Titulo)) : "") : "Esta data já passou", Background = selected ? (Brush)Application.Current.Resources["AcaoCiano"] : (Brush)Application.Current.Resources["PainelVidroEscuroFundo"], BorderBrush = today || selected ? (Brush)Application.Current.Resources["AcaoCiano"] : (Brush)Application.Current.Resources["BordaLinha"], BorderThickness = new Thickness(today || selected ? 2 : 1), Foreground = selected ? (Brush)FindResource("SobreAcento") : (Brush)Application.Current.Resources[date.Month == _month.Month ? "TextoGelo" : "TextoNevoa"] };
-            button.Click += (_, _) => { if (!AgendaDatas.PodeSelecionar(date, DateTime.Today)) return; _day = date; _month = new DateTime(date.Year, date.Month, 1); Carregar(); Entrada(_items, 14); }; grid.Children.Add(button);
+            button.Click += (_, _) => AbrirDia(date); grid.Children.Add(button);
         }
         Grid.SetRow(grid, 2); _calendar.Children.Add(grid);
         if (direcao != 0) Entrada(grid, direcao * 32);

@@ -29,6 +29,7 @@ public static class Icones
         {
             "M12 14l4-4 M3.34 19a10 10 0 1 1 17.32 0",
         },
+        ["quadro"] = ["M3 4H21V20H3Z M9 4V20 M15 4V20 M5 8H7 M11 8H13 M11 12H13 M17 8H19"],
         ["calendar-days"] = new[]
         {
             "M8 2v4 M16 2v4 M3 4h18v16H3z M3 10h18",

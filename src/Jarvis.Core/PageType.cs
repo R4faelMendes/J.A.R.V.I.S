@@ -20,5 +20,6 @@ public enum PageType
     PreparacaoVoz = 13,
     Atualizacoes = 14,
     ResumoDia = 15,
-    ConversaIa = 16
+    ConversaIa = 16,
+    Calendario = 17
 }
