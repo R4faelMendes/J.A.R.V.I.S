@@ -13,7 +13,8 @@ public static class HospedeJarvis
 
     public static WebApplication Criar(string[] args, int portaHttp = PortaHttp,
         int portaHttps = PortaHttps,
-        System.Security.Cryptography.X509Certificates.X509Certificate2? cert = null, IControleRemoto? controle = null, string? apk = null, CentralAparelhos? central = null, Aparelhos? credenciais = null)
+        System.Security.Cryptography.X509Certificates.X509Certificate2? cert = null, IControleRemoto? controle = null, string? apk = null, CentralAparelhos? central = null, Aparelhos? credenciais = null,
+        Func<Jarvis.Core.EstadoTema>? temaDoPc = null)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddSignalR();
@@ -111,8 +112,9 @@ public static class HospedeJarvis
         }).RequireRateLimiting("parear");
 
         app.MapGet("/api/apps", (IControleRemoto pc) => Results.Ok(pc.Apps()));
-        app.MapGet("/api/tema", () => Results.Ok(Jarvis.Core.TemasJarvis.Estado));
-        app.MapPost("/api/tema", (Jarvis.Core.EstadoTema tema) => { try { return Results.Ok(Jarvis.Core.TemasJarvis.Escolher(tema.Id)); } catch (ArgumentException e) { return Results.BadRequest(new { mensagem = e.Message }); } });
+        Jarvis.Core.EstadoTema TemaAtual() => temaDoPc?.Invoke() ?? Jarvis.Core.TemasJarvis.Estado;
+        app.MapGet("/api/tema", () => Results.Ok(TemaAtual()));
+        app.MapPost("/api/tema", (Jarvis.Core.EstadoTema tema) => { try { if (temaDoPc is not null) return Results.StatusCode(405); return Results.Ok(Jarvis.Core.TemasJarvis.Escolher(tema.Id)); } catch (ArgumentException e) { return Results.BadRequest(new { mensagem = e.Message }); } });
         app.MapPost("/api/voz/transcrever", async (HttpContext ctx, IControleRemoto pc) =>
         {
             if (ctx.Request.ContentType != "audio/pcm") return Results.BadRequest(new { mensagem = "Use PCM16 mono de 16 kHz." });
@@ -140,7 +142,12 @@ public static class HospedeJarvis
             try { pc.SelecionarApps(selecao.Ids); return Results.Ok(new { mensagem = "Seus aplicativos foram atualizados." }); }
             catch (ArgumentException ex) { return Results.BadRequest(new { mensagem = ex.Message }); }
         });
-        app.MapGet("/api/identidade", (HttpContext ctx) => Results.Ok(IdentidadeRede.Obter(ctx.Connection.LocalIpAddress?.MapToIPv4().ToString())));
+        app.MapGet("/api/identidade", (HttpContext ctx) =>
+        {
+            ctx.Response.Headers["X-Jarvis-Tema"] = TemaAtual().Id;
+            ctx.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(IdentidadeRede.Obter(ctx.Connection.LocalIpAddress?.MapToIPv4().ToString()));
+        });
         app.MapGet("/api/telemetria", async (IControleRemoto pc) => Results.Ok(await pc.TelemetriaAsync()));
         app.MapGet("/api/janelas", (IControleRemoto pc) => Results.Ok(pc.Janelas()));
         app.MapGet("/api/monitores", (IControleRemoto pc) => Results.Ok(pc.Monitores()));

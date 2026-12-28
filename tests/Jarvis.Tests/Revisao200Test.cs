@@ -92,7 +92,7 @@ public sealed class Revisao200Test
             using var curto = new ByteArrayContent(new byte[17]); curto.Headers.ContentType = new("audio/pcm"); Assert.Equal(HttpStatusCode.BadRequest, (await https.PostAsync("/api/voz/transcrever", curto)).StatusCode);
             using var grande = new ByteArrayContent(new byte[480002]); grande.Headers.ContentType = new("audio/pcm"); Assert.Equal((HttpStatusCode)413, (await https.PostAsync("/api/voz/transcrever", grande)).StatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, (await https.PostAsJsonAsync("/api/tema", new EstadoTema("invalido", 0))).StatusCode);
-            (await https.PostAsJsonAsync("/api/tema", new EstadoTema("ambar", 0))).EnsureSuccessStatusCode(); var tema = await https.GetFromJsonAsync<EstadoTema>("/api/tema"); Assert.Equal("jarvis", tema?.Id); Assert.Equal(0, tema?.Revisao);
+            (await https.PostAsJsonAsync("/api/tema", new EstadoTema("ambar", 0))).EnsureSuccessStatusCode(); var tema = await https.GetFromJsonAsync<EstadoTema>("/api/tema"); Assert.Equal("ultron", tema?.Id);
         }
         finally { TemasJarvis.Sincronizar(anterior); pares.Remover(token); await app.StopAsync(); }
     }

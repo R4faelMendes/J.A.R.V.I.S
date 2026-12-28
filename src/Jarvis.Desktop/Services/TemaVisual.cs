@@ -5,14 +5,16 @@ namespace Jarvis.Desktop.Services;
 
 public static class TemaVisual
 {
-    public static string Atual { get; private set; } = "ultron";
+    private static volatile Jarvis.Core.EstadoTema _tema = new("ultron", 0);
+    public static Jarvis.Core.EstadoTema Estado => _tema;
+    public static string Atual => _tema.Id;
     public static event EventHandler? Alterado;
     public static string Fundo => Atual == "jarvis" ? "#D5DEE9" : "#000000";
     public static string Acento => Atual == "jarvis" ? "#326DA8" : Jarvis.Core.Theme.CianoHolo;
     public static void Escolher(string id)
     {
         if (id is not ("ultron" or "jarvis")) return;
-        Atual = id;
+        if (Atual != id) _tema = new(id, _tema.Revisao + 1);
         AplicarRecursos();
         Alterado?.Invoke(null, EventArgs.Empty);
     }

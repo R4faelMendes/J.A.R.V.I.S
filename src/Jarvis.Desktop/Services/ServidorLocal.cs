@@ -32,7 +32,7 @@ public sealed class ServidorLocal : IDisposable
             CertificadoCache.Impressao = CertificadoLocal.Impressao(cert);
             await using var app = HospedeJarvis.Criar([], HospedeJarvis.PortaHttp, HospedeJarvis.PortaHttps,
                 cert, new ControleRemotoPc(), ServicosAplicacao.ArquivoApk,
-                (CentralAparelhos)ServicosAplicacao.Aparelhos, ServicosAplicacao.CredenciaisCelulares);
+                (CentralAparelhos)ServicosAplicacao.Aparelhos, ServicosAplicacao.CredenciaisCelulares, () => TemaVisual.Estado);
 
             await app.StartAsync(ct).ConfigureAwait(false);
             _ativo = true;
