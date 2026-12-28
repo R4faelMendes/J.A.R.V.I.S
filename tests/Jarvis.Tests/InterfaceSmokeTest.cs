@@ -9,6 +9,7 @@ using Jarvis.Desktop.Views.Pages;
 
 namespace Jarvis.Tests;
 
+[Collection("WPF")]
 public sealed class InterfaceSmokeTest
 {
     [Fact]

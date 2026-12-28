@@ -7,6 +7,7 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 namespace Jarvis.Tests;
 
+[Collection("WPF")]
 public sealed class JanelasTelaTest
 {
     [Theory]
