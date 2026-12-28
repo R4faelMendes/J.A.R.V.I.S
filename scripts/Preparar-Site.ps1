@@ -9,6 +9,8 @@ foreach ($fonte in @('ChakraPetch-SemiBold.ttf', 'IBMPlexSans-Regular.ttf')) {
     Copy-Item -LiteralPath (Join-Path $raizJarvis "src/Jarvis.Mobile/Resources/Fonts/$fonte") -Destination $fontesSite -Force
 }
 Copy-Item -LiteralPath (Join-Path $raizJarvis 'src/Jarvis.Desktop/Assets/jarvis.ico') -Destination $destinoSite -Force
+Copy-Item -LiteralPath (Join-Path $raizJarvis 'src/Jarvis.Desktop/Assets/Artwork/orb.png') -Destination $destinoSite -Force
+Copy-Item -LiteralPath (Join-Path $raizJarvis 'docs/interface') -Destination $destinoSite -Recurse -Force
 # Preserva os avisos de licença junto das fontes distribuídas.
 Get-ChildItem -LiteralPath (Join-Path $raizJarvis 'src/Jarvis.Desktop/Assets/Fonts') -File |
     Where-Object { $_.Extension -ne '.ttf' } | Copy-Item -Destination $fontesSite -Force
