@@ -1,60 +1,148 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using Jarvis.Core;
+using Jarvis.Desktop.Services;
+
 namespace Jarvis.Desktop.Views.Pages;
 
 public sealed class ConfiguracoesPage : PaginaBase
 {
     public ConfiguracoesPage() : base("", "Configurações") { }
+
+    private static TextBlock Texto(string text, int size = 14, bool muted = false)
+    {
+        var label = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(TextBlock.ForegroundProperty, muted ? "TextoNevoa" : "TextoGelo");
+        return label;
+    }
+
+    private static StackPanel Cartao(Panel parent, string titulo, string simbolo)
+    {
+        var body = new StackPanel();
+        var card = new Border { Child = body, Margin = new Thickness(7), Padding = new Thickness(20,16,20,18) };
+        card.SetResourceReference(StyleProperty, "PainelVidro");
+        parent.Children.Add(card);
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,0,14) };
+        var icon = Texto(simbolo, 18);
+        icon.FontFamily = new FontFamily("Segoe MDL2 Assets");
+        icon.SetResourceReference(TextBlock.ForegroundProperty, "AcaoCiano");
+        icon.Margin = new Thickness(0,0,10,0);
+        header.Children.Add(icon);
+        var title = Texto(titulo, 18);
+        title.FontWeight = FontWeights.SemiBold;
+        header.Children.Add(title);
+        body.Children.Add(header);
+        return body;
+    }
+
+    private static void Opcao(Panel panel, string nome, string detalhe, bool valor, Action<bool> alterar)
+    {
+        var labels = new StackPanel();
+        labels.Children.Add(Texto(nome));
+        labels.Children.Add(Texto(detalhe, 12, true));
+        var check = new CheckBox { Content = labels, IsChecked = valor, Margin = new Thickness(0,6,0,6) };
+        System.Windows.Automation.AutomationProperties.SetName(check, nome);
+        check.Click += (_, _) => { alterar(check.IsChecked == true); ConfiguracaoApp.NotificarAlteracao(); };
+        panel.Children.Add(check);
+    }
+
     protected override void Montar(Grid container)
     {
-        var tabs = new TabControl();
-        container.Children.Add(tabs);
-        StackPanel Tab(string title) {
-            var panel = new StackPanel { Margin = new Thickness(16) };
-            tabs.Items.Add(new TabItem { Header = title, Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
-            return panel;
+        var body = new StackPanel { MaxWidth = 1190 };
+        container.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        var grid = new UniformGrid { Columns = 2 };
+        body.Children.Add(grid);
+        var perfil = Cartao(grid, "Perfil", "\uE77B");
+        perfil.Children.Add(Texto("Como o Jarvis deve chamar você?", 14, true));
+        var linha = new DockPanel { Margin = new Thickness(0,12,0,0) };
+        perfil.Children.Add(linha);
+        var nome = new TextBox { Text = ConfiguracaoApp.NomeUsuario, VerticalContentAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(nome, "Nome");
+        var salvar = new Button { Content = "Salvar nome", Margin = new Thickness(10,0,0,0) };
+        salvar.SetResourceReference(StyleProperty, "BotaoPrimario");
+        DockPanel.SetDock(salvar, Dock.Right);
+        linha.Children.Add(salvar);
+        linha.Children.Add(nome);
+        void Salvar()
+        {
+            var n = nome.Text.Trim();
+            if (n.Length == 0) { MostrarToast("Digite seu nome."); return; }
+            ConfiguracaoApp.NomeUsuario = n;
+            ConfiguracaoApp.IniciaisUsuario = n[..Math.Min(n.Length, 2)].ToUpperInvariant();
+            ConfiguracaoApp.NotificarAlteracao();
+            MostrarToast("Nome salvo.");
         }
-        void Toggle(StackPanel panel, string name, bool value, Action<bool> set) {
-            var check = new CheckBox { Content = name, IsChecked = value, Margin = new Thickness(0, 10, 0, 10) };
-            check.Click += (_, _) => { set(check.IsChecked == true); ConfiguracaoApp.NotificarAlteracao(); };
-            panel.Children.Add(check);
+        salvar.Click += (_, _) => Salvar();
+        nome.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) Salvar(); };
+        Opcao(perfil, "Iniciar com o Windows", "Abrir o Jarvis ao entrar na conta.", ConfiguracaoApp.IniciarComWindows, ConfiguracaoApp.ConfigurarInicializacaoAutomatica);
+
+        var design = Cartao(grid, "Aparência", "\uE790");
+        design.Children.Add(Texto("O celular pareado acompanha o tema do PC.", 14, true));
+        var temas = new UniformGrid { Columns = 2, Margin = new Thickness(-4,12,-4,0) };
+        design.Children.Add(temas);
+        void Selecionar()
+        {
+            foreach (Button b in temas.Children)
+            {
+                var ativo = (string)b.Tag == TemaVisual.Atual;
+                b.SetResourceReference(BorderBrushProperty, ativo ? "AcaoCiano" : "BordaLinha");
+                b.BorderThickness = new Thickness(ativo ? 2 : 1);
+                b.IsEnabled = true;
+                b.ToolTip = ativo ? "Tema atual" : "Usar este tema";
+            }
         }
-        void Link(StackPanel panel, string name, PageType page) {
-            var button = new Button { Content = name, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 5, 0, 5) };
-            button.Click += (_, _) => Navegar(page); panel.Children.Add(button);
+        foreach (var id in new[] { "jarvis", "ultron" })
+        {
+            var label = id == "jarvis" ? "Jarvis" : "Ultron";
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            content.Children.Add(new Image { Width = 36, Height = 36, Margin = new Thickness(0,0,10,0),
+                Source = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/Jarvis.Desktop;component/Assets/Artwork/orbita_{id}.png")) });
+            content.Children.Add(Texto(label, 15));
+            var theme = new Button { Content = content, Tag = id, Height = 68, Margin = new Thickness(4,0,4,0) };
+            System.Windows.Automation.AutomationProperties.SetName(theme, label);
+            theme.Click += (_, _) => { TemaVisual.Escolher(id); Selecionar(); };
+            temas.Children.Add(theme);
         }
-        var general = Tab("Geral");
-        var name = new TextBox { Text = ConfiguracaoApp.NomeUsuario, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 220 };
-        general.Children.Add(new TextBlock { Text = "Nome", Margin = new Thickness(0, 0, 0, 6) }); general.Children.Add(name);
-        var save = new Button { Content = "Salvar nome", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 12) };
-        save.Click += (_, _) => { var n = name.Text.Trim(); if (n.Length == 0) return; ConfiguracaoApp.NomeUsuario = n; ConfiguracaoApp.IniciaisUsuario = n.Length > 1 ? n[..2].ToUpperInvariant() : n.ToUpperInvariant(); ConfiguracaoApp.NotificarAlteracao(); MostrarToast("Nome salvo."); };
-        general.Children.Add(save);
-        general.Children.Add(new TextBlock { Text = "Tema", Margin = new Thickness(0, 10, 0, 6) });
-        var tema = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left };
-        tema.Items.Add(new ComboBoxItem { Content = "Ultron", Tag = "ultron" });
-        tema.Items.Add(new ComboBoxItem { Content = "Jarvis", Tag = "jarvis" });
-        tema.SelectedIndex = Jarvis.Desktop.Services.TemaVisual.Atual == "jarvis" ? 1 : 0;
-        tema.SelectionChanged += (_, _) => { if (tema.SelectedItem is ComboBoxItem item) Jarvis.Desktop.Services.TemaVisual.Escolher((string)item.Tag); };
-        general.Children.Add(tema);
-        Toggle(general, "Iniciar com Windows", ConfiguracaoApp.IniciarComWindows, ConfiguracaoApp.ConfigurarInicializacaoAutomatica);
-        Toggle(general, "Reduzir animações", ConfiguracaoApp.ReduzirAnimacoes, v => ConfiguracaoApp.ReduzirAnimacoes = v);
-        Toggle(general, "Modo econômico", ConfiguracaoApp.ModoEconomico, v => ConfiguracaoApp.ModoEconomico = v);
-        var voice = Tab("Voz");
-        voice.Children.Add(new TextBlock { Text = "Voz de saída", Margin = new Thickness(0, 0, 0, 8) });
-        var voices = new ComboBox { MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 220 };
-        foreach (var (label, file) in new[] { ("Faber", "pt_BR-faber-medium.onnx"), ("Cadu", "pt_BR-cadu-medium.onnx"), ("Edresson", "pt_BR-edresson-low.onnx") })
-            voices.Items.Add(new ComboBoxItem { Content = label, Tag = file, IsSelected = ConfiguracaoApp.ModeloVoz == file });
-        voices.SelectionChanged += (_, _) => { if (voices.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); } };
-        voice.Children.Add(voices);
-        var speed = new Slider { Minimum = .7, Maximum = 1.3, Value = ConfiguracaoApp.VelocidadeVoz, Width = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 12) };
-        speed.ValueChanged += (_, _) => { ConfiguracaoApp.VelocidadeVoz = speed.Value; ConfiguracaoApp.NotificarAlteracao(); };
-        voice.Children.Add(new TextBlock { Text = "Velocidade" }); voice.Children.Add(speed);
-        var test = new Button { Content = "Testar voz", HorizontalAlignment = HorizontalAlignment.Left };
-        test.Click += (_, _) => Falar("Teste de voz do Jarvis."); voice.Children.Add(test);
-        Link(voice, "Recursos de voz", PageType.PreparacaoVoz);
-        var system = Tab("Sistema");
-        Link(system, "Atualizações", PageType.Atualizacoes);
-        Link(system, "Diagnóstico", PageType.Diagnostico);
+        Selecionar();
+
+        var voz = Cartao(grid, "Voz do Jarvis", "\uE720");
+        var lista = new ComboBox();
+        System.Windows.Automation.AutomationProperties.SetName(lista, "Voz de saída");
+        foreach (var (titulo, arquivo) in new[] { ("Faber", "pt_BR-faber-medium.onnx"), ("Cadu", "pt_BR-cadu-medium.onnx"), ("Edresson", "pt_BR-edresson-low.onnx") })
+            lista.Items.Add(new ComboBoxItem { Content = titulo, Tag = arquivo, IsSelected = ConfiguracaoApp.ModeloVoz == arquivo });
+        lista.SelectionChanged += (_, _) => { if (lista.SelectedItem is ComboBoxItem item) { ConfiguracaoApp.ModeloVoz = (string)item.Tag; ConfiguracaoApp.NotificarAlteracao(); } };
+        voz.Children.Add(lista);
+        var ritmo = new DockPanel { Margin = new Thickness(0,10,0,10) };
+        var speed = new Slider { Minimum = .7, Maximum = 1.3, Value = ConfiguracaoApp.VelocidadeVoz, TickFrequency = .05, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(speed, "Velocidade");
+        var valor = Texto($"Velocidade   {speed.Value:0.00}×", 13, true);
+        valor.Width = 136;
+        ritmo.Children.Add(valor);
+        ritmo.Children.Add(speed);
+        voz.Children.Add(ritmo);
+        speed.ValueChanged += (_, _) => { valor.Text = $"Velocidade   {speed.Value:0.00}×"; ConfiguracaoApp.VelocidadeVoz = speed.Value; ConfiguracaoApp.NotificarAlteracao(); };
+        var acoes = new UniformGrid { Columns = 2 };
+        voz.Children.Add(acoes);
+        var testar = new Button { Content = "Testar voz", Margin = new Thickness(0,0,5,0) };
+        testar.Click += (_, _) => Falar("Olá! Esta é a minha voz.");
+        acoes.Children.Add(testar);
+        void Link(Panel painel, string texto, PageType pagina)
+        {
+            var botao = new Button { Content = texto, Margin = new Thickness(5,0,5,0) };
+            botao.Click += (_, _) => Navegar(pagina);
+            painel.Children.Add(botao);
+        }
+        Link(acoes, "Recursos de voz", PageType.PreparacaoVoz);
+        var sistema = Cartao(grid, "Desempenho", "\uE9D9");
+        Opcao(sistema, "Reduzir animações", "Limita o movimento da interface.", ConfiguracaoApp.ReduzirAnimacoes, v => ConfiguracaoApp.ReduzirAnimacoes = v);
+        Opcao(sistema, "Modo econômico", "Reduz a atividade do reator em repouso.", ConfiguracaoApp.ModoEconomico, v => ConfiguracaoApp.ModoEconomico = v);
+        var ferramentas = new UniformGrid { Columns = 2, Margin = new Thickness(2,8,2,8) };
+        Link(ferramentas, "Diagnóstico", PageType.Diagnostico);
+        Link(ferramentas, "Atualizações", PageType.Atualizacoes);
+        body.Children.Add(ferramentas);
     }
 }
