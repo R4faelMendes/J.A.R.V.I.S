@@ -164,6 +164,11 @@ public abstract class PaginaBase : UserControl
 public sealed class AppsPage : PaginaBase
 {
     private readonly IAppController _apps = Jarvis.Desktop.Services.ServicosAplicacao.Apps;
+    private TabControl? _abas;
+    internal void MostrarJanelas()
+    {
+        if (_abas != null) _abas.SelectedIndex = 1;
+    }
     private readonly IWindowController _janelas = Jarvis.Desktop.Services.ServicosAplicacao.Janelas;
     private readonly Dictionary<long, CheckBox> _selecaoJanelas = new();
     private readonly Dictionary<long, ComboBox> _posicoesJanelas = new();
@@ -262,7 +267,7 @@ public sealed class AppsPage : PaginaBase
         stack.Children.Insert(0, sectionLayouts);
 
         stack.Children.Clear();
-        var tabs = new TabControl();
+        var tabs = _abas = new TabControl();
         tabs.Items.Add(new TabItem { Header = "Aplicativos", Content = new ScrollViewer { Content = sectionApps, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
         var windows = new StackPanel();
         windows.Children.Add(sectionLayouts); windows.Children.Add(sectionJanelas);

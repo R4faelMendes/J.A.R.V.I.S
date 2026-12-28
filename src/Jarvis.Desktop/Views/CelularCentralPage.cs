@@ -18,6 +18,11 @@ public sealed class CelularCentralPage : PaginaBase
     private readonly TextBlock _expiry = new();
     private DateTimeOffset _expires, _retry;
     private bool _busy;
+    private TabControl? _abas;
+    internal void MostrarPareamento()
+    {
+        if (_abas != null) _abas.SelectedIndex = 1;
+    }
 
     public CelularCentralPage() : base("", "Dispositivos")
     {
@@ -34,7 +39,7 @@ public sealed class CelularCentralPage : PaginaBase
     {
         _pin.SetResourceReference(TextBlock.ForegroundProperty, "AcaoCiano");
         _expiry.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa");
-        var tabs = new TabControl();
+        var tabs = _abas = new TabControl();
         tabs.SetResourceReference(ForegroundProperty, "TextoGelo");
         container.Children.Add(tabs);
         var painel = new Jarvis.Desktop.Views.PainelAparelhoView(ServicosAplicacao.Aparelhos);

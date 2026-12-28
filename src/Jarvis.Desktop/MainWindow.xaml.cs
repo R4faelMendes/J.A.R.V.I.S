@@ -121,6 +121,12 @@ public partial class MainWindow : Window
             AreaConteudo.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
     }
 
+    internal void MostrarDetalhes(PageType pagina)
+    {
+        if (pagina == PageType.Apps && AreaConteudo.Content is AppsPage apps) apps.MostrarJanelas();
+        if (pagina == PageType.Celular && AreaConteudo.Content is CelularCentralPage celular) celular.MostrarPareamento();
+    }
+
     public void NavegarPara(PageType pagina)
     {
         _vm.PaginaAtual = pagina;
