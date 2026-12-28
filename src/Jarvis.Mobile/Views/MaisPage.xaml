@@ -12,5 +12,10 @@
     <Button Text="Parear com o PC" Clicked="Ir" ClassId="parear"/>
     <Button Text="Opções avançadas · rede, janelas e espelhamento" Clicked="Ir" ClassId="avancado"/>
     <Button Text="Agenda" Clicked="Ir" ClassId="agenda"/>
+    <VerticalStackLayout IsVisible="{OnPlatform Android=True, Default=False}" Spacing="10">
+      <Label Text="Configurações" Style="{StaticResource Titulo}" Margin="0,8,0,0"/>
+      <Button x:Name="BuscarVersao" Text="Procurar atualizações" Clicked="VerificarVersao"/>
+      <Label x:Name="EstadoVersao" FontSize="13" IsVisible="False" />
+    </VerticalStackLayout>
   </VerticalStackLayout></ScrollView>
 </ContentPage>
