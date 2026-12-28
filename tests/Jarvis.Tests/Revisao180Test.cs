@@ -52,6 +52,11 @@ public sealed class Revisao180Test
             using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{plain}") };
             using var manifest = await http.GetAsync("/mobile/manifesto"); manifest.EnsureSuccessStatusCode();
             using var json = System.Text.Json.JsonDocument.Parse(await manifest.Content.ReadAsStringAsync()); var packages = json.RootElement.GetProperty("pacotes");
+            Assert.True(manifest.Headers.CacheControl?.NoStore);
+            Assert.Equal(InstaladorMobile.Versao, json.RootElement.GetProperty("versao").GetString());
+            var pagina = await http.GetStringAsync("/mobile");
+            Assert.Contains($"Jarvis {InstaladorMobile.Versao}", pagina);
+            Assert.Contains("Procurar atualizações", pagina);
             Assert.Equal(1, packages.GetArrayLength()); Assert.Equal(2048, packages[0].GetProperty("bytes").GetInt64());
             Assert.Equal(Convert.ToHexString(SHA256.HashData(universalBytes)), packages[0].GetProperty("sha256").GetString());
             using var first = await http.GetAsync("/jarvis.apk"); first.EnsureSuccessStatusCode(); Assert.Equal(universalBytes, await first.Content.ReadAsByteArrayAsync()); Assert.NotNull(first.Headers.ETag);
