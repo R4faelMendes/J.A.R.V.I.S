@@ -31,7 +31,7 @@ public sealed class MotorVoz : IDisposable
     private bool _aguardandoComplemento;
     public event EventHandler<string>? Transcricao;
     public event EventHandler<ReactorState>? EstadoMudou;
-    public event EventHandler<string>? RespostaPronta;
+    public event EventHandler<(string Texto, CaixaEntrada? Caixa)>? RespostaPronta;
     public event EventHandler<PageType>? SolicitouNavegacao;
     public double NivelAudio => _tts.Falando ? _tts.NivelAudio : _voz.NivelAudio;
     public VoiceService Voz => _voz;
@@ -114,7 +114,7 @@ public sealed class MotorVoz : IDisposable
         finally { _micGate.Release(); }
     }
     public void Falar(string texto) => _ = FalarAsync(texto, guardarCache: false);
-    public async Task FalarAsync(string texto, bool guardarCache = true)
+    public async Task FalarAsync(string texto, bool guardarCache = true, CaixaEntrada? caixa = null)
     {
         if (ConfiguracaoApp.ModoDiscretoAtivo) return;
         CancellationTokenSource fala;
@@ -124,7 +124,7 @@ public sealed class MotorVoz : IDisposable
             fala = CancellationTokenSource.CreateLinkedTokenSource(_vida.Token);
             _fala = fala;
         }
-        RespostaPronta?.Invoke(this, texto);
+        RespostaPronta?.Invoke(this, (texto, caixa));
         try
         {
             _tts.Velocidade = ConfiguracaoApp.VelocidadeVoz;
@@ -199,13 +199,14 @@ public sealed class MotorVoz : IDisposable
         using var vida = CancellationTokenSource.CreateLinkedTokenSource(ct, _vida.Token);
         await _execucaoComando.WaitAsync(vida.Token);
         try {
-            var resposta = await ExecutarInternoAsync(comando.Trim(), falar, vida.Token);
+            CaixaEntrada? resumo = null;
+            var resposta = await ExecutarInternoAsync(comando.Trim(), falar, vida.Token, caixa => resumo = caixa);
             ComandoConcluido?.Invoke(this, new(comando.Trim(), resposta, origem));
-            RespostaPronta?.Invoke(this, resposta);
+            RespostaPronta?.Invoke(this, (resposta, resumo));
             return resposta;
         } finally { _execucaoComando.Release(); }
     }
-    private async Task<string> ExecutarInternoAsync(string comando, bool falar, CancellationToken ct)
+    private async Task<string> ExecutarInternoAsync(string comando, bool falar, CancellationToken ct, Action<CaixaEntrada> informarResumo)
     {
         EstadoMudou?.Invoke(this, ReactorState.Pensando);
         string resposta;
@@ -230,14 +231,22 @@ public sealed class MotorVoz : IDisposable
                 }
                 catch (Exception ex) { RegistrarVoz("atalhos", ex.GetType().Name); }
             }
+            if (intencao?.Acao == "read_inbox")
+            {
+                var caixa = await _email.SincronizarAsync(ct);
+                resposta = ResumoCaixaEntrada.ParaFala(caixa);
+                if (falar) await FalarAsync(resposta, false, caixa);
+                informarResumo(caixa);
+                return resposta;
+            }
             if (intencao?.Acao is { } acao) resposta = await ExecutarAcaoAsync(acao, intencao.Alvo);
             else if (intencao?.Resposta is { } pronta) resposta = pronta;
             else {
                 var conversa = await ServicosAplicacao.ConversaIa.PerguntarAsync(comando, ct);
                 resposta = conversa.Online ? $"IA · {conversa.Provedor}: {conversa.Texto}" : conversa.Texto;
             }
-            if (intencao?.Acao != "read_inbox") resposta = PersonalizacaoVoz.Resposta(resposta, ConfiguracaoApp.NomeUsuario);
-            if (falar) await FalarAsync(resposta, intencao?.Acao != "read_inbox");
+            resposta = PersonalizacaoVoz.Resposta(resposta, ConfiguracaoApp.NomeUsuario);
+            if (falar) await FalarAsync(resposta);
             return resposta;
         }
         catch (OperationCanceledException) { return "Comando cancelado."; }
@@ -260,7 +269,6 @@ public sealed class MotorVoz : IDisposable
             if (new Permissoes().Obter(TipoAcao.FecharApp) == Permissao.Negado) return "Fechar aplicativos está bloqueado em Segurança.";
             _apps!.Fechar(pedido.Value.App.Id); return $"Solicitei o fechamento de {pedido.Value.App.Nome}.";
         }
-        if (acao == "read_inbox") return ResumoCaixaEntrada.ParaFala(await _email.SincronizarAsync(_vida.Token));
         if (acao == "media_status")
         {
             var status = await _midia.ObterEstadoAsync();

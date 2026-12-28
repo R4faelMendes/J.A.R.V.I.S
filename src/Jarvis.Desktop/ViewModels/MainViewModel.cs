@@ -18,6 +18,14 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnModoEconomicoChanged(bool value) => OnPropertyChanged(nameof(SkiaAtivo));
     [ObservableProperty] private string _nomeUsuario = "Lucas";
     [ObservableProperty] private string _ultimaTranscricao = "";
+    [ObservableProperty] private CaixaEntrada? _resumoEmails;
+    public void MostrarResposta(string texto, CaixaEntrada? caixa = null)
+    {
+        ResumoEmails = caixa is { Mensagens.Count: > 0 }
+            ? caixa with { Mensagens = ResumoCaixaEntrada.Recentes(caixa).Select(m => m with { Previa = "" }).ToArray() }
+            : null;
+        UltimaTranscricao = ResumoEmails is null ? texto : $"Caixa de entrada · {ResumoEmails.NaoLidos:N0} não lidas";
+    }
     [ObservableProperty] private string _fpsTexto = "";
 
     [RelayCommand]

@@ -25,11 +25,19 @@ public sealed partial class NucleoPage
         var resposta = T("", 17);
         resposta.TextAlignment = TextAlignment.Center;
         resposta.SetBinding(TextBlock.TextProperty, new Binding("UltimaTranscricao"));
-        centro.Children.Add(new ScrollViewer
+        var transcricao = new ScrollViewer
         {
             Content = resposta, MaxHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
+        centro.Children.Add(transcricao);
+        var resumo = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        resumo.SetBinding(ContentControl.ContentProperty, new Binding("ResumoEmails")
+        {
+            Converter = new ResumoVisual()
         });
+        centro.Children.Add(resumo);
+        transcricao.SetBinding(VisibilityProperty, new Binding("Content") { Source = resumo, Converter = new VisibilidadeTranscricao() });
         var semana = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
         centro.Children.Add(semana);
         var ultimaData = DateTime.Today;

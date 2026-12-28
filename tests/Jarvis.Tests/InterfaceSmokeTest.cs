@@ -72,6 +72,18 @@ public sealed class InterfaceSmokeTest
                         VerificarMiniReator(output, theme);
                         foreach (var type in new[] { PageType.Nucleo, PageType.Apps, PageType.Desempenho, PageType.Emails, PageType.Agenda, PageType.Calendario, PageType.Celular, PageType.ModoJogo, PageType.Configuracoes, PageType.Diagnostico, PageType.PreparacaoVoz, PageType.Atualizacoes }) {
                             var page = FabricaPaginas.Criar(type);
+                            if (type == PageType.Nucleo)
+                            {
+                                var vm = new Jarvis.Desktop.ViewModels.MainViewModel();
+                                var itens = Enumerable.Range(0, 6).Select(i => new EmailResumo(i.ToString(),
+                                    $"Equipe {i} <teste@example.org>", "Reunião de planejamento e revisão das próximas entregas",
+                                    "Conteúdo privado", DateTimeOffset.Now.AddHours(-i), i % 2 == 0)).Reverse().ToArray();
+                                vm.MostrarResposta("Narração", new CaixaEntrada(itens, 1250, 32));
+                                Assert.Equal(5, vm.ResumoEmails!.Mensagens.Count);
+                                Assert.Equal("Equipe 0", ResumoCaixaEntrada.NomeRemetente(vm.ResumoEmails.Mensagens[0].Remetente));
+                                Assert.All(vm.ResumoEmails.Mensagens, m => Assert.Empty(m.Previa));
+                                page.DataContext = vm;
+                            }
                             var host = new Border { Width = 1180, Height = 680, Background = (Brush)app.Resources["FundoAbismo"], Child = page };
                             host.Measure(new Size(1180, 680)); host.Arrange(new Rect(0, 0, 1180, 680)); host.UpdateLayout();
                             TemaDesktop.Aplicar(host);

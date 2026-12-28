@@ -9,6 +9,8 @@ namespace Jarvis.Desktop.Views.Pages;
 
 public sealed class EmailsPage : PaginaBase
 {
+    public Func<CaixaEntrada, Task>? OuvirResumo { get; set; }
+    public Action? AoDesconectar { get; set; }
     private readonly IEmailService _email = ServicosAplicacao.Email;
     private readonly CancellationTokenSource _vida = new();
     private StackPanel _lista = null!, _detalhes = null!;
@@ -42,8 +44,8 @@ public sealed class EmailsPage : PaginaBase
         var botoes = new WrapPanel();
         _acoes = topo;
         _sync = Botao("Sincronizar", SincronizarAsync);
-        _ler = Botao("Ouvir resumo", () => { if (_caixa is not null) Falar(ResumoCaixaEntrada.ParaFala(_caixa)); return Task.CompletedTask; });
-        _sair = Botao("Desconectar", async () => { try { await _email.DesconectarAsync(_vida.Token); } finally { Limpar(); } _status.Text = "Conta desconectada."; });
+        _ler = Botao("Ouvir resumo", () => { if (_caixa is not null) _ = OuvirResumo?.Invoke(_caixa); return Task.CompletedTask; });
+        _sair = Botao("Desconectar", async () => { try { await _email.DesconectarAsync(_vida.Token); AoDesconectar?.Invoke(); } finally { Limpar(); } _status.Text = "Conta desconectada."; });
         botoes.Children.Add(_sync); botoes.Children.Add(_ler); botoes.Children.Add(_sair); topo.Children.Add(botoes);
         var auto = new CheckBox { Content = "Ler os cinco assuntos mais recentes ao abrir o Jarvis", IsChecked = ConfiguracaoApp.LerEmailsAoAbrir, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 6, 0, 14) };
         auto.Click += (_, _) => { ConfiguracaoApp.LerEmailsAoAbrir = auto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); };
@@ -153,7 +155,7 @@ public sealed class EmailsPage : PaginaBase
         foreach (var m in caixa.Mensagens)
         {
             var s = new StackPanel();
-            s.Children.Add(Texto((m.NaoLido ? "●  " : "") + m.Remetente, 12, m.NaoLido ? Theme.CianoHolo : Theme.Nevoa));
+            s.Children.Add(Texto((m.NaoLido ? "●  " : "") + ResumoCaixaEntrada.NomeRemetente(m.Remetente), 12, m.NaoLido ? Theme.CianoHolo : Theme.Nevoa));
             s.Children.Add(Texto(string.IsNullOrWhiteSpace(m.Assunto) ? "Sem assunto" : m.Assunto, 15, Theme.Gelo));
             s.Children.Add(Texto(m.Data.ToLocalTime().ToString("dd/MM · HH:mm"), 11));
             var b = new Button { Content = s, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(14) };

@@ -146,6 +146,11 @@ public partial class MainWindow : Window
             toast: MostrarToast,
             falar: FalarTexto
         );
+        if (AreaConteudo.Content is EmailsPage emails)
+        {
+            emails.OuvirResumo = LerResumoAsync;
+            emails.AoDesconectar = () => { if (_vm.ResumoEmails != null) _vm.MostrarResposta(""); };
+        }
         if (!ConfiguracaoApp.ReduzirAnimacoes && !ConfiguracaoApp.ModoEconomico)
             AreaConteudo.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
     }
@@ -178,6 +183,9 @@ public partial class MainWindow : Window
             _toastTimer.Start();
         });
     }
+
+    private Task LerResumoAsync(CaixaEntrada caixa) =>
+        _motor?.FalarAsync(ResumoCaixaEntrada.ParaFala(caixa), false, caixa) ?? Task.CompletedTask;
 
     public void FalarTexto(string texto)
     {
@@ -254,14 +262,14 @@ public partial class MainWindow : Window
     private void IniciarVoz()
     {
         _motor = new MotorVoz(LocalizarModelos(), ServicosAplicacao.Email, ServicosAplicacao.Midia, ServicosAplicacao.Apps);
-        _motor.Transcricao += (_, t) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.UltimaTranscricao = t); };
+        _motor.Transcricao += (_, t) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.MostrarResposta(t)); };
         _motor.EstadoMudou += (_, e) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.EstadoReator = e); };
         _motor.SolicitouNavegacao += (_, p) => { if (!_fechando) Dispatcher.InvokeAsync(() => NavegarPara(p)); };
         _motor.ComandoConcluido += (_, item) => {
             try { ServicosAplicacao.Historico.Registrar(item.Comando, item.Resposta, item.Origem); }
             catch (Exception ex) { MotorVoz.RegistrarVoz("historico-erro", ex.GetType().Name); }
         };
-        _motor.RespostaPronta += (_, t) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.UltimaTranscricao = t); };
+        _motor.RespostaPronta += (_, t) => { if (!_fechando) Dispatcher.InvokeAsync(() => _vm.MostrarResposta(t.Texto, t.Caixa)); };
         _vm.PedidoEscutaTecla += async (_, _) => await AtivarMicrofoneAsync();
         Loaded += (_, _) =>
         {
@@ -299,7 +307,7 @@ public partial class MainWindow : Window
                 try
                 {
                     var caixa = await ServicosAplicacao.Email.SincronizarAsync(_vidaJanela.Token);
-                    await _motor!.FalarAsync(ResumoCaixaEntrada.ParaFala(caixa), guardarCache: false);
+                    await LerResumoAsync(caixa);
                 }
                 catch (OperationCanceledException) { }
                 catch (Exception ex) { if (!_fechando) MostrarToast("E-mails: " + ex.Message); }
