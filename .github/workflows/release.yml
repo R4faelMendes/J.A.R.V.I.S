@@ -75,13 +75,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
+          [xml]$project = Get-Content -Raw src/Jarvis.Mobile/Jarvis.Mobile.csproj
+          $version = $project.SelectSingleNode('//ApplicationDisplayVersion').InnerText.Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Versão do Android inválida.' }
+          $files = @("artifacts/release/Jarvis-Android.apk#Android $version", 'artifacts/release/Jarvis-Windows-x64.exe', 'artifacts/release/SHA256SUMS.txt')
           gh release view $env:RELEASE_TAG *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:RELEASE_TAG --title "Jarvis $env:RELEASE_TAG" --generate-notes
-            if ($LASTEXITCODE -ne 0) { throw 'Falha ao criar release.' }
+            gh release create $env:RELEASE_TAG @files --title "Jarvis $env:RELEASE_TAG" --generate-notes
+          } else {
+            gh release upload $env:RELEASE_TAG @files --clobber
           }
-          gh release upload $env:RELEASE_TAG artifacts/release/* --clobber
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao enviar os downloads.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar os downloads.' }
       - name: Remover chave temporária
         if: always()
         shell: pwsh
