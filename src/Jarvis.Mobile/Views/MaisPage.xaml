@@ -2,20 +2,44 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Jarvis.Mobile.Views.MaisPage" Title="Mais" Shell.NavBarIsVisible="False">
-  <ScrollView><VerticalStackLayout Padding="20,16,20,28" Spacing="12" MaximumWidthRequest="640">
-
-    <Label Text="Ferramentas" Style="{StaticResource Titulo}"/>
-    <Button Text="Painel de atalhos" Clicked="Ir" ClassId="painel-atalhos"/>
-    <Button Text="Meu aparelho" Clicked="Ir" ClassId="aparelho"/>
-    <Button Text="Falar com o Jarvis" Clicked="Ir" ClassId="falar"/>
-    <Button Text="Adicionar widget à tela inicial" Clicked="AdicionarWidget"/>
-    <Button Text="Parear com o PC" Clicked="Ir" ClassId="parear"/>
-    <Button Text="Opções avançadas · rede, janelas e espelhamento" Clicked="Ir" ClassId="avancado"/>
-    <Button Text="Agenda" Clicked="Ir" ClassId="agenda"/>
-    <VerticalStackLayout IsVisible="{OnPlatform Android=True, Default=False}" Spacing="10">
-      <Label Text="Configurações" Style="{StaticResource Titulo}" Margin="0,8,0,0"/>
-      <Button x:Name="BuscarVersao" Text="Procurar atualizações" Clicked="VerificarVersao"/>
-      <Label x:Name="EstadoVersao" FontSize="13" IsVisible="False" />
+  <ScrollView>
+    <VerticalStackLayout Padding="16,16,16,28" Spacing="12" MaximumWidthRequest="640">
+      <Label Text="Ferramentas" Style="{StaticResource Titulo}"/>
+      <Border Style="{StaticResource Painel}" Margin="0" IsVisible="{OnPlatform Android=True, Default=False}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="Configurações" Style="{StaticResource Secao}"/>
+          <Label x:Name="Versao" Style="{StaticResource Cabecalho}"/>
+          <Button x:Name="BuscarVersao" Text="Procurar atualizações" Style="{StaticResource Primario}" Clicked="VerificarVersao"/>
+          <Label x:Name="EstadoVersao" FontSize="13" IsVisible="False"/>
+        </VerticalStackLayout>
+      </Border>
+      <Border Style="{StaticResource Painel}" Margin="0">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="Computador" Style="{StaticResource Secao}"/>
+          <Button Text="Falar com o Jarvis" Clicked="Ir" ClassId="falar"/>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Painel de atalhos" Clicked="Ir" ClassId="painel-atalhos"/>
+            <Button Grid.Column="1" Text="Parear PC" Clicked="Ir" ClassId="parear"/>
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+      <Border Style="{StaticResource Painel}" Margin="0">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="Agenda" Style="{StaticResource Secao}"/>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Quadro" Clicked="Ir" ClassId="agenda"/>
+            <Button Grid.Column="1" Text="Calendário" Clicked="Ir" ClassId="agenda?modo=calendario"/>
+          </Grid>
+          <Button Text="Adicionar widget à tela inicial" Clicked="AdicionarWidget"/>
+        </VerticalStackLayout>
+      </Border>
+      <Border Style="{StaticResource Painel}" Margin="0">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="Dispositivos" Style="{StaticResource Secao}"/>
+          <Button Text="Meu aparelho" Clicked="Ir" ClassId="aparelho"/>
+          <Button Text="Rede, janelas e espelhamento" Clicked="Ir" ClassId="avancado"/>
+        </VerticalStackLayout>
+      </Border>
     </VerticalStackLayout>
-  </VerticalStackLayout></ScrollView>
+  </ScrollView>
 </ContentPage>

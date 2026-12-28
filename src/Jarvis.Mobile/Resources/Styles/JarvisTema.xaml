@@ -5,8 +5,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
   <Color x:Key="Abismo">#000000</Color>
-  <Color x:Key="Vidro">#121212</Color>
-  <Color x:Key="Linha">#303030</Color>
+  <Color x:Key="Vidro">#101010</Color>
+  <Color x:Key="Linha">#333333</Color>
   <Color x:Key="CianoHolo">#FF4545</Color>
   <Color x:Key="Gelo">#FFFFFF</Color>
   <Color x:Key="Nevoa">#BBBBBB</Color>
@@ -24,18 +24,24 @@
   </Style>
   <Style x:Key="Titulo" TargetType="Label">
     <Setter Property="FontFamily" Value="ChakraPetchSemiBold"/>
-    <Setter Property="FontSize" Value="30"/>
+    <Setter Property="FontSize" Value="26"/>
     <Setter Property="TextColor" Value="{StaticResource Gelo}"/>
   </Style>
   <Style x:Key="Cabecalho" TargetType="Label">
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="TextColor" Value="{StaticResource Nevoa}"/>
   </Style>
+  <Style x:Key="Secao" TargetType="Label">
+    <Setter Property="FontFamily" Value="IBMPlexSansSemiBold"/>
+    <Setter Property="FontSize" Value="17"/>
+    <Setter Property="TextColor" Value="{StaticResource Gelo}"/>
+    <Setter Property="Margin" Value="0,0,0,4"/>
+  </Style>
   <Style x:Key="Painel" TargetType="Border">
     <Setter Property="BackgroundColor" Value="{StaticResource Vidro}"/>
     <Setter Property="Stroke" Value="{StaticResource Linha}"/>
     <Setter Property="StrokeThickness" Value="1"/>
-    <Setter Property="StrokeShape" Value="RoundRectangle 22"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
     <Setter Property="Padding" Value="16"/>
     <Setter Property="Margin" Value="0,0,0,12"/>
   </Style>
@@ -47,11 +53,11 @@
     <Setter Property="Padding" Value="14,10"/>
     <Setter Property="MinimumHeightRequest" Value="48"/>
     <Setter Property="MinimumWidthRequest" Value="48"/>
-    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="CornerRadius" Value="10"/>
     <Setter Property="BackgroundColor" Value="#191919"/>
     <Setter Property="TextColor" Value="{StaticResource Gelo}"/>
     <Setter Property="BorderWidth" Value="1"/>
-    <Setter Property="BorderColor" Value="#444444"/>
+    <Setter Property="BorderColor" Value="{StaticResource Linha}"/>
     <Setter Property="VisualStateManager.VisualStateGroups">
       <VisualStateGroupList>
         <VisualStateGroup x:Name="CommonStates">

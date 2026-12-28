@@ -12,7 +12,7 @@
       </Grid>
       <BoxView Color="#333333" HeightRequest="1"/>
       <Grid x:Name="LayoutInicio" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto" RowSpacing="12">
-        <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+        <VerticalStackLayout Spacing="8" VerticalOptions="Start">
           <views:OrbitaInicio x:Name="Reator" HeightRequest="200" InputTransparent="True"/>
           <Button Text="Falar com o Jarvis" Style="{StaticResource Primario}" Clicked="Falar"/>
         </VerticalStackLayout>

@@ -2,7 +2,11 @@ namespace Jarvis.Mobile.Views;
 
 public partial class MaisPage : ContentPage
 {
-    public MaisPage() => InitializeComponent();
+    public MaisPage()
+    {
+        InitializeComponent();
+        Versao.Text = $"Jarvis {AppInfo.VersionString} · O tema acompanha o PC pareado.";
+    }
     private CancellationTokenSource? _atualizacao;
 
     protected override void OnDisappearing()
@@ -63,7 +67,7 @@ public partial class MaisPage : ContentPage
         var destino = (s as Button)?.ClassId ?? "";
         if (destino == "falar") await Shell.Current.GoToAsync("falar");
         else if (destino == "parear") await Shell.Current.GoToAsync("parear");
-        else if (destino is "janelas" or "tela" or "agenda" or "painel-atalhos") await Shell.Current.GoToAsync(destino);
+        else if (destino is "janelas" or "tela" or "agenda" or "agenda?modo=calendario" or "painel-atalhos") await Shell.Current.GoToAsync(destino);
         else if (destino == "vpn") await Shell.Current.GoToAsync("rede-privada");
         else if (destino == "avancado") await Navigation.PushAsync(new AvancadasPage());
         else if (destino == "aparelho") await Shell.Current.GoToAsync("aparelho");
