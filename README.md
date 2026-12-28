@@ -1,51 +1,64 @@
 <div align="center">
 
-<img src="docs/logos/Orbita.png" width="96" height="96" alt="Logo Órbita">
+<img src="src/Jarvis.Desktop/Assets/Artwork/orbita_ultron.png" width="116" height="116" alt="Logo vermelha do Jarvis no tema Ultron">
 
 # J.A.R.V.I.S
 
-**Seu PC, ao som da sua voz.**
+**Controle o Windows por voz, em português. Leve os controles para o Android.**
 
-Assistente em português para Windows com controle remoto pelo Android.
+<img src="docs/logos/voz-ultron.svg" width="82%" alt="">
 
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1674CE?style=flat-square)](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)
-[![Android](https://img.shields.io/badge/Android-5.0%2B-178257?style=flat-square)](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)
-[![.NET](https://img.shields.io/badge/.NET-8-6543BA?style=flat-square)](#compilar-e-testar)
+**[Baixar para Windows e Android](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)**　 ·　 [Primeiros passos](#primeiros-passos)　 ·　 [Desenvolvimento](#desenvolvimento)
 
-**[Baixar aplicativos](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)**　·　[Explorar os temas](https://r4faelmendes.github.io/J.A.R.V.I.S/#interface)　·　[Primeiros passos](#primeiros-passos)　·　[Guia técnico](#desenvolvimento)
+[![Tela inicial do Jarvis em preto e vermelho, com reator, e-mails recentes, calendário e controles do PC](docs/interface/ultron.png)](docs/interface/ultron.png)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/interface/ultron.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/interface/jarvis.png">
-  <img src="docs/interface/ultron.png" width="100%" alt="Tela inicial do Jarvis no Windows. À esquerda, o reator acompanha a voz. À direita ficam CPU, memória, janelas, celular e música.">
-</picture>
-
-<sub>Interface do Windows com dados de demonstração · <a href="docs/interface/jarvis.png">Ver Jarvis em azul</a> · <a href="docs/interface/ultron.png">Ver Ultron em vermelho</a></sub>
+<sub>ULTRON　 /　 Windows com dados de demonstração　 ·　 <a href="docs/interface/jarvis.png">Ver o tema azul</a></sub>
 
 </div>
 
-## O que o Jarvis faz
+## Experimente pela voz
 
-Diga **“Jarvis, abrir calculadora”** para experimentar um comando local. Para organizar a área de trabalho pelo celular, escolha um monitor, arraste cada janela para uma posição e confirme. O Windows aplica a disposição escolhida.
+| Diga | O Jarvis responde |
+| :--- | :--- |
+| **“Jarvis, abrir calculadora”** | Abre a Calculadora do Windows. |
+| **“Jarvis, modo jogo”** | Mostra os sensores do PC em um painel flutuante. |
+| **“Jarvis, resumo do dia”** | Lê o resumo em voz alta. |
 
-| Recurso | O que você pode fazer |
+## Na tela inicial
+
+**E-mails recentes**　Veja as três últimas mensagens com remetente, assunto e horário. Clique em uma delas para abrir a prévia na caixa de entrada. A leitura por voz inclui até cinco assuntos.
+
+**Agenda**　Consulte os próximos sete dias, abra o calendário e arraste compromissos entre colunas do quadro. Ao criar um evento, escolha quando receber o aviso no celular.
+
+**Mini reator**　Minimize a janela para deixar a esfera flutuando na área de trabalho. Arraste para reposicionar ou dê dois cliques para voltar ao painel.
+
+<details>
+<summary><strong>Ver a tela inicial no tema Jarvis</strong></summary>
+
+![Tema Jarvis em azul e cinza, com os mesmos controles da versão Ultron](docs/interface/jarvis.png)
+
+O Android pareado acompanha o tema do PC, incluindo a logo, o reator e o widget de agenda.
+
+</details>
+
+## Do computador ao celular
+
+| Controle | O que você pode fazer |
 | --- | --- |
-| **Voz em português** | Ativar o assistente por voz, dar comandos e ouvir respostas. O reator acompanha a intensidade da fala. |
-| **Aplicativos e janelas** | Abrir aplicativos, alternar entre janelas e distribuí-las pelos monitores em colunas ou quadrantes. |
-| **Música** | Consultar a faixa atual, pausar, retomar e avançar pelo PC ou pelo Android. |
-| **Desempenho** | Acompanhar CPU e memória, consultar processos e visualizar os sensores disponíveis no computador. |
-| **Modo de jogo** | Exibir oito métricas em um painel flutuante, arrastá-lo para um canto da tela e exportar amostras em CSV. O Jarvis reduz as animações e limita a transmissão do PC para o celular a 10 FPS durante a partida. Os aplicativos continuam abertos. |
-| **Agenda e e-mail** | Consultar os próximos sete dias no início, arrastar compromissos no quadro e abrir o calendário completo. Ouvir um resumo das mensagens de uma conta conectada. |
-| **Celular** | Ver a bateria e o armazenamento do aparelho, localizar o celular pelo som e usar o espelhamento com as permissões necessárias. |
-| **Temas** | Escolher **Jarvis** ou **Ultron** no PC. O Android pareado acompanha as cores do painel, do reator, do logo e do widget de agenda. |
+| **Janelas** | Escolha um monitor no celular, arraste os aplicativos para o lugar desejado e confirme a disposição no Windows. |
+| **Música** | Consulte a faixa atual, pause ou avance pelo PC ou pelo Android. |
+| **Dispositivos** | Confira bateria e armazenamento, localize o celular pelo som e use o espelhamento com as permissões necessárias. |
+| **Desempenho** | Acompanhe CPU e memória, consulte processos e veja os sensores disponíveis no computador. |
+| **Modo jogo** | Posicione o painel sobre o jogo e exporte as medições em CSV. O Jarvis reduz as animações e limita a transmissão para o celular a 10 FPS. Os aplicativos continuam abertos. |
 
 ## Primeiros passos
 
-1. **No Windows**, [baixe o executável portátil](https://R4faelMendes.github.io/J.A.R.V.I.S/) e abra o Jarvis. Use o Windows 10 (compilação 19041 ou superior) ou o Windows 11 de 64 bits. O runtime .NET já vem incluído.
+1. **No Windows**, [baixe o executável portátil](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads) e abra o Jarvis. Use o Windows 10 (compilação 19041 ou superior) ou o Windows 11 de 64 bits. O runtime .NET já vem incluído.
 2. **Prepare a voz** em Configurações. Instale os modelos, teste o microfone e reinicie o Jarvis para iniciar a escuta local.
 3. **No Android**, instale o APK da [página de versões](https://github.com/R4faelMendes/J.A.R.V.I.S/releases). Para o primeiro pareamento, conecte os dois dispositivos à mesma rede Wi-Fi.
 4. **No PC**, clique em **Parear celular**. Leia o QR code pelo aplicativo e confirme o pareamento. Mantenha o Jarvis aberto no computador para usar os controles remotos.
 
+> [!TIP]
 > **Atualizar pelo celular**
 >
 > Em **Mais → Configurações → Procurar atualizações**, o aplicativo verifica se o PC pareado oferece um APK mais recente. O Android pede confirmação antes de instalar. Se o PC não tiver o pacote, consulte as [versões publicadas](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
@@ -94,7 +107,7 @@ Consulte `Jarvis.Voice`, os [modelos Vosk](https://alphacephei.com/vosk/models) 
 
 ### Arquitetura
 
-Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**; companheiro em **.NET MAUI**. Contratos compartilhados no Core, SQLite para persistência e DPAPI para segredos no Windows.
+Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**. O aplicativo Android usa **.NET MAUI**. Contratos compartilhados no Core, SQLite para persistência e DPAPI para segredos no Windows.
 
 | Projeto | Responsabilidade |
 | --- | --- |
