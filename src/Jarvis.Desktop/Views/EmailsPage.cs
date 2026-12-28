@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Jarvis.Core;
 using Jarvis.Desktop.Services;
-using Microsoft.Win32;
+using System.Windows.Automation;
 
 namespace Jarvis.Desktop.Views.Pages;
 
@@ -14,12 +14,16 @@ public sealed class EmailsPage : PaginaBase
     private StackPanel _lista = null!, _detalhes = null!;
     private TextBlock _status = null!;
     private Button _conectar = null!, _sync = null!, _ler = null!, _sair = null!;
+    private FrameworkElement _login = null!, _acoes = null!, _mensagens = null!;
+    private TextBox _endereco = null!;
+    private PasswordBox _senha = null!;
+    private TextBlock _aviso = null!;
     private CaixaEntrada? _caixa;
     private bool _ocupado;
     public EmailsPage() : base("CONEXÕES  /  GOOGLE", "Sua caixa de entrada")
     {
         Loaded += async (_, _) => { if (_email.Conectado) await AcaoAsync(SincronizarAsync); };
-        Unloaded += (_, _) => _vida.Cancel();
+        Unloaded += (_, _) => { _senha.Clear(); _vida.Cancel(); };
     }
     private static TextBlock Texto(string t, int size = 13, string color = "#BBBBBB") => new()
     { Text = t, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources[color == Theme.CianoHolo ? "AcaoCiano" : color == Theme.Gelo ? "TextoGelo" : "TextoNevoa"], Margin = new Thickness(0, 0, 0, 10) };
@@ -36,65 +40,77 @@ public sealed class EmailsPage : PaginaBase
         var topo = new StackPanel();
 
         var botoes = new WrapPanel();
-        _conectar = Botao("Conectar ao Gmail", ConectarImapAsync, true);
+        _acoes = topo;
         _sync = Botao("Sincronizar", SincronizarAsync);
         _ler = Botao("Ouvir resumo", () => { if (_caixa is not null) Falar(ResumoCaixaEntrada.ParaFala(_caixa)); return Task.CompletedTask; });
         _sair = Botao("Desconectar", async () => { try { await _email.DesconectarAsync(_vida.Token); } finally { Limpar(); } _status.Text = "Conta desconectada."; });
-        botoes.Children.Add(_conectar); botoes.Children.Add(_sync); botoes.Children.Add(_ler); botoes.Children.Add(_sair); topo.Children.Add(botoes);
+        botoes.Children.Add(_sync); botoes.Children.Add(_ler); botoes.Children.Add(_sair); topo.Children.Add(botoes);
         var auto = new CheckBox { Content = "Ler os cinco assuntos mais recentes ao abrir o Jarvis", IsChecked = ConfiguracaoApp.LerEmailsAoAbrir, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 6, 0, 14) };
         auto.Click += (_, _) => { ConfiguracaoApp.LerEmailsAoAbrir = auto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); };
         topo.Children.Add(auto);
         _status = Texto(_email.Conectado ? "Consultando sua caixa de entrada…" : "Conecte sua conta do Gmail para consultar suas mensagens."); topo.Children.Add(_status);
         container.Children.Add(topo);
-        var dev = new StackPanel { Margin = new Thickness(14) };
-        dev.Children.Add(Texto("Acesso pelo Google", 16, Theme.Gelo));
-        dev.Children.Add(Texto("1. No Google Cloud, crie um projeto e ative a API do Gmail.\n2. Configure a tela de consentimento e adicione sua conta como usuário de teste.\n3. Crie um cliente OAuth do tipo Aplicativo para computador e baixe o JSON.\n4. Importe o arquivo e autorize o acesso no navegador."));
-        dev.Children.Add(Texto("No modo de teste, a autorização pode expirar após sete dias.", 12));
-        dev.Children.Add(Botao("Importar JSON e entrar com o Google", async () =>
-        {
-            var dialog = new OpenFileDialog { Filter = "Cliente OAuth (*.json)|*.json", Title = "Configuração do aplicativo Google" };
-            if (dialog.ShowDialog() != true) return;
-            await _email.ConfigurarClienteAsync(dialog.FileName); Limpar();
-            await ConectarAsync();
-        }));
-        var expander = new Expander { Header = "Configuração avançada do Google", IsExpanded = false, Content = dev, Foreground = (Brush)Application.Current.Resources["TextoNevoa"], Margin = new Thickness(0, 0, 0, 16) };
-        Grid.SetRow(expander, 1); container.Children.Add(expander);
-        var colunas = new Grid(); colunas.ColumnDefinitions.Add(new() { Width = new GridLength(1.1, GridUnitType.Star) }); colunas.ColumnDefinitions.Add(new() { Width = new GridLength(16) }); colunas.ColumnDefinitions.Add(new());
+        _login = CriarLogin();
+        Grid.SetRowSpan(_login, 3);
+        container.Children.Add(_login);
+        var colunas = new Grid();
+        _mensagens = colunas;
+        colunas.ColumnDefinitions.Add(new() { Width = new GridLength(1.1, GridUnitType.Star) }); colunas.ColumnDefinitions.Add(new() { Width = new GridLength(16) }); colunas.ColumnDefinitions.Add(new());
         _lista = new StackPanel(); _detalhes = new StackPanel();
         var painelLista = new Border { Style = (Style)Application.Current.Resources["PainelVidro"], Child = new ScrollViewer { Content = _lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         var painelDetalhes = new Border { Style = (Style)Application.Current.Resources["PainelVidro"], Child = new ScrollViewer { Content = _detalhes, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         Grid.SetColumn(painelDetalhes, 2); colunas.Children.Add(painelLista); colunas.Children.Add(painelDetalhes);
         Grid.SetRow(colunas, 2); container.Children.Add(colunas); Limpar(); AtualizarBotoes();
     }
-    private Task ConectarImapAsync()
+    private FrameworkElement CriarLogin()
     {
-        var panel = new StackPanel { Margin = new Thickness(24) };
-        panel.Children.Add(Texto("Conectar com senha de app", 24, Theme.Gelo));
-        panel.Children.Add(Texto("1. Ative a verificação em duas etapas na sua conta do Google.\n2. Crie uma senha de app para o Jarvis.\n3. Informe o e-mail e a senha de app de 16 caracteres. Não use a senha da sua conta."));
-        panel.Children.Add(Texto("A conexão usa IMAP com TLS, sem projeto no Google Cloud. A senha fica protegida no Windows com DPAPI. O Jarvis consulta a caixa em modo somente leitura.", 12));
-        var link = new Button { Content = "Gerenciar senhas de app no Google", Margin = new Thickness(0, 0, 0, 16) };
-        link.Click += (_, _) => { try { ServicosAplicacao.AcessoExterno.AbrirPagina("https://myaccount.google.com/apppasswords"); } catch (Exception ex) { MessageBox.Show(ex.Message, "Senhas de app"); } };
-        panel.Children.Add(link);
-        panel.Children.Add(Texto("Seu e-mail")); var email = new TextBox { MaxLength = 254, Margin = new Thickness(0, 0, 0, 14) }; panel.Children.Add(email);
-        panel.Children.Add(Texto("Senha de app · 16 caracteres")); var password = new PasswordBox { Padding = new Thickness(12), FontSize = 16, Background = (Brush)Application.Current.Resources["PainelVidroEscuroFundo"], Foreground = (Brush)Application.Current.Resources["TextoGelo"], BorderBrush = (Brush)Application.Current.Resources["BordaLinha"] }; panel.Children.Add(password);
-        var status = Texto("", 12); status.Margin = new Thickness(0, 12, 0, 12); panel.Children.Add(status);
-        var save = new Button { Content = "Testar e conectar", IsDefault = true, Style = (Style)Application.Current.Resources["BotaoPrimario"] }; panel.Children.Add(save);
-        var dialog = new Window { Title = "Gmail · conexão direta", Owner = Window.GetWindow(this), Width = 500, Height = 650, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = panel }, Background = (Brush)Application.Current.Resources["FundoAbismo"] };
-        using var vida = CancellationTokenSource.CreateLinkedTokenSource(_vida.Token); dialog.Closed += (_, _) => { vida.Cancel(); password.Clear(); };
-        save.Click += async (_, _) => {
-            save.IsEnabled = false; status.Text = "Testando conexão segura com o Gmail…";
-            try { var secret = password.Password; password.Clear(); await _email.ConectarSenhaAppAsync(email.Text, secret, vida.Token); secret = ""; if (!vida.IsCancellationRequested && dialog.IsVisible) dialog.DialogResult = true; }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) { status.Text = ex.Message; }
-            finally { save.IsEnabled = true; }
-        };
-        if (dialog.ShowDialog() == true) return SincronizarAsync();
-        return Task.CompletedTask;
+        var painel = new StackPanel();
+        painel.Children.Add(Texto("Conectar ao Gmail", 24, Theme.Gelo));
+        painel.Children.Add(Texto("Ative a verificação em duas etapas no Google e crie uma senha de app para o Jarvis."));
+        var link = Botao("Criar senha de app no Google ↗", () =>
+        {
+            ServicosAplicacao.AcessoExterno.AbrirPagina("https://myaccount.google.com/apppasswords");
+            return Task.CompletedTask;
+        });
+        link.HorizontalAlignment = HorizontalAlignment.Left;
+        link.Margin = new Thickness(0, 0, 0, 20);
+        painel.Children.Add(link);
+        painel.Children.Add(Texto("E-mail", 14, Theme.Gelo));
+        _endereco = new TextBox { MaxLength = 254, Margin = new Thickness(0, 0, 0, 16) };
+        AutomationProperties.SetName(_endereco, "E-mail");
+        painel.Children.Add(_endereco);
+        painel.Children.Add(Texto("Senha de app", 14, Theme.Gelo));
+        _senha = new PasswordBox { Padding = new Thickness(12), FontSize = 16, Margin = new Thickness(0, 0, 0, 8) };
+        _senha.SetResourceReference(BackgroundProperty, "PainelVidroEscuroFundo");
+        _senha.SetResourceReference(ForegroundProperty, "TextoGelo");
+        _senha.SetResourceReference(BorderBrushProperty, "BordaLinha");
+        AutomationProperties.SetName(_senha, "Senha de app");
+        painel.Children.Add(_senha);
+        painel.Children.Add(Texto("Cole as 16 letras com ou sem espaços. Não use sua senha pessoal."));
+        _conectar = Botao("Conectar", ConectarImapAsync, true);
+        _conectar.Margin = new Thickness(0, 8, 0, 12);
+        _conectar.IsDefault = true;
+        painel.Children.Add(_conectar);
+        _aviso = Texto("", 13, Theme.CianoHolo);
+        painel.Children.Add(_aviso);
+        var cartao = new Border { Style = (Style)Application.Current.Resources["PainelVidro"], MaxWidth = 480,
+            Padding = new Thickness(24), Child = painel, VerticalAlignment = VerticalAlignment.Center };
+        return new ScrollViewer { Content = cartao, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
-    private async Task ConectarAsync()
+
+    private async Task ConectarImapAsync()
     {
-        _status.Text = "Conclua o login no navegador para autorizar o acesso ao Gmail.";
-        await _email.ConectarAsync(_vida.Token);
+        _aviso.Text = "Conectando ao Gmail…";
+        var senha = _senha.Password;
+        _senha.Clear();
+        try { await _email.ConectarSenhaAppAsync(_endereco.Text, senha, _vida.Token); }
+        catch (ArgumentException ex) { _aviso.Text = ex.Message; return; }
+        catch (InvalidOperationException ex) { _aviso.Text = ex.Message; return; }
+        finally { senha = ""; }
+        _vida.Token.ThrowIfCancellationRequested();
+        _endereco.Clear();
+        _aviso.Text = "";
+        AtualizarBotoes();
         await SincronizarAsync();
     }
     private void Limpar()
@@ -106,7 +122,9 @@ public sealed class EmailsPage : PaginaBase
     }
     private void AtualizarBotoes()
     {
-        _conectar.IsEnabled = !_ocupado;
+        _login.Visibility = _email.Conectado ? Visibility.Collapsed : Visibility.Visible;
+        _acoes.Visibility = _mensagens.Visibility = _email.Conectado ? Visibility.Visible : Visibility.Collapsed;
+        _login.IsEnabled = !_ocupado;
         _sync.IsEnabled = _sair.IsEnabled = !_ocupado && _email.Conectado;
         _ler.IsEnabled = !_ocupado && _caixa?.Mensagens.Count > 0;
     }
@@ -116,7 +134,12 @@ public sealed class EmailsPage : PaginaBase
         _ocupado = true; AtualizarBotoes();
         try { await acao(); }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { Limpar(); _status.Text = ex.Message; }
+        catch (Exception)
+        {
+            Limpar();
+            if (_email.Conectado) _status.Text = "Falha ao acessar o Gmail. Verifique a conexão ou desconecte e entre novamente.";
+            else _aviso.Text = "Não foi possível acessar o Google. Verifique sua conexão e tente novamente.";
+        }
         finally { _ocupado = false; AtualizarBotoes(); }
     }
     private async Task SincronizarAsync()
