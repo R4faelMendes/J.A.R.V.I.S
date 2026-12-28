@@ -17,4 +17,14 @@
     <ProjectReference Include="..\Jarvis.Data\Jarvis.Data.csproj" />
   </ItemGroup>
 
+  <Target Name="VersaoDoAndroid" BeforeTargets="GetAssemblyAttributes">
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../Jarvis.Mobile/Jarvis.Mobile.csproj"
+             Query="/Project/PropertyGroup/ApplicationDisplayVersion/text()">
+      <Output TaskParameter="Result" PropertyName="VersaoAndroid" />
+    </XmlPeek>
+    <Error Condition="'$(VersaoAndroid)' == ''" Text="Versão do Android ausente." />
+    <ItemGroup>
+      <AssemblyMetadata Include="VersaoAndroid" Value="$(VersaoAndroid)" />
+    </ItemGroup>
+  </Target>
 </Project>

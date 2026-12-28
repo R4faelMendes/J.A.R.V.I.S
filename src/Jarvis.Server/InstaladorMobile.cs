@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.Net.Http.Headers;
@@ -5,7 +6,8 @@ namespace Jarvis.Server;
 
 public static class InstaladorMobile
 {
-    public const string Versao = "2.5.3";
+    public static readonly string Versao = typeof(InstaladorMobile).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "VersaoAndroid").Value!;
     private static readonly ConcurrentDictionary<string, (long Size, long Modified, string Hash)> Hashes = new();
     public sealed record Pacote(string Arquitetura, long Bytes, string Sha256, string Url);
     private static string? Arquivo(string? apk, string arquitetura)
