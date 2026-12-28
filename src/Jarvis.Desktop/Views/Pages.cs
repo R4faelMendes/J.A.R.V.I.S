@@ -165,18 +165,12 @@ public sealed class AppsPage : PaginaBase
         if (_abas != null) _abas.SelectedIndex = 1;
     }
     private readonly IWindowController _janelas = Jarvis.Desktop.Services.ServicosAplicacao.Janelas;
-    private readonly Dictionary<long, CheckBox> _selecaoJanelas = new();
-    private readonly Dictionary<long, ComboBox> _posicoesJanelas = new();
-    private readonly ComboBox _monitorLayout = new() { DisplayMemberPath = "Nome", MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) };
     private readonly WrapPanel _gridApps = new();
-    private readonly StackPanel _listaJanelas = new();
 
     public AppsPage() : base("Controle do PC", "Apps e janelas") { }
 
     protected override void Montar(Grid container)
     {
-        var stack = new StackPanel();
-
         // SEÇÃO: APLICATIVOS DETECTADOS
         var sectionApps = new Border
         {
@@ -198,75 +192,9 @@ public sealed class AppsPage : PaginaBase
         RecarregarGridApps();
         sAppsStack.Children.Add(_gridApps);
         sectionApps.Child = sAppsStack;
-        stack.Children.Add(sectionApps);
-
-        // SEÇÃO: JANELAS ABERTAS
-        var sectionJanelas = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var sJanStack = new StackPanel();
-        sJanStack.Children.Add(new TextBlock { Text = "Janelas abertas", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 12) });
-        var refreshWindows = new Button { Content = "Atualizar janelas e monitores", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) };
-        refreshWindows.Click += (_, _) => { RecarregarListaJanelas(); CarregarMonitores(); };
-        sJanStack.Children.Add(refreshWindows);
-        RecarregarListaJanelas();
-        sJanStack.Children.Add(_listaJanelas);
-        sectionJanelas.Child = sJanStack;
-        stack.Children.Insert(0, sectionJanelas);
-
-        // SEÇÃO: ORGANIZAR A TELA
-        var sectionLayouts = new Border
-        {
-            Style = (Style)Application.Current.Resources["PainelVidro"],
-            Margin = new Thickness(0, 0, 0, 16)
-        };
-        var sLayStack = new StackPanel();
-        sLayStack.Children.Add(new TextBlock { Text = "Organizar a tela", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 0, 0, 8) });
-        CarregarMonitores(); sLayStack.Children.Add(_monitorLayout);
-
-        var layoutsRow = new WrapPanel();
-        void AddLayoutBtn(string nome, string modelo)
-        {
-            var b = new Button
-            {
-                Content = nome,
-                Style = (Style)Application.Current.Resources["BotaoSecundario"],
-                Margin = new Thickness(0, 0, 10, 10),
-                Padding = new Thickness(16, 10, 16, 10)
-            };
-            b.Click += (_, _) =>
-            {
-                try
-                {
-                    var ids = _selecaoJanelas.Where(x => x.Value.IsChecked == true).Select(x => x.Key).ToArray();
-                    if (ids.Length == 0) { MostrarToast("Selecione as janelas que deseja organizar."); return; }
-                    var occupied = ids.Select(id => _posicoesJanelas[id].SelectedIndex - 1).Where(p => p >= 0).ToHashSet();
-                    var free = new Queue<int>(Enumerable.Range(0, GradeJanelas.Capacidade(modelo)).Where(p => !occupied.Contains(p)));
-                    var positions = ids.Select(id => _posicoesJanelas[id].SelectedIndex > 0 ? _posicoesJanelas[id].SelectedIndex - 1 : free.Count > 0 ? free.Dequeue() : -1).ToArray();
-                    var resultado = _janelas.Organizar(new(modelo, (_monitorLayout.SelectedItem as MonitorInfo)?.Id, ids, positions));
-                    MostrarToast((resultado.Movidas == 1 ? "Uma janela organizada." : $"{resultado.Movidas} janelas organizadas.") + (resultado.Avisos.Count > 0 ? " " + string.Join(" ", resultado.Avisos) : ""));
-                }
-                catch (Exception ex) { MostrarToast(ex.Message); }
-            };
-            layoutsRow.Children.Add(b);
-        }
-
-        AddLayoutBtn("Duas metades", "Metade");
-        AddLayoutBtn("Três colunas", "TresColunas");
-        AddLayoutBtn("Principal e lateral", "FocoLateral");
-        AddLayoutBtn("Grade 2 × 2", "Grade2x2");
-        sLayStack.Children.Add(layoutsRow);
-        sectionLayouts.Child = sLayStack;
-        stack.Children.Insert(0, sectionLayouts);
-
-        stack.Children.Clear();
         var tabs = _abas = new TabControl();
         tabs.Items.Add(new TabItem { Header = "Aplicativos", Content = new ScrollViewer { Content = sectionApps, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
-        var windows = new StackPanel();
-        windows.Children.Add(sectionLayouts); windows.Children.Add(sectionJanelas);
-        tabs.Items.Add(new TabItem { Header = "Janelas", Content = new ScrollViewer { Content = windows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+        tabs.Items.Add(new TabItem { Header = "Janelas", Content = new QuadrosJanelas(_janelas, MostrarToast) });
         container.Children.Add(tabs);
     }
 
@@ -325,68 +253,6 @@ public sealed class AppsPage : PaginaBase
             card.Child = stack;
             _gridApps.Children.Add(card);
         }
-    }
-
-    private void RecarregarListaJanelas()
-    {
-        var selecionadas = _selecaoJanelas.Where(x => x.Value.IsChecked == true).Select(x => x.Key).ToHashSet();
-        var antigas = _posicoesJanelas.ToDictionary(x => x.Key, x => x.Value.SelectedIndex); _posicoesJanelas.Clear();
-        _selecaoJanelas.Clear();
-        _listaJanelas.Children.Clear();
-        foreach (var j in _janelas.ListarJanelas())
-        {
-            var card = new Border
-            {
-                Style = (Style)Application.Current.Resources["CartaoItem"],
-                Margin = new Thickness(0, 0, 0, 8),
-                Padding = new Thickness(12, 8, 12, 8)
-            };
-            var d = new DockPanel();
-
-            var acoes = new WrapPanel { MaxWidth = 360 };
-            DockPanel.SetDock(acoes, Dock.Right);
-
-            var btnMin = new Button { Content = "Minimizar", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 6, 0) };
-            var btnMax = new Button { Content = "Maximizar", Style = (Style)Application.Current.Resources["BotaoSecundario"], Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 6, 0) };
-            var btnClose = new Button { Content = "Fechar", ToolTip = $"Fechar {j.Titulo}", Style = (Style)Application.Current.Resources["BotaoPerigo"], Padding = new Thickness(10, 5, 10, 5) };
-
-            void Acao(Action executar) { try { executar(); } catch (Exception ex) { MostrarToast(ex.Message); } }
-            btnMin.Click += (_, _) => Acao(() => _janelas.Minimizar(j.Handle));
-            btnMax.Click += (_, _) => Acao(() => _janelas.Maximizar(j.Handle));
-            btnClose.Click += (_, _) => { if (MessageBox.Show($"Fechar {j.Titulo}? O aplicativo pode pedir para salvar seu trabalho.", "Fechar janela", MessageBoxButton.YesNo) == MessageBoxResult.Yes) Acao(() => _janelas.Fechar(j.Handle)); };
-
-            acoes.Children.Add(btnMin);
-            acoes.Children.Add(btnMax);
-            acoes.Children.Add(btnClose);
-            d.Children.Add(acoes);
-
-            var t = new CheckBox
-            {
-                Content = new TextBlock { Text = j.Titulo, TextTrimming = TextTrimming.CharacterEllipsis },
-                ToolTip = j.Titulo,
-                IsChecked = selecionadas.Contains((long)j.Handle),
-                FontSize = 13,
-                Foreground = (Brush)Application.Current.Resources["TextoGelo"],
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            _selecaoJanelas[(long)j.Handle] = t;
-            var position = new ComboBox { ItemsSource = new[] { "Posição automática", "Posição 1", "Posição 2", "Posição 3", "Posição 4" }, SelectedIndex = 0, Width = 160, Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            _posicoesJanelas[(long)j.Handle] = position;
-            position.SelectedIndex = antigas.GetValueOrDefault((long)j.Handle, 0);
-            position.SelectionChanged += (_, _) => { if (position.SelectedIndex > 0) t.IsChecked = true; };
-            DockPanel.SetDock(position, Dock.Right); d.Children.Add(position);
-            d.Children.Add(t);
-
-            card.Child = d;
-            _listaJanelas.Children.Add(card);
-        }
-    }
-
-    private void CarregarMonitores()
-    {
-        var id = (_monitorLayout.SelectedItem as MonitorInfo)?.Id;
-        var monitores = _janelas.ListarMonitores(); _monitorLayout.ItemsSource = monitores;
-        _monitorLayout.SelectedItem = monitores.FirstOrDefault(m => m.Id == id) ?? monitores.FirstOrDefault(m => m.Principal);
     }
 
     private void MostrarModalAddApp()
