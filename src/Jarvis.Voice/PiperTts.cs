@@ -25,15 +25,12 @@ public sealed class PiperTts : IDisposable
         _pastaCache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jarvis", "cache-tts");
         Directory.CreateDirectory(_pastaCache);
     }
-    public string ModeloAtual
+    public string ModeloAtual => ResolverModelo(_pastaVozes, ConfiguracaoApp.ModeloVoz);
+    internal static string ResolverModelo(string pasta, string preferido)
     {
-        get
-        {
-            var nome = Path.GetFileName(ConfiguracaoApp.ModeloVoz);
-            var p = Path.Combine(_pastaVozes, nome);
-            if (!File.Exists(p)) p = Path.Combine(_pastaVozes, "pt_BR-faber-medium.onnx");
-            return p;
-        }
+        var arquivo = Path.Combine(pasta, Path.GetFileName(preferido));
+        if (File.Exists(arquivo) && File.Exists(arquivo + ".json")) return arquivo;
+        return Path.Combine(pasta, "pt_BR-faber-medium.onnx");
     }
     public void Aquecer() { /* Sem processo/modelo residente: preserva memória no boot. */ }
     public static string Escala(double velocidade) => (1 / Math.Clamp(velocidade, .7, 1.3)).ToString("0.###", CultureInfo.InvariantCulture);

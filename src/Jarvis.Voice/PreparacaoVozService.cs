@@ -25,7 +25,7 @@ public sealed class PreparacaoVozService : IPreparacaoVoz
     private bool Arquivo(string relativo, long minimo) => File.Exists(Path.Combine(Pasta, relativo)) && new FileInfo(Path.Combine(Pasta, relativo)).Length >= minimo;
     public IReadOnlyList<RecursoVoz> Verificar()
     {
-        var nomeVoz = Path.GetFileName(ConfiguracaoApp.ModeloVoz);
+        var nomeVoz = Path.GetFileName(PiperTts.ResolverModelo(Path.Combine(Pasta, "piper-voices"), ConfiguracaoApp.ModeloVoz));
         bool json = false;
         try { using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Pasta, "piper-voices", nomeVoz + ".json"))); json = doc.RootElement.TryGetProperty("audio", out _) && doc.RootElement.TryGetProperty("phoneme_id_map", out var map) && map.EnumerateObject().All(p => p.Name.EnumerateRunes().Count() == 1); } catch (IOException) { } catch (JsonException) { }
         return new[] {
