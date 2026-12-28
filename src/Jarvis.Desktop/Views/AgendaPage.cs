@@ -264,7 +264,9 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
         Grid.SetRow(grid, 2); _calendar.Children.Add(grid);
         if (direcao != 0) Entrada(grid, direcao * 32);
     }
-    private void Editar(Compromisso? item)
+    private void Editar(Compromisso? item) => CriarEditor(item).ShowDialog();
+
+    public Window CriarEditor(Compromisso? item)
     {
         var dataInicial = _quadro ? DateTime.Today : _day;
         var start = item?.Inicio.LocalDateTime ?? dataInicial.Date.AddHours(dataInicial == DateTime.Today ? DateTime.Now.Hour + 1 : 9);
@@ -279,7 +281,7 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
             Title = item is null ? "Novo compromisso" : "Editar compromisso",
             Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
             WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
-            Width = Math.Min(540, SystemParameters.WorkArea.Width), Height = Math.Min(654, SystemParameters.WorkArea.Height),
+            Width = Math.Min(540, SystemParameters.WorkArea.Width), Height = Math.Min(600, SystemParameters.WorkArea.Height),
             Content = new Border { Child = root, BorderThickness = new Thickness(1), BorderBrush = (Brush)FindResource("BordaLinha") }
         };
         dialog.SetResourceReference(BackgroundProperty, "FundoAbismo");
@@ -346,6 +348,6 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
         panel.Children.Add(Campo("Notas", notes));
         dialog.ContentRendered += (_, _) => title.Focus();
         save.Click += (_, _) => { try { if (!TimeSpan.TryParseExact(time.Text, @"hh\:mm", null, out var h) || !TimeSpan.TryParseExact(endTime.Text, @"hh\:mm", null, out var eh) || date.SelectedDate is null || until.SelectedDate is null) throw new ArgumentException("Confira as datas e horários."); var value = new Compromisso(item?.Id ?? Guid.NewGuid().ToString(), title.Text, new DateTimeOffset(date.SelectedDate.Value.Date + h), new DateTimeOffset(until.SelectedDate.Value.Date + eh), reminders[Math.Max(0, reminder.SelectedIndex)], notes.Text, item?.Versao ?? 0, Etapa: item?.Etapa ?? EtapaCompromisso.Planejado); _agenda.Salvar(value); _day = value.Inicio.LocalDateTime.Date; _month = new DateTime(_day.Year, _day.Month, 1); dialog.Close(); Carregar(); } catch (Exception ex) { status.Text = ex.Message; } };
-        dialog.ShowDialog();
+        return dialog;
     }
 }

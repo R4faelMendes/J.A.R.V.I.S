@@ -43,6 +43,26 @@ public sealed class InterfaceSmokeTest
                             host.Measure(new Size(1180, 680)); host.Arrange(new Rect(0, 0, 1180, 680)); host.UpdateLayout();
                             TemaDesktop.Aplicar(host);
                             Assert.True(page.DesiredSize.Width > 0);
+                            if (type == PageType.Agenda && page is AgendaPage agenda)
+                            {
+                                var editor = agenda.CriarEditor(null);
+                                Assert.Equal(WindowStyle.None, editor.WindowStyle);
+                                var layout = (Border)editor.Content;
+                                var size = new Size(540, 600);
+                                layout.Measure(size);
+                                layout.Arrange(new Rect(size));
+                                layout.UpdateLayout();
+                                var dock = (DockPanel)layout.Child;
+                                Assert.Equal(Brushes.Black, ((DockPanel)dock.Children[0]).Background);
+                                Assert.Equal(0d, ((ScrollViewer)dock.Children[2]).ScrollableHeight);
+                                var preview = new RenderTargetBitmap(540, 600, 96, 96, PixelFormats.Pbgra32);
+                                preview.Render(layout);
+                                var encoder = new PngBitmapEncoder();
+                                encoder.Frames.Add(BitmapFrame.Create(preview));
+                                using var stream = File.Create(Path.Combine(output, theme + "-Editor.png"));
+                                encoder.Save(stream);
+                                editor.Close();
+                            }
                             if (type == PageType.Configuracoes || type == PageType.Nucleo || type == PageType.Celular || type == PageType.Apps || type == PageType.Emails) {
                                 var bmp = new RenderTargetBitmap(1180, 680, 96, 96, PixelFormats.Pbgra32);
                                 bmp.Render(host); var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bmp));
