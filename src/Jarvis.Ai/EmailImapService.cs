@@ -38,24 +38,27 @@ public sealed class EmailImapService : IEmailService
     }
     public async Task ConectarSenhaAppAsync(string email, string senhaApp, CancellationToken ct = default) {
         email = email.Trim();
-        if (!System.Net.Mail.MailAddress.TryCreate(email, out var address) || address.Address != email) throw new ArgumentException("Informe seu endereço de e-mail completo.");
+        if (!System.Net.Mail.MailAddress.TryCreate(email, out var address) || address.Address != email || !address.Host.Contains('.')) throw new ArgumentException("Informe seu endereço de e-mail completo.");
         var conta = new Credencial(email, NormalizarSenha(senhaApp));
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try {
             using var client = await AbrirAsync(conta, ct).ConfigureAwait(false);
             await client.Inbox.OpenAsync(FolderAccess.ReadOnly, ct).ConfigureAwait(false);
+            await client.DisconnectAsync(true, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
             var bytes = JsonSerializer.SerializeToUtf8Bytes(conta);
             try { File.WriteAllBytes(_arquivo + ".tmp", ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser)); File.Move(_arquivo + ".tmp", _arquivo, true); }
             finally { CryptographicOperations.ZeroMemory(bytes); }
-            _conta = conta; await client.DisconnectAsync(true, ct).ConfigureAwait(false);
+            _conta = conta;
         } catch (MailKit.Security.AuthenticationException) { throw new InvalidOperationException("O Gmail recusou a conexão. Confira o e-mail, ative a verificação em duas etapas e gere uma nova senha de app. Contas administradas podem bloquear esse recurso."); }
         finally { _gate.Release(); }
     }
     public Task ConfigurarClienteAsync(string arquivoJson) => _oauth.ConfigurarClienteAsync(arquivoJson);
-    public Task ConectarAsync(CancellationToken ct = default) => _conta is null ? _oauth.ConectarAsync(ct) : Task.CompletedTask;
+    public Task ConectarAsync(CancellationToken ct = default) => Conectado ? Task.CompletedTask : Task.FromException(new InvalidOperationException("Conecte o Gmail na seção E-mails com uma senha de app."));
     public async Task<CaixaEntrada> SincronizarAsync(CancellationToken ct = default) {
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try {
+            await ConectarAsync(ct).ConfigureAwait(false);
             if (_conta is null) return await _oauth.SincronizarAsync(ct).ConfigureAwait(false);
             using var client = await AbrirAsync(_conta, ct).ConfigureAwait(false);
             var inbox = client.Inbox; await inbox.OpenAsync(FolderAccess.ReadOnly, ct).ConfigureAwait(false);
