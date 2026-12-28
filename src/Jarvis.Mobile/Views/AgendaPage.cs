@@ -1,5 +1,6 @@
 using Jarvis.Core;
 namespace Jarvis.Mobile.Views;
+[QueryProperty(nameof(Visualizacao), "modo")]
 public sealed class AgendaPage : ContentPage
 {
     private DateTime _month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
@@ -11,15 +12,29 @@ public sealed class AgendaPage : ContentPage
     private readonly Button _previous = new() { Text = "‹" };
     private readonly VerticalStackLayout _board = new() { Spacing = 16 };
     private bool _quadro = true;
+    private readonly Grid _nav = new() { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) } };
+    private readonly Button _modoQuadro = new() { Text = "Quadro" };
+    private readonly Button _modoCalendario = new() { Text = "Calendário" };
+    public string Visualizacao
+    {
+        set { _quadro = value != "calendario"; Render(); }
+    }
     public AgendaPage()
     {
         Title = "Agenda";
         var root = new VerticalStackLayout { Padding = new Thickness(20, 16, 20, 28), MaximumWidthRequest = 760, Spacing = 14 };
         root.Add(new Label { Text = "Agenda", Style = (Style)Application.Current.Resources["Titulo"] }); root.Add(_status);
-        var nav = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) } };
+        var nav = _nav;
         _previous.Clicked += (_, _) => { _month = _month.AddMonths(-1); Render(); }; nav.Add(_previous, 0); nav.Add(_heading, 1);
-        var next = new Button { Text = "›" }; next.Clicked += (_, _) => { _month = _month.AddMonths(1); Render(); }; nav.Add(next, 2); root.Add(nav);
-        var view = new Button { Text = "Alternar quadro / calendário" }; view.Clicked += (_, _) => { _quadro = !_quadro; nav.IsVisible = !_quadro; Render(); }; root.Add(view); nav.IsVisible = false; root.Add(_board);
+        var next = new Button { Text = "›" }; next.Clicked += (_, _) => { _month = _month.AddMonths(1); Render(); }; nav.Add(next, 2);
+        var modos = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new(GridLength.Star), new(GridLength.Star) } };
+        modos.Add(_modoQuadro, 0);
+        modos.Add(_modoCalendario, 1);
+        _modoQuadro.Clicked += (_, _) => { _quadro = true; Render(); };
+        _modoCalendario.Clicked += (_, _) => { _quadro = false; Render(); };
+        root.Add(modos);
+        root.Add(nav);
+        root.Add(_board);
         for (var i = 0; i < 7; i++) _calendar.ColumnDefinitions.Add(new(GridLength.Star)); for (var i = 0; i < 7; i++) _calendar.RowDefinitions.Add(new(GridLength.Auto)); root.Add(_calendar);
         var actions = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new(GridLength.Star), new(GridLength.Star) } }; var add = new Button { Text = "+ Compromisso" }; add.Clicked += async (_, _) => await EditarAsync(null); actions.Add(add, 0);
         var sync = new Button { Text = "Sincronizar" }; sync.Clicked += async (_, _) => { sync.IsEnabled = false; _status.Text = await App.Agenda.SincronizarAsync(); Render(); sync.IsEnabled = true; }; actions.Add(sync, 1); root.Add(actions);
@@ -28,18 +43,22 @@ public sealed class AgendaPage : ContentPage
     protected override async void OnAppearing() { base.OnAppearing(); Render(); _status.Text = await App.Agenda.SincronizarAsync(); Render(); }
     private void Render()
     {
-        _calendar.IsVisible = _events.IsVisible = !_quadro; _board.IsVisible = _quadro;
+        _nav.IsVisible = _calendar.IsVisible = _events.IsVisible = !_quadro;
+        _board.IsVisible = _quadro;
+        _modoQuadro.BorderColor = Color.FromArgb(_quadro ? "#FF4545" : "#333333");
+        _modoCalendario.BorderColor = Color.FromArgb(_quadro ? "#333333" : "#FF4545");
         RenderBoard();
+        if (_quadro) return;
         if (_day < DateTime.Today) _day = DateTime.Today;
         _previous.IsEnabled = _month > new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         var items = App.Agenda.Listar().Where(c => !c.Excluido || App.Agenda.Pendente(c.Id)).ToArray(); _heading.Text = _month.ToString("MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")); _calendar.Clear();
-        var weekdays = new[] { "S", "T", "Q", "Q", "S", "S", "D" }; for (var i = 0; i < 7; i++) _calendar.Add(new Label { Text = weekdays[i], HorizontalTextAlignment = TextAlignment.Center, TextColor = Colors.LightSlateGray }, i, 0);
+        var weekdays = new[] { "S", "T", "Q", "Q", "S", "S", "D" }; for (var i = 0; i < 7; i++) _calendar.Add(new Label { Text = weekdays[i], HorizontalTextAlignment = TextAlignment.Center, TextColor = Color.FromArgb("#BBBBBB") }, i, 0);
         var offset = ((int)_month.DayOfWeek + 6) % 7;
         for (var day = 1; day <= DateTime.DaysInMonth(_month.Year, _month.Month); day++)
         {
             var date = _month.AddDays(day - 1); var has = items.Any(c => c.Inicio.LocalDateTime.Date == date);
             var valid = AgendaDatas.PodeSelecionar(date, DateTime.Today);
-            var button = new Button { Text = day.ToString() + (has ? " •" : ""), IsEnabled = valid, Opacity = valid ? 1 : .28, FontSize = 12, Padding = 0, MinimumHeightRequest = 42, CornerRadius = 12, BackgroundColor = date == _day ? Color.FromArgb("#591818") : Color.FromArgb("#121212") }; button.Clicked += (_, _) => { if (!AgendaDatas.PodeSelecionar(date, DateTime.Today)) return; _day = date; Render(); }; var index = offset + day - 1; _calendar.Add(button, index % 7, index / 7 + 1);
+            var button = new Button { Text = day.ToString() + (has ? " •" : ""), IsEnabled = valid, Opacity = valid ? 1 : .28, FontSize = 12, Padding = 0, MinimumWidthRequest = 0, MinimumHeightRequest = 42, CornerRadius = 12, BackgroundColor = date == _day ? Color.FromArgb("#591818") : Color.FromArgb("#121212") }; button.Clicked += (_, _) => { if (!AgendaDatas.PodeSelecionar(date, DateTime.Today)) return; _day = date; Render(); }; var index = offset + day - 1; _calendar.Add(button, index % 7, index / 7 + 1);
         }
         _events.Clear(); _events.Add(new Label { Text = _day.ToString("dd/MM/yyyy"), FontSize = 20 });
         var selected = items.Where(c => c.Inicio.LocalDateTime.Date <= _day && c.Fim.LocalDateTime.Date >= _day).ToArray();

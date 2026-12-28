@@ -32,6 +32,7 @@
         <Button Grid.Row="2" Text="Tela ao vivo" Clicked="TelaAoVivo"/>
         <Button Grid.Row="2" Grid.Column="1" Text="Acordar PC" Clicked="LigarPc"/>
       </Grid>
+      <Button Text="Calendário" Clicked="Calendario"/>
       <views:MidiaCard xmlns:views="clr-namespace:Jarvis.Mobile.Views" x:Name="Player"/>
     </VerticalStackLayout>
   </ScrollView>

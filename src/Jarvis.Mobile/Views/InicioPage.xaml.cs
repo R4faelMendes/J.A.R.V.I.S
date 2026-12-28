@@ -19,6 +19,7 @@ public partial class InicioPage : ContentPage
     }
 
     private async void MeusPcs(object? s, EventArgs e) => await Shell.Current.GoToAsync("//meus-pcs");
+    private async void Calendario(object? s, EventArgs e) => await Shell.Current.GoToAsync("agenda?modo=calendario");
     private async void Agenda(object? s, EventArgs e) => await Shell.Current.GoToAsync("agenda");
     private async void Painel(object? s, EventArgs e) => await Shell.Current.GoToAsync("painel-atalhos");
     private async void Falar(object? s, EventArgs e) => await Shell.Current.GoToAsync("falar");
