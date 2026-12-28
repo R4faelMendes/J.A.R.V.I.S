@@ -37,7 +37,7 @@ public sealed class InterfaceSmokeTest
                     Directory.CreateDirectory(output);
                     foreach (var theme in new[] { "ultron", "jarvis" }) {
                         TemaVisual.Escolher(theme);
-                        foreach (var type in new[] { PageType.Nucleo, PageType.Apps, PageType.Desempenho, PageType.Emails, PageType.Agenda, PageType.Celular, PageType.ModoJogo, PageType.Configuracoes, PageType.Diagnostico, PageType.PreparacaoVoz, PageType.Atualizacoes }) {
+                        foreach (var type in new[] { PageType.Nucleo, PageType.Apps, PageType.Desempenho, PageType.Emails, PageType.Agenda, PageType.Calendario, PageType.Celular, PageType.ModoJogo, PageType.Configuracoes, PageType.Diagnostico, PageType.PreparacaoVoz, PageType.Atualizacoes }) {
                             var page = FabricaPaginas.Criar(type);
                             var host = new Border { Width = 1180, Height = 680, Background = (Brush)app.Resources["FundoAbismo"], Child = page };
                             host.Measure(new Size(1180, 680)); host.Arrange(new Rect(0, 0, 1180, 680)); host.UpdateLayout();
