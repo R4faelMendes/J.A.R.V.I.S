@@ -1,11 +1,15 @@
 # AGENTS.md — JARVIS (C#/.NET)
 
+## Padrões de trabalho
+- Use sempre as skills `caveman` no modo `ultra` e `orchestrate` neste projeto. Responda em português brasileiro.
+- Faça um commit por alteração lógica.
+
 ## Decisões
 - .NET 8 LTS, WPF + MVVM (`CommunityToolkit.Mvvm`), SkiaSharp (reator) com fallback DrawingContext.
 - UI só fala com interfaces de `Jarvis.Core` (IVoiceService, IAppController, ...). Sem Win32/Google/IA na UI.
 - Fontes locais em `src/Jarvis.Desktop/Assets/Fonts` (Chakra Petch + IBM Plex Sans, licença livre).
 - Tokens em `Jarvis.Core/Theme.cs` (protótipo vence divergências).
-- Decisão do dono em 12/11/2026: tema único Jarvis, preto `#000000`, branco `#FFFFFF` e verde `#00D800`. Sem seletor de paletas; esta decisão substitui as cores anteriores do protótipo. Vermelho/amarelo somente para estados semânticos de erro/alerta.
+- No Windows, mantenha os temas Jarvis (cinza claro e azul) e Ultron (preto e vermelho). Use recursos dinâmicos para acompanhar a troca de tema.
 - Voz: NAudio 2.1.4 + Vosk 0.3.38 (`vosk-model-small-pt-0.3`, 31 MB) + Whisper.net 1.9.1 (`ggml-tiny.bin`, 77 MB) + Piper 1.2.0 local.
 - Namespace de sistema: `Jarvis.Sistema` (nunca `Jarvis.System`: colide com `System.Windows` no XAML).
 - Servidor: Kestrel+SignalR embutido (`HospedeJarvis.Criar`), porta 8766, lista fixa de comandos, token duradouro, pinning de impressão. Celular nunca executa texto livre.
