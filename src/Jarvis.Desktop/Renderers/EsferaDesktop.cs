@@ -6,12 +6,31 @@ namespace Jarvis.Desktop.Renderers;
 
 internal static class EsferaDesktop
 {
-    private static readonly Lazy<SKBitmap> Base = new(() =>
+    // As cores do reator não mudam durante a animação. Prepare só os temas usados.
+    private static readonly Lazy<SKImage> Azul = new(() => CriarImagem(false));
+    private static readonly Lazy<SKImage> Vermelho = new(() => CriarImagem(true));
+
+    private static SKImage CriarImagem(bool ultron)
     {
         var recurso = Application.GetResourceStream(new Uri("pack://application:,,,/Jarvis.Desktop;component/Assets/Artwork/orb.png"));
         using var stream = recurso.Stream;
-        return SKBitmap.Decode(stream);
-    });
+        using var bitmap = SKBitmap.Decode(stream);
+        bitmap.SetImmutable();
+        if (!ultron) return SKImage.FromBitmap(bitmap);
+
+        using var filtro = SKColorFilter.CreateColorMatrix(new float[]
+        {
+            0, 0, 1, 0, 0,
+            .80f, .16f, 0, 0, 0,
+            .78f, .12f, .08f, 0, 0,
+            0, 0, 0, 1, 0
+        });
+        using var basePaint = new SKPaint { ColorFilter = filtro };
+        using var surface = SKSurface.Create(bitmap.Info);
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.DrawBitmap(bitmap, 0, 0, basePaint);
+        return surface.Snapshot();
+    }
 
     public static void Desenhar(SKCanvas canvas, int largura, int altura, double tempo, double volume, bool ultron)
     {
@@ -20,15 +39,7 @@ internal static class EsferaDesktop
         canvas.Translate(largura / 2f, altura / 2f);
         var energia = double.IsFinite(volume) ? (float)Math.Sqrt(Math.Clamp(volume, 0, 1)) : 0;
         canvas.Scale(Math.Min(largura / 1200f, altura / 840f) * (1 + .095f * energia + .035f * (1 - energia) * (float)Math.Sin(tempo * 1.8)));
-        using var filtro = ultron ? SKColorFilter.CreateColorMatrix(new float[]
-        {
-            0, 0, 1, 0, 0,
-            .80f, .16f, 0, 0, 0,
-            .78f, .12f, .08f, 0, 0,
-            0, 0, 0, 1, 0
-        }) : null;
-        using var basePaint = new SKPaint { ColorFilter = filtro };
-        canvas.DrawBitmap(Base.Value, -600, -420, new SKSamplingOptions(SKFilterMode.Linear), basePaint);
+        canvas.DrawImage((ultron ? Vermelho : Azul).Value, -600, -420, new SKSamplingOptions(SKFilterMode.Linear));
         using var pincel = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke,
             StrokeWidth = 1.55f, BlendMode = ultron ? SKBlendMode.Plus : SKBlendMode.SrcOver };
         // As órbitas continuam em movimento mesmo nas pausas entre as palavras.
