@@ -14,10 +14,18 @@ public sealed class PainelAparelhoView : Border
     private readonly TextBlock _info = Text("Abra Meu aparelho no Jarvis do Android atualizado para conectar.", 15);
     private readonly TextBlock _batteryValue = Text("—", 36), _batteryState = Text("Aguardando leitura do Android", 12), _storage = Text("—", 21), _storageSub = Text("Espaço livre do aparelho", 12), _network = Text("—", 21), _networkSub = Text("Conexão do aparelho", 12);
     private readonly TextBlock _online = Text("AGUARDANDO CELULAR", 11);
-    private readonly TextBlock _controle = Text("Para usar mouse e teclado, ative Jarvis em Acessibilidade no Android uma vez.", 12);
+    private readonly TextBlock _controle = Text("Para usar o mouse e o teclado, ative o Jarvis nas configurações de acessibilidade do Android.", 12);
     private Expander? _mirrorPanel;
+    private WrapPanel? _navegacao, _navegacaoAmpliada;
+    private bool _controleDisponivel;
+    private void SincronizarControles()
+    {
+        bool habilitado = _controleDisponivel && _frame != null;
+        if (_navegacao != null) _navegacao.IsEnabled = habilitado;
+        if (_navegacaoAmpliada != null) _navegacaoAmpliada.IsEnabled = habilitado;
+    }
     private ImagemAparelho? _frame;
-    private readonly TextBlock _status = Text("Aguardando dados reais do aparelho.", 12);
+    private readonly TextBlock _status = Text("Aguardando dados do celular.", 12);
     private readonly TextBlock _espelho = Text("No celular: Mais → Meu aparelho → Autorizar e mostrar tela no PC.", 13);
     private readonly Image _image = new() { Height = 220, Stretch = Stretch.Uniform, Visibility = Visibility.Collapsed };
     private readonly Button _find = Button("Encontrar celular"), _mute = Button("Parar som"), _stop = Button("Parar espelhamento"), _large = Button("Ampliar tela");
@@ -68,7 +76,7 @@ public sealed class PainelAparelhoView : Border
         var actions = new WrapPanel { Margin = new(0, 12, 0, 8) }; actions.Children.Add(_find); actions.Children.Add(_mute); actions.Children.Add(_stop); actions.Children.Add(_large); root.Children.Add(actions);
         var help = new Expander { Header = "Espelhamento e controle", Margin = new Thickness(0, 8, 0, 0) };
         var mirror = new StackPanel();
-        mirror.Children.Add(_espelho); mirror.Children.Add(_controle); mirror.Children.Add(Navegacao()); mirror.Children.Add(_image);
+        mirror.Children.Add(_espelho); mirror.Children.Add(_controle); mirror.Children.Add(_navegacao = Navegacao()); mirror.Children.Add(_image);
         help.Content = mirror; _mirrorPanel = help; root.Children.Add(help); Child = root; ConectarControle(_image);
         void Do(Action<string> action) { if (_select.SelectedItem is not AparelhoPainel a) return; try { action(a.Id); Atualizar(); } catch (Exception ex) { _status.Text = ex.Message; } }
         _find.Click += (_, _) => Do(_central.Encontrar); _mute.Click += (_, _) => Do(_central.Silenciar); _stop.Click += (_, _) => Do(_central.PararEspelho);
@@ -77,17 +85,17 @@ public sealed class PainelAparelhoView : Border
         Loaded += (_, _) => { Atualizar(); _timer.Start(); }; Unloaded += (_, _) => { _timer.Stop(); _viewer?.Close(); _viewer = null; _largeImage = null; LimparQuadro(); };
         Atualizar();
     }
-    private void LimparQuadro() { _frame = null; _image.Source = null; _image.Visibility = Visibility.Collapsed; if (_largeImage is not null) _largeImage.Source = null; _last = default; _frameDevice = null; }
+    private void LimparQuadro() { _frame = null; SincronizarControles(); _image.Source = null; _image.Visibility = Visibility.Collapsed; if (_largeImage is not null) _largeImage.Source = null; _last = default; _frameDevice = null; }
     private ContextoImagemCelular? Contexto()
     {
         var device = _central.Listar().FirstOrDefault(d => d.Id == (_select.SelectedItem as AparelhoPainel)?.Id);
         return device?.Sessao is { } session && _frame is { } frame ? new(device.Id, session, frame) : null;
     }
     private void ConectarControle(Image image) => ControleImagemCelular.Conectar(image, Contexto, input => { if (Contexto() is { } ctx) _central.Controlar(ctx.Id, input); }, text => _controle.Text = text);
-    private UIElement Navegacao()
+    private WrapPanel Navegacao()
     {
         var panel = new WrapPanel();
-        foreach (var (name, action) in new[] { ("← Voltar", "voltar"), ("⌂ Início", "inicio"), ("▣ Recentes", "recentes") })
+        foreach (var (name, action) in new[] { ("Voltar", "voltar"), ("Início", "inicio"), ("Apps recentes", "recentes") })
         {
             var button = Button(name); button.Click += (_, _) => { if (Contexto() is not { } ctx) return; try { var f = ctx.Imagem; _central.Controlar(ctx.Id, new(ctx.Sessao, action, f.Largura, f.Altura, f.Rotacao)); } catch (Exception ex) { _controle.Text = ex.Message; } }; panel.Children.Add(button);
         }
@@ -104,9 +112,11 @@ public sealed class PainelAparelhoView : Border
         var device = devices.FirstOrDefault(a => a.Id == (_select.SelectedItem as AparelhoPainel)?.Id);
         _select.Visibility = devices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _find.IsEnabled = _mute.IsEnabled = device?.Online == true; _stop.IsEnabled = device?.Espelhando == true; _large.IsEnabled = device?.Espelhando == true;
+        _controleDisponivel = device is { Online: true, Espelhando: true, Dados.ControleAtivo: true, Dados.ControleSuportado: true };
+        SincronizarControles();
         if (device is null)
         {
-            _info.Text = "Abra Mais → Meu aparelho no Jarvis do Android atualizado."; _batteryValue.Text = _storage.Text = _network.Text = "—"; _battery.Value = 0; _batteryState.Text = "Aguardando leitura do Android"; _storageSub.Text = "Espaço livre do aparelho"; _networkSub.Text = "Conexão do aparelho"; _online.Text = "AGUARDANDO CELULAR"; _online.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa"); _status.Text = "Aguardando dados reais do aparelho."; return;
+            _info.Text = "No Jarvis para Android, abra Mais e selecione Meu aparelho."; _batteryValue.Text = _storage.Text = _network.Text = "—"; _battery.Value = 0; _batteryState.Text = "Aguardando leitura do Android"; _storageSub.Text = "Espaço livre do aparelho"; _networkSub.Text = "Conexão do aparelho"; _online.Text = "AGUARDANDO CELULAR"; _online.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa"); _status.Text = "Aguardando dados do celular."; return;
         }
         var d = device.Dados;
         string Gb(long? n) => n is { } bytes ? (bytes / 1073741824d).ToString("F1") + " GB" : "sem leitura";
@@ -118,7 +128,7 @@ public sealed class PainelAparelhoView : Border
         _online.Text = device.Online ? "● ONLINE" : "● OFFLINE"; _online.SetResourceReference(TextBlock.ForegroundProperty, device.Online ? "AcaoCiano" : "TextoNevoa");
         _info.Text += device.Online ? "" : " · última leitura " + device.Visto.ToLocalTime().ToString("HH:mm:ss");
         _status.Text = device.Localizacao;
-        _controle.Text = !d.ControleSuportado ? "Este instalador permite visualizar a tela. O controle do celular pelo PC não está incluído porque exige Acessibilidade." : d.ControleAtivo ? device.Controle + " Clique na imagem para usar mouse e teclado." : "No Android: Mais → Meu aparelho → Configurar mouse e teclado. Ative Jarvis em Acessibilidade uma vez.";
+        _controle.Text = !d.ControleSuportado ? "Esta versão do aplicativo permite apenas visualizar a tela do celular." : d.ControleAtivo ? device.Controle + " Clique na imagem para usar mouse e teclado." : "No Android: Mais → Meu aparelho → Configurar mouse e teclado. Ative Jarvis em Acessibilidade uma vez.";
         _espelho.Text = device.Espelhando ? "Espelhamento iniciado · aguardando quadros do celular." : "No celular: Mais → Meu aparelho → Autorizar e mostrar tela no PC.";
     }
     private void Quadro()
@@ -128,25 +138,25 @@ public sealed class PainelAparelhoView : Border
         {
             var frame = _central.Quadro(a.Id);
             if (frame is null) { LimparQuadro(); return; }
-            _espelho.Text = "Tela do celular ao vivo · visualização sem áudio. Use Parar espelhamento para encerrar.";
+            _espelho.Text = "Espelhamento ativo, sem áudio.";
             if (_last == frame.Instante && _frameDevice == a.Id) return;
             using var stream = new MemoryStream(frame.Jpeg, false); var image = new BitmapImage(); image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.DecodePixelWidth = Math.Min(frame.Largura, 1280); image.StreamSource = stream; image.EndInit(); image.Freeze();
-            if (_mirrorPanel is not null) _mirrorPanel.IsExpanded = true;
-            _frame = frame; _image.Source = image; _image.Visibility = Visibility.Visible; if (_largeImage is not null) _largeImage.Source = image; _last = frame.Instante; _frameDevice = a.Id;
+            if (_mirrorPanel is not null && _frame == null) _mirrorPanel.IsExpanded = true;
+            _frame = frame; SincronizarControles(); _image.Source = image; _image.Visibility = Visibility.Visible; if (_largeImage is not null) _largeImage.Source = image; _last = frame.Instante; _frameDevice = a.Id;
         }
         catch { LimparQuadro(); _espelho.Text = "Quadro indisponível. Reinicie o compartilhamento no telefone."; }
     }
     private void Ampliar()
     {
-        if (_viewer is not null) { _viewer.Activate(); return; }
+        if (_viewer is not null) { if (_viewer.WindowState == WindowState.Minimized) _viewer.WindowState = WindowState.Normal; _viewer.Activate(); return; }
         var deviceId = (_select.SelectedItem as AparelhoPainel)?.Id;
         _largeImage = new Image { Stretch = Stretch.Uniform, Source = _image.Source };
         ConectarControle(_largeImage);
         var root = new DockPanel { Background = Brushes.Black }; var close = Button("Parar espelhamento"); close.HorizontalAlignment = HorizontalAlignment.Right;
-        close.Click += (_, _) => { if (_select.SelectedItem is AparelhoPainel a) _central.PararEspelho(a.Id); _viewer?.Close(); }; DockPanel.SetDock(close, Dock.Top); root.Children.Add(close); root.Children.Add(_largeImage);
-        var nav = Navegacao(); DockPanel.SetDock(nav, Dock.Bottom); root.Children.Remove(_largeImage); root.Children.Add(nav); root.Children.Add(_largeImage);
+        close.Click += (_, _) => { _viewer?.Close(); }; DockPanel.SetDock(close, Dock.Top); root.Children.Add(close); root.Children.Add(_largeImage);
+        var nav = _navegacaoAmpliada = Navegacao(); SincronizarControles(); DockPanel.SetDock(nav, Dock.Bottom); root.Children.Remove(_largeImage); root.Children.Add(nav); root.Children.Add(_largeImage);
         _viewer = new Window { Title = "Jarvis · tela do celular", Width = 520, Height = 820, MinWidth = 320, MinHeight = 400, Content = root, Owner = Window.GetWindow(this), Background = Brushes.Black };
-        _viewer.Closed += (_, _) => { _viewer = null; _largeImage = null; if (deviceId is not null && _central.Listar().Any(a => a.Id == deviceId && a.Espelhando)) _central.PararEspelho(deviceId); }; _viewer.Show();
+        _viewer.Closed += (_, _) => { _viewer = null; _largeImage = null; _navegacaoAmpliada = null; try { if (deviceId is not null && _central.Listar().Any(a => a.Id == deviceId && a.Espelhando)) _central.PararEspelho(deviceId); } catch (Exception ex) { _status.Text = ex.Message; } }; _viewer.Show();
     }
 }
 
