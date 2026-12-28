@@ -142,7 +142,7 @@ public sealed partial class NucleoPage : PaginaBase
     {
         if (_busy || !Ativo) return; _busy = true; try
         {
-            var t = await ServicosAplicacao.Telemetria.ObterAsync(); if (!Ativo) return; _cpuGauge.Value = t.Cpu ?? double.NaN; _ramGauge.Value = t.Memoria ?? double.NaN;
+            var t = await ServicosAplicacao.Telemetria.ObterResumoAsync(); if (!Ativo) return; _cpuGauge.Value = t.Cpu ?? double.NaN; _ramGauge.Value = t.Memoria ?? double.NaN;
             var device = ServicosAplicacao.EstadoCelular; _device.Text = device?.Nome ?? "Nenhum celular conectado"; _connection.Text = device is null ? "Conecte o app pelo QR code" : device.Conexao + (device.Bateria.HasValue ? $" · {device.Bateria}% de bateria" : " · app autenticado");
             var m = await ServicosAplicacao.Midia.ObterEstadoAsync(); if (!Ativo) return; _song.Text = m.Disponivel ? m.Titulo : "Spotify"; _artist.Text = m.Disponivel ? m.Artista : "Inicie uma música no seu aplicativo de áudio.";
             if (m.Tocando) DefinirIcone(_reproducao, "Pausar", "M4 2 H8 V18 H4 Z M12 2 H16 V18 H12 Z");
