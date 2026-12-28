@@ -82,6 +82,9 @@ public sealed partial class NucleoPage : PaginaBase
         quick.Children.Add(Go("Modo de jogo", PageType.ModoJogo));
         foreach (Button button in quick.Children)
         {
+            button.Content = System.Windows.Automation.AutomationProperties.GetName(button);
+            button.HorizontalContentAlignment = HorizontalAlignment.Center;
+            button.FontSize = 13;
             button.Margin = new Thickness(4, 4, 4, 0);
             button.Padding = new Thickness(8, 6, 8, 6);
         }
