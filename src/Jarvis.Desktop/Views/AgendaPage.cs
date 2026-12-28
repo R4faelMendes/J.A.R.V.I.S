@@ -273,11 +273,78 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
         var date = new DatePicker { Style = (Style)Application.Current.Resources["SeletorDataAgenda"], DisplayDateStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), SelectedDate = start.Date < DateTime.Today ? DateTime.Today : start.Date }; var until = new DatePicker { Style = (Style)Application.Current.Resources["SeletorDataAgenda"], DisplayDateStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), SelectedDate = end.Date < DateTime.Today ? DateTime.Today : end.Date }; var time = new TextBox { Text = start.ToString("HH:mm") }; var endTime = new TextBox { Text = end.ToString("HH:mm") };
         date.BlackoutDates.AddDatesInPast(); until.BlackoutDates.AddDatesInPast();
         var reminders = new[] { -1, 0, 5, 10, 15, 30, 60, 1440, item?.AvisoMinutos ?? 15 }.Distinct().OrderBy(m => m).ToArray(); var reminder = new ComboBox { ItemsSource = reminders.Select(m => m switch { -1 => "Sem lembrete", 0 => "No início", 1 => "1 minuto antes", 60 => "1 hora antes", 1440 => "1 dia antes", _ => $"{m} minutos antes" }).ToArray(), SelectedIndex = Array.IndexOf(reminders, item?.AvisoMinutos ?? 15) };
-        var panel = new StackPanel { Margin = new Thickness(24) };
-        void Field(string name, UIElement control) { panel.Children.Add(new TextBlock { Text = name, Foreground = (Brush)FindResource("TextoGelo"), Margin = new Thickness(0, 10, 0, 5) }); panel.Children.Add(control); }
-        Field("Título", title); Field("Data inicial", date); Field("Horário inicial (HH:mm)", time); Field("Data final", until); Field("Horário final (HH:mm)", endTime); Field("Aviso no celular", reminder); Field("Notas", notes);
-        var status = new TextBlock { Foreground = Brushes.Orange, TextWrapping = TextWrapping.Wrap }; panel.Children.Add(status); var save = new Button { Content = "Salvar compromisso", Style = (Style)FindResource("BotaoPrimario"), Margin = new Thickness(0, 18, 0, 0) }; panel.Children.Add(save);
-        var dialog = new Window { Title = item is null ? "Novo compromisso" : "Editar compromisso", Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Width = 440, Height = 680, Content = new ScrollViewer { Content = panel }, Background = (Brush)Application.Current.Resources["FundoAbismo"] };
+        var root = new DockPanel();
+        var dialog = new Window
+        {
+            Title = item is null ? "Novo compromisso" : "Editar compromisso",
+            Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
+            Width = Math.Min(540, SystemParameters.WorkArea.Width), Height = Math.Min(654, SystemParameters.WorkArea.Height),
+            Content = new Border { Child = root, BorderThickness = new Thickness(1), BorderBrush = (Brush)FindResource("BordaLinha") }
+        };
+        dialog.SetResourceReference(BackgroundProperty, "FundoAbismo");
+        var header = new DockPanel { Background = Brushes.Black, Height = 64 };
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
+        var fechar = new Button { Content = "×", FontSize = 22, Width = 38, Height = 38, Padding = new Thickness(0),
+            Margin = new Thickness(12, 0, 16, 0), ToolTip = "Fechar", Foreground = Brushes.White, Background = Brushes.Black };
+        System.Windows.Automation.AutomationProperties.SetName(fechar, "Fechar");
+        fechar.Click += (_, _) => dialog.Close();
+        DockPanel.SetDock(fechar, Dock.Right);
+        header.Children.Add(fechar);
+        var caption = new TextBlock { Text = dialog.Title, FontSize = 21, FontWeight = FontWeights.SemiBold,
+            Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+        var barra = new Border { Child = caption, Background = Brushes.Black, Padding = new Thickness(24, 0, 0, 0) };
+        barra.MouseLeftButtonDown += (_, e) => { if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) dialog.DragMove(); };
+        header.Children.Add(barra);
+
+        var footer = new StackPanel { Margin = new Thickness(24, 8, 24, 20) };
+        DockPanel.SetDock(footer, Dock.Bottom);
+        root.Children.Add(footer);
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        status.SetResourceReference(TextBlock.ForegroundProperty, "AcaoCiano");
+        footer.Children.Add(status);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var cancel = new Button { Content = "Cancelar", IsCancel = true, Margin = new Thickness(0, 0, 10, 0) };
+        var save = new Button { Content = "Salvar compromisso", IsDefault = true, Style = (Style)FindResource("BotaoPrimario") };
+        actions.Children.Add(cancel);
+        actions.Children.Add(save);
+        footer.Children.Add(actions);
+
+        var panel = new StackPanel { Margin = new Thickness(24, 4, 24, 0) };
+        root.Children.Add(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        StackPanel Campo(string nome, Control controle)
+        {
+            var campo = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+            var label = new TextBlock { Text = nome, FontSize = 13, Margin = new Thickness(0, 0, 0, 6) };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextoNevoa");
+            System.Windows.Automation.AutomationProperties.SetName(controle, nome);
+            campo.Children.Add(label);
+            campo.Children.Add(controle);
+            return campo;
+        }
+        void Periodo(string nome, DatePicker dia, TextBox hora)
+        {
+            var row = new Grid();
+            row.ColumnDefinitions.Add(new());
+            row.ColumnDefinitions.Add(new() { Width = new GridLength(144) });
+            hora.MaxLength = 5;
+            hora.Height = dia.Height = 46;
+            hora.Padding = new Thickness(12, 6, 12, 6);
+            var horario = Campo("Hora · HH:mm", hora);
+            System.Windows.Automation.AutomationProperties.SetName(hora, nome + " em horas e minutos");
+            horario.Margin = new Thickness(14, 12, 0, 0);
+            Grid.SetColumn(horario, 1);
+            row.Children.Add(Campo(nome, dia));
+            row.Children.Add(horario);
+            panel.Children.Add(row);
+        }
+        panel.Children.Add(Campo("Título", title));
+        Periodo("Início", date, time);
+        Periodo("Término", until, endTime);
+        panel.Children.Add(Campo("Aviso no celular", reminder));
+        panel.Children.Add(Campo("Notas", notes));
+        dialog.ContentRendered += (_, _) => title.Focus();
         save.Click += (_, _) => { try { if (!TimeSpan.TryParseExact(time.Text, @"hh\:mm", null, out var h) || !TimeSpan.TryParseExact(endTime.Text, @"hh\:mm", null, out var eh) || date.SelectedDate is null || until.SelectedDate is null) throw new ArgumentException("Confira as datas e horários."); var value = new Compromisso(item?.Id ?? Guid.NewGuid().ToString(), title.Text, new DateTimeOffset(date.SelectedDate.Value.Date + h), new DateTimeOffset(until.SelectedDate.Value.Date + eh), reminders[Math.Max(0, reminder.SelectedIndex)], notes.Text, item?.Versao ?? 0, Etapa: item?.Etapa ?? EtapaCompromisso.Planejado); _agenda.Salvar(value); _day = value.Inicio.LocalDateTime.Date; _month = new DateTime(_day.Year, _day.Month, 1); dialog.Close(); Carregar(); } catch (Exception ex) { status.Text = ex.Message; } };
         dialog.ShowDialog();
     }
