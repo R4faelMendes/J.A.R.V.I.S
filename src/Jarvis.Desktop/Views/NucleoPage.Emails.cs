@@ -15,14 +15,14 @@ public sealed partial class NucleoPage
         public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 
-    private sealed class ResumoVisual : IValueConverter
+    private sealed class ResumoVisual(Action abrir) : IValueConverter
     {
         public object Convert(object value, Type type, object parameter, CultureInfo culture) =>
-            value is CaixaEntrada caixa ? CriarResumo(caixa) : null!;
+            value is CaixaEntrada caixa ? CriarResumo(caixa, abrir) : null!;
         public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 
-    private static Border CriarResumo(CaixaEntrada caixa)
+    private static Border CriarResumo(CaixaEntrada caixa, Action abrir)
     {
         static TextBlock Texto(string valor, string cor, bool destaque = false)
         {
@@ -38,35 +38,53 @@ public sealed partial class NucleoPage
         }
 
         var corpo = new StackPanel();
-        var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 3) };
+        var todos = new Button { Content = "Ver todos  ›", Padding = new Thickness(10, 4, 10, 4),
+            FontSize = 12, ToolTip = "Abrir caixa de entrada" };
+        todos.Click += (_, _) => abrir();
+        DockPanel.SetDock(todos, Dock.Right);
+        topo.Children.Add(todos);
+        var titulo = Texto("E-mails recentes", "TextoGelo", true);
+        titulo.FontSize = 16;
+        titulo.Margin = new Thickness(0, 0, 12, 0);
+        topo.Children.Add(titulo);
         var pt = CultureInfo.GetCultureInfo("pt-BR");
         var contagem = Texto(caixa.NaoLidos.ToString("N0", pt) + (caixa.NaoLidos == 1 ? " não lida" : " não lidas"), "AcaoCiano", true);
-        DockPanel.SetDock(contagem, Dock.Right);
+        contagem.ToolTip = caixa.Total.ToString("N0", pt) + " mensagens na caixa de entrada";
         topo.Children.Add(contagem);
-        topo.Children.Add(Texto("Caixa de entrada  ·  " + caixa.Total.ToString("N0", pt), "TextoGelo", true));
         corpo.Children.Add(topo);
-        foreach (var m in caixa.Mensagens)
+
+        foreach (var m in caixa.Mensagens.Take(3))
         {
-            var linha = new Grid { Height = 27, ToolTip = m.Remetente + Environment.NewLine + m.Assunto };
-            linha.ColumnDefinitions.Add(new() { Width = new GridLength(16) });
-            linha.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-            linha.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) });
-            linha.ColumnDefinitions.Add(new() { Width = new GridLength(48) });
-            void Adicionar(int coluna, TextBlock texto)
-            {
-                Grid.SetColumn(texto, coluna);
-                linha.Children.Add(texto);
-            }
-            if (m.NaoLido) Adicionar(0, Texto("●", "AcaoCiano"));
-            var nome = Texto(ResumoCaixaEntrada.NomeRemetente(m.Remetente), "TextoGelo", m.NaoLido);
-            nome.Margin = new Thickness(0, 0, 12, 0);
-            Adicionar(1, nome);
-            Adicionar(2, Texto(string.IsNullOrWhiteSpace(m.Assunto) ? "Sem assunto" : m.Assunto, "TextoNevoa"));
+            var nome = ResumoCaixaEntrada.NomeRemetente(m.Remetente);
+            var assunto = string.IsNullOrWhiteSpace(m.Assunto) ? "Sem assunto" : m.Assunto;
+            var linha = new DockPanel { ToolTip = new TextBlock { Text = m.Remetente + Environment.NewLine + assunto,
+                MaxWidth = 420, TextWrapping = TextWrapping.Wrap } };
+            var inicial = Texto(StringInfo.GetNextTextElement(nome).ToUpper(pt), m.NaoLido ? "AcaoCiano" : "TextoNevoa", true);
+            inicial.HorizontalAlignment = HorizontalAlignment.Center;
+            var avatar = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16),
+                BorderThickness = new Thickness(1), Child = inicial, Margin = new Thickness(0, 0, 12, 0) };
+            avatar.SetResourceReference(Border.BorderBrushProperty, m.NaoLido ? "AcaoCiano" : "BordaLinha");
+            linha.Children.Add(avatar);
+
+            var texto = new StackPanel();
+            var meta = new DockPanel();
             var data = m.Data.LocalDateTime;
             var hora = Texto(m.Data == DateTimeOffset.MinValue ? "" : data.ToString(data.Date == DateTime.Today ? "HH:mm" : "dd/MM", pt), "TextoNevoa");
-            hora.TextAlignment = TextAlignment.Right;
-            Adicionar(3, hora);
-            corpo.Children.Add(linha);
+            hora.FontSize = 12;
+            hora.Margin = new Thickness(10, 0, 0, 0);
+            DockPanel.SetDock(hora, Dock.Right);
+            meta.Children.Add(hora);
+            meta.Children.Add(Texto(nome, "TextoGelo", m.NaoLido));
+            texto.Children.Add(meta);
+            var tema = Texto(assunto, m.NaoLido ? "TextoGelo" : "TextoNevoa");
+            tema.Margin = new Thickness(0, 2, 0, 0);
+            texto.Children.Add(tema);
+            linha.Children.Add(texto);
+            var separador = new Border { Child = linha, Padding = new Thickness(0, 7, 0, 7),
+                BorderThickness = new Thickness(0, corpo.Children.Count == 1 ? 0 : 1, 0, 0) };
+            separador.SetResourceReference(Border.BorderBrushProperty, "BordaLinha");
+            corpo.Children.Add(separador);
         }
         var painel = new Border { Child = corpo, CornerRadius = new CornerRadius(14),
             Padding = new Thickness(14, 10, 14, 8), BorderThickness = new Thickness(1), Margin = new Thickness(0, 4, 0, 8) };

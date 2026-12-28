@@ -76,11 +76,12 @@ public sealed class InterfaceSmokeTest
                             {
                                 var vm = new Jarvis.Desktop.ViewModels.MainViewModel();
                                 var itens = Enumerable.Range(0, 6).Select(i => new EmailResumo(i.ToString(),
-                                    $"Equipe {i} <teste@example.org>", "Reunião de planejamento e revisão das próximas entregas",
+                                    $"{new[] { "Marina Costa", "Estúdio Norte", "Equipe de produto" }[i % 3]} <teste@example.org>",
+                                    new[] { "Reunião confirmada para amanhã", "Novas opções para a identidade visual", "Resumo da semana e próximos passos" }[i % 3],
                                     "Conteúdo privado", DateTimeOffset.Now.AddHours(-i), i % 2 == 0)).Reverse().ToArray();
                                 vm.MostrarResposta("Narração", new CaixaEntrada(itens, 1250, 32));
                                 Assert.Equal(5, vm.ResumoEmails!.Mensagens.Count);
-                                Assert.Equal("Equipe 0", ResumoCaixaEntrada.NomeRemetente(vm.ResumoEmails.Mensagens[0].Remetente));
+                                Assert.Equal("Marina Costa", ResumoCaixaEntrada.NomeRemetente(vm.ResumoEmails.Mensagens[0].Remetente));
                                 Assert.All(vm.ResumoEmails.Mensagens, m => Assert.Empty(m.Previa));
                                 page.DataContext = vm;
                             }
@@ -88,6 +89,21 @@ public sealed class InterfaceSmokeTest
                             host.Measure(new Size(1180, 680)); host.Arrange(new Rect(0, 0, 1180, 680)); host.UpdateLayout();
                             TemaDesktop.Aplicar(host);
                             Assert.True(page.DesiredSize.Width > 0);
+                            if (type == PageType.Nucleo)
+                            {
+                                static IEnumerable<string> Linhas(DependencyObject item)
+                                {
+                                    if (item is TextBlock t) yield return t.Text;
+                                    for (int i = 0; i < VisualTreeHelper.GetChildrenCount(item); i++)
+                                        foreach (var linha in Linhas(VisualTreeHelper.GetChild(item, i))) yield return linha;
+                                }
+                                var linhas = Linhas(host).ToArray();
+                                Assert.Contains("E-mails recentes", linhas);
+                                Assert.Single(linhas, t => t == "Marina Costa");
+                                Assert.Single(linhas, t => t == "Estúdio Norte");
+                                Assert.Contains("Equipe de produto", linhas);
+                                Assert.DoesNotContain("Narração", linhas);
+                            }
                             if (type == PageType.Agenda && page is AgendaPage agenda)
                             {
                                 var editor = agenda.CriarEditor(null);
