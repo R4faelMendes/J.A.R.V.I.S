@@ -22,23 +22,50 @@ async function loadHistory() {
     document.querySelector('#timeline').replaceChildren(...entries);
   } catch { /* O histórico completo permanece acessível sem JavaScript ou rede. */ }
 }
+function packagesFor(releases, name) {
+  return releases.flatMap(release => {
+    if (release.draft || release.prerelease || !release.published_at || !release.tag_name) return [];
+    const asset = release.assets?.find(item => item.name === name && item.state === 'uploaded' && item.size > 0);
+    if (!asset) return [];
+    const version = /^Android (\d+\.\d+\.\d+)$/.exec(asset.label)?.[1] ?? release.tag_name;
+    const tag = encodeURIComponent(release.tag_name);
+    return [{ version, tag, date: Date.parse(release.published_at), size: asset.size }];
+  }).sort((a, b) => b.date - a.date);
+}
+
 async function loadRelease() {
   try {
-    const response = await fetch('https://api.github.com/repos/R4faelMendes/J.A.R.V.I.S/releases/latest', { signal: AbortSignal.timeout(8000) });
+    const response = await fetch('https://api.github.com/repos/R4faelMendes/J.A.R.V.I.S/releases?per_page=50', {
+      signal: AbortSignal.timeout(8000), cache: 'no-store'
+    });
     if (!response.ok) return;
-    const release = await response.json();
-    if (!Array.isArray(release.assets)) return;
-    document.querySelector('#release-status').textContent = `Última versão: ${release.tag_name}. Consulte as notas e verificações SHA-256 no GitHub.`;
+    const releases = await response.json();
+    if (!Array.isArray(releases)) return;
     for (const link of document.querySelectorAll('[data-asset]')) {
-      const asset = release.assets.find(item => item.name === link.dataset.asset);
-      if (asset) {
-        link.href = repository + "/releases/download/" + encodeURIComponent(release.tag_name) + "/" + encodeURIComponent(asset.name);
-      } else {
-        link.href = `${repository}/releases`;
+      const name = link.dataset.asset;
+      const packages = packagesFor(releases, name);
+      const current = packages[0];
+      if (!current) {
+        link.href = repository + '/releases';
         link.textContent = 'Consultar disponibilidade ↗';
+        continue;
       }
+      link.href = repository + '/releases/download/' + current.tag + '/' + encodeURIComponent(name);
+      if (name !== 'Jarvis-Android.apk') continue;
+      const size = (current.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      document.querySelector('#android-version').textContent = 'APK ' + current.version + ' · ' + size + ' MB';
+      const history = document.querySelector('#android-history');
+      history.replaceChildren();
+      for (const item of packages.slice(0, 3)) {
+        const notes = document.createElement('a');
+        notes.href = repository + '/releases/tag/' + item.tag;
+        notes.textContent = item.version + ' (' + new Date(item.date).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ')';
+        if (history.childNodes.length) history.append(' · ');
+        history.append(notes);
+      }
+      document.querySelector('#android-updates').hidden = false;
     }
-  } catch { /* Links estáveis de releases funcionam mesmo se a API atingir sua cota. */ }
+  } catch { /* Os links estáveis continuam disponíveis sem a API. */ }
 }
 loadHistory();
 loadRelease();

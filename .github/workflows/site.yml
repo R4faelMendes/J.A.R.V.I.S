@@ -23,6 +23,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 6
+      - name: Testar links e versões dos downloads
+        run: node --test scripts/test-site.mjs
       - name: Preparar página e histórico
         shell: pwsh
         run: ./scripts/Preparar-Site.ps1
