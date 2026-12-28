@@ -103,6 +103,28 @@ public sealed class InterfaceSmokeTest
                                 Assert.Single(linhas, t => t == "Estúdio Norte");
                                 Assert.Contains("Equipe de produto", linhas);
                                 Assert.DoesNotContain("Narração", linhas);
+                                static IEnumerable<Button> Botoes(DependencyObject item)
+                                {
+                                    if (item is Button b) yield return b;
+                                    for (int i = 0; i < VisualTreeHelper.GetChildrenCount(item); i++)
+                                        foreach (var filho in Botoes(VisualTreeHelper.GetChild(item, i))) yield return filho;
+                                }
+                                var inicio = Assert.IsType<NucleoPage>(page);
+                                var destino = new EmailsPage();
+                                inicio.AbrirEmail += destino.AbrirMensagem;
+                                var caixa = ((Jarvis.Desktop.ViewModels.MainViewModel)page.DataContext).ResumoEmails!;
+                                var botoes = Botoes(host).Where(b => System.Windows.Automation.AutomationProperties.GetName(b)
+                                    .StartsWith("Abrir e-mail de ")).ToArray();
+                                Assert.Equal(3, botoes.Length);
+                                botoes[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                                destino.ExibirCaixa(caixa with { Mensagens = caixa.Mensagens.Reverse().ToArray() });
+                                Assert.Equal("1", destino.MensagemSelecionada?.Id);
+                                destino.ExibirCaixa(caixa);
+                                Assert.Equal("1", destino.MensagemSelecionada?.Id);
+                                botoes[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                                Assert.Equal("2", destino.MensagemSelecionada?.Id);
+                                destino.ExibirCaixa(caixa with { Mensagens = caixa.Mensagens.Take(2).ToArray() });
+                                Assert.Null(destino.MensagemSelecionada);
                             }
                             if (type == PageType.Agenda && page is AgendaPage agenda)
                             {

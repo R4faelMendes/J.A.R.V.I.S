@@ -8,6 +8,8 @@ namespace Jarvis.Desktop.Views.Pages;
 
 public sealed partial class NucleoPage
 {
+    public event Action<string>? AbrirEmail;
+
     private sealed class VisibilidadeTranscricao : IValueConverter
     {
         public object Convert(object value, Type type, object parameter, CultureInfo culture) =>
@@ -15,14 +17,14 @@ public sealed partial class NucleoPage
         public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 
-    private sealed class ResumoVisual(Action abrir) : IValueConverter
+    private sealed class ResumoVisual(Action abrir, Action<string> selecionar) : IValueConverter
     {
         public object Convert(object value, Type type, object parameter, CultureInfo culture) =>
-            value is CaixaEntrada caixa ? CriarResumo(caixa, abrir) : null!;
+            value is CaixaEntrada caixa ? CriarResumo(caixa, abrir, selecionar) : null!;
         public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 
-    private static Border CriarResumo(CaixaEntrada caixa, Action abrir)
+    private static Border CriarResumo(CaixaEntrada caixa, Action abrir, Action<string> selecionar)
     {
         static TextBlock Texto(string valor, string cor, bool destaque = false)
         {
@@ -84,7 +86,14 @@ public sealed partial class NucleoPage
             var separador = new Border { Child = linha, Padding = new Thickness(0, 7, 0, 7),
                 BorderThickness = new Thickness(0, corpo.Children.Count == 1 ? 0 : 1, 0, 0) };
             separador.SetResourceReference(Border.BorderBrushProperty, "BordaLinha");
-            corpo.Children.Add(separador);
+            var botao = new Button
+            {
+                Content = separador, Padding = new Thickness(0), BorderThickness = new Thickness(0),
+                Background = System.Windows.Media.Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Stretch
+            };
+            System.Windows.Automation.AutomationProperties.SetName(botao, $"Abrir e-mail de {nome}: {assunto}");
+            botao.Click += (_, _) => selecionar(m.Id);
+            corpo.Children.Add(botao);
         }
         var painel = new Border { Child = corpo, CornerRadius = new CornerRadius(14),
             Padding = new Thickness(14, 10, 14, 8), BorderThickness = new Thickness(1), Margin = new Thickness(0, 4, 0, 8) };

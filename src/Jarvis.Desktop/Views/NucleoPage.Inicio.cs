@@ -34,7 +34,7 @@ public sealed partial class NucleoPage
         var resumo = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
         resumo.SetBinding(ContentControl.ContentProperty, new Binding("ResumoEmails")
         {
-            Converter = new ResumoVisual(() => Navegar(PageType.Emails))
+            Converter = new ResumoVisual(() => Navegar(PageType.Emails), id => AbrirEmail?.Invoke(id))
         });
         centro.Children.Add(resumo);
         transcricao.SetBinding(VisibilityProperty, new Binding("Content") { Source = resumo, Converter = new VisibilidadeTranscricao() });

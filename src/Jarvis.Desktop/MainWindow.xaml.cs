@@ -146,6 +146,12 @@ public partial class MainWindow : Window
             toast: MostrarToast,
             falar: FalarTexto
         );
+        if (AreaConteudo.Content is NucleoPage inicio)
+            inicio.AbrirEmail += id =>
+            {
+                NavegarPara(PageType.Emails);
+                if (AreaConteudo.Content is EmailsPage destino) destino.AbrirMensagem(id);
+            };
         if (AreaConteudo.Content is EmailsPage emails)
         {
             emails.OuvirResumo = LerResumoAsync;

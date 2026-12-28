@@ -21,6 +21,8 @@ public sealed class EmailsPage : PaginaBase
     private PasswordBox _senha = null!;
     private TextBlock _aviso = null!;
     private CaixaEntrada? _caixa;
+    private string? _idSelecionado;
+    public EmailResumo? MensagemSelecionada { get; private set; }
     private bool _ocupado;
     public EmailsPage() : base("CONEXÕES  /  GOOGLE", "Sua caixa de entrada")
     {
@@ -45,7 +47,7 @@ public sealed class EmailsPage : PaginaBase
         _acoes = topo;
         _sync = Botao("Sincronizar", SincronizarAsync);
         _ler = Botao("Ouvir resumo", () => { if (_caixa is not null) _ = OuvirResumo?.Invoke(_caixa); return Task.CompletedTask; });
-        _sair = Botao("Desconectar", async () => { try { await _email.DesconectarAsync(_vida.Token); AoDesconectar?.Invoke(); } finally { Limpar(); } _status.Text = "Conta desconectada."; });
+        _sair = Botao("Desconectar", async () => { try { await _email.DesconectarAsync(_vida.Token); _idSelecionado = null; AoDesconectar?.Invoke(); } finally { Limpar(); } _status.Text = "Conta desconectada."; });
         botoes.Children.Add(_sync); botoes.Children.Add(_ler); botoes.Children.Add(_sair); topo.Children.Add(botoes);
         var auto = new CheckBox { Content = "Ler os cinco assuntos mais recentes ao abrir o Jarvis", IsChecked = ConfiguracaoApp.LerEmailsAoAbrir, Foreground = (Brush)Application.Current.Resources["TextoGelo"], Margin = new Thickness(0, 6, 0, 14) };
         auto.Click += (_, _) => { ConfiguracaoApp.LerEmailsAoAbrir = auto.IsChecked == true; ConfiguracaoApp.NotificarAlteracao(); };
@@ -117,7 +119,7 @@ public sealed class EmailsPage : PaginaBase
     }
     private void Limpar()
     {
-        _caixa = null; _lista.Children.Clear(); _detalhes.Children.Clear();
+        MensagemSelecionada = null; _caixa = null; _lista.Children.Clear(); _detalhes.Children.Clear();
         _lista.Children.Add(Texto("Sua caixa de entrada aparecerá aqui.", 16, Theme.Gelo));
         _detalhes.Children.Add(Texto("Selecione um e-mail", 22, Theme.Gelo));
         _detalhes.Children.Add(Texto("Veja o remetente, o assunto e uma prévia. A leitura não altera o estado da mensagem no Gmail."));
@@ -149,6 +151,17 @@ public sealed class EmailsPage : PaginaBase
         _status.Text = "Sincronizando com o Gmail…";
         var caixa = await _email.SincronizarAsync(_vida.Token);
         _vida.Token.ThrowIfCancellationRequested();
+        ExibirCaixa(caixa);
+    }
+
+    public void AbrirMensagem(string id)
+    {
+        _idSelecionado = id;
+        if (_caixa != null) AtualizarSelecao();
+    }
+
+    public void ExibirCaixa(CaixaEntrada caixa)
+    {
         _caixa = caixa; _lista.Children.Clear();
         _status.Text = $"Total: {caixa.Total}  ·  Não lidas: {caixa.NaoLidos}  ·  Exibidas: {caixa.Mensagens.Count}  ·  Atualização às {DateTime.Now:HH:mm}";
         if (caixa.Mensagens.Count == 0) _lista.Children.Add(Texto("Sua caixa de entrada está vazia.", 18, Theme.Gelo));
@@ -159,14 +172,33 @@ public sealed class EmailsPage : PaginaBase
             s.Children.Add(Texto(string.IsNullOrWhiteSpace(m.Assunto) ? "Sem assunto" : m.Assunto, 15, Theme.Gelo));
             s.Children.Add(Texto(m.Data.ToLocalTime().ToString("dd/MM · HH:mm"), 11));
             var b = new Button { Content = s, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(14) };
-            b.Click += (_, _) => Selecionar(m); _lista.Children.Add(b);
+            b.Tag = m;
+            b.Click += (_, _) => AbrirMensagem(m.Id);
+            _lista.Children.Add(b);
         }
-        if (caixa.Mensagens.FirstOrDefault() is { } primeira) Selecionar(primeira);
-        else _detalhes.Children.Clear();
+        AtualizarSelecao();
     }
-    private void Selecionar(EmailResumo m)
+
+    private void AtualizarSelecao()
     {
         _detalhes.Children.Clear();
+        var botoes = _lista.Children.OfType<Button>();
+        var ativo = _idSelecionado is null ? botoes.FirstOrDefault()
+            : botoes.FirstOrDefault(b => b.Tag is EmailResumo item && item.Id == _idSelecionado);
+        foreach (var botao in botoes)
+            botao.SetResourceReference(BorderBrushProperty, botao == ativo ? "AcaoCiano" : "BordaLinha");
+        MensagemSelecionada = ativo?.Tag as EmailResumo;
+        if (ativo == null || MensagemSelecionada is not { } m)
+        {
+            if (_idSelecionado != null)
+                _detalhes.Children.Add(Texto("Este e-mail não está mais entre as mensagens recentes.", 16, Theme.Gelo));
+            return;
+        }
+        _idSelecionado = m.Id;
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (!_vida.IsCancellationRequested && _idSelecionado == m.Id && ativo.IsLoaded) ativo.BringIntoView();
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
         _detalhes.Children.Add(Texto(m.NaoLido ? "Mensagem não lida" : "Mensagem lida", 11, Theme.CianoHolo));
         _detalhes.Children.Add(Texto(string.IsNullOrWhiteSpace(m.Assunto) ? "Sem assunto" : m.Assunto, 24, Theme.Gelo));
         _detalhes.Children.Add(Texto(m.Remetente + "\n" + m.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")));
