@@ -44,17 +44,19 @@ public static class InstaladorMobile
         {
             ctx.Response.Headers.CacheControl = "no-store";
             return Results.Ok(new
-        {
-            versao = Versao,
-            pacotes = new[] { "universal" }.Select(a => (a, path: Arquivo(apk, a))).Where(p => p.path is not null).Select(p => LerPacote(p.path!, p.a)).ToArray()
+            {
+                versao = Versao,
+                pacotes = new[] { "universal" }.Select(a => (a, path: Arquivo(apk, a))).Where(p => p.path is not null).Select(p => LerPacote(p.path!, p.a)).ToArray()
             });
         });
         app.MapGet("/mobile", (HttpContext ctx) =>
         {
-            ctx.Response.Headers["Referrer-Policy"] = "no-referrer"; ctx.Response.Headers["Cache-Control"] = "no-store";
+            ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
             ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
             ctx.Response.Headers.CacheControl = "no-store";
-            return Results.Content(Pagina.Replace("{{versao}}", Versao), "text/html; charset=utf-8");
+            var pagina = Pagina.Replace("{{versao}}", Versao)
+                .Replace("{{estado}}", File.Exists(apk) ? "" : "hidden");
+            return Results.Content(pagina, "text/html; charset=utf-8");
         });
     }
     private const string Pagina = """
@@ -64,7 +66,7 @@ public static class InstaladorMobile
 <small>APLICATIVO ANDROID · SEM CABO USB</small><h1>JARVIS</h1>
 <section><h2 id="titulo">Jarvis {{versao}}</h2>
 <p>Para atualizar pelo aplicativo, conecte o celular ao PC e toque em <strong>Mais → Configurações → Procurar atualizações</strong>.</p>
-<a id="universal" href="/jarvis.apk">Baixar Jarvis para Android</a>
+<a id="universal" {{estado}} href="/jarvis.apk">Baixar Jarvis para Android</a>
 <p id="indisponivel" hidden>O instalador ainda não está disponível neste PC.</p>
 <ol><li>Conecte o celular e o PC à mesma rede.</li><li>Baixe o APK e abra o arquivo em Downloads.</li><li>Confirme a instalação no Android. Para manter o pareamento, atualize sem desinstalar a versão anterior.</li></ol>
 <details><summary>Verificar integridade do download</summary><p id="integridade">Carregando tamanhos e SHA-256…</p><p><small>O download aceita retomada. O Android também verifica a assinatura do pacote ao atualizar.</small></p></details></section>
