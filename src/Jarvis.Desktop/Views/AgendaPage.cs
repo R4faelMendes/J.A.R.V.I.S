@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Jarvis.Core;
@@ -18,13 +20,77 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
     private readonly bool _quadro = !calendario;
     private Grid? _calendarRoot;
     private string? _movido;
+    private string? _arrastando;
+    private static bool Animar => !ConfiguracaoApp.ReduzirAnimacoes && !ConfiguracaoApp.ModoEconomico &&
+        !ConfiguracaoApp.ModoDiscretoAtivo && SystemParameters.ClientAreaAnimation;
+
+    private sealed class Previa : Adorner
+    {
+        private readonly VisualBrush _imagem;
+        private readonly Rect _tamanho;
+        internal Previa(UIElement quadro, FrameworkElement cartao) : base(quadro)
+        {
+            IsHitTestVisible = false;
+            _imagem = new VisualBrush(cartao);
+            _tamanho = new Rect(0, 0, cartao.ActualWidth, cartao.ActualHeight);
+            Opacity = .85;
+        }
+        internal void Deslocar(Point ponto, Point origem)
+        {
+            RenderTransform = new TranslateTransform(ponto.X - origem.X, ponto.Y - origem.Y);
+        }
+        protected override void OnRender(DrawingContext dc)
+        {
+            dc.PushTransform(new RotateTransform(-2, _tamanho.Width / 2, _tamanho.Height / 2));
+            dc.DrawRectangle(_imagem, null, _tamanho);
+            dc.Pop();
+        }
+    }
+
+    private void PrepararArraste(Border card, string id)
+    {
+        Point? inicio = null;
+        card.MouseLeftButtonDown += (_, e) => inicio = e.GetPosition(card);
+        card.MouseLeftButtonUp += (_, _) => inicio = null;
+        card.MouseMove += (_, e) =>
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) { inicio = null; return; }
+            if (inicio is not Point origem || _arrastando != null) return;
+            var delta = e.GetPosition(card) - origem;
+            if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            inicio = null;
+            var camada = Animar ? AdornerLayer.GetAdornerLayer(_board) : null;
+            var previa = camada is null ? null : new Previa(_board, card);
+            void Seguir(object sender, DragEventArgs args) => previa?.Deslocar(args.GetPosition(_board), origem);
+            _arrastando = id;
+            try
+            {
+                if (previa != null)
+                {
+                    previa.Deslocar(e.GetPosition(_board), origem);
+                    camada!.Add(previa);
+                    _board.PreviewDragOver += Seguir;
+                }
+                DragDrop.DoDragDrop(card, new DataObject("Jarvis.Compromisso", id), DragDropEffects.Move);
+            }
+            finally
+            {
+                _arrastando = null;
+                _board.PreviewDragOver -= Seguir;
+                if (previa != null) camada!.Remove(previa);
+            }
+        };
+    }
+
+    private bool Aceitar(DragEventArgs args) => _arrastando != null &&
+        args.Data.GetData("Jarvis.Compromisso") is string id && id == _arrastando;
     private int _direcao;
     private static void Entrada(FrameworkElement alvo, double deslocamento)
     {
         alvo.BeginAnimation(OpacityProperty, null);
         alvo.RenderTransform = Transform.Identity;
-        if (ConfiguracaoApp.ReduzirAnimacoes || ConfiguracaoApp.ModoEconomico ||
-            ConfiguracaoApp.ModoDiscretoAtivo || !SystemParameters.ClientAreaAnimation) return;
+        if (!Animar) return;
         var movimento = new TranslateTransform();
         alvo.RenderTransform = movimento;
         var curva = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -117,15 +183,34 @@ public sealed class AgendaPage(bool calendario = false) : PaginaBase("Seus compr
                 var edit = new Button { Content = "Editar", Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 6, 4) }; edit.Click += (_, _) => Editar(item); buttons.Children.Add(edit);
                 var next = new Button { Content = etapa == EtapaCompromisso.Planejado ? "Iniciar" : etapa == EtapaCompromisso.EmAndamento ? "Concluir" : "Reabrir", Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 4) }; next.Click += (_, _) => Mover(item, etapa == EtapaCompromisso.Concluido ? EtapaCompromisso.Planejado : (EtapaCompromisso)((int)etapa + 1)); buttons.Children.Add(next); body.Children.Add(buttons);
                 var card = CriarCardVidro(conteudo: body); card.Padding = new Thickness(16); card.CornerRadius = new CornerRadius(12); card.Cursor = System.Windows.Input.Cursors.Hand;
-                Point origin = default; card.PreviewMouseLeftButtonDown += (_, e) => origin = e.GetPosition(card);
-                card.MouseMove += (_, e) => { var point = e.GetPosition(card); if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && (Math.Abs(point.X - origin.X) > 8 || Math.Abs(point.Y - origin.Y) > 8)) DragDrop.DoDragDrop(card, new DataObject("Jarvis.Compromisso", item.Id), DragDropEffects.Move); };
+                PrepararArraste(card, item.Id);
                 list.Children.Add(card);
-                if (item.Id == _movido) Entrada(card, _direcao * 34);
+                if (item.Id == _movido)
+                {
+                    Entrada(card, _direcao * 54);
+                    card.Loaded += (_, _) => card.BringIntoView();
+                }
             }
             if (values.Length == 0) list.Children.Add(new TextBlock { Text = string.IsNullOrWhiteSpace(_search.Text) ? "Arraste um cartão para esta lista." : "Nenhum resultado nesta lista.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 10, 4, 20), Foreground = (Brush)Application.Current.Resources["TextoNevoa"] });
             var lane = new Border { Child = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 750 }, Padding = new Thickness(12), Margin = new Thickness(0, 0, 12, 0), CornerRadius = new CornerRadius(14), AllowDrop = true, MinHeight = 320 }; lane.SetResourceReference(Border.BackgroundProperty, "PainelVidroEscuroFundo");
-            lane.DragOver += (_, e) => { e.Effects = e.Data.GetDataPresent("Jarvis.Compromisso") ? DragDropEffects.Move : DragDropEffects.None; e.Handled = true; };
-            lane.Drop += (_, e) => { if (e.Data.GetData("Jarvis.Compromisso") is string id && _agenda.Listar().FirstOrDefault(c => c.Id == id && !c.Excluido) is { } item) Mover(item, etapa); };
+            lane.BorderThickness = new Thickness(2);
+            lane.BorderBrush = Brushes.Transparent;
+            lane.DragEnter += (_, e) =>
+            {
+                if (Aceitar(e)) lane.SetResourceReference(Border.BorderBrushProperty, "AcaoCiano");
+            };
+            lane.DragLeave += (_, _) => lane.BorderBrush = Brushes.Transparent;
+            lane.DragOver += (_, e) =>
+            {
+                e.Effects = Aceitar(e) ? DragDropEffects.Move : DragDropEffects.None;
+                e.Handled = true;
+            };
+            lane.Drop += (_, e) =>
+            {
+                lane.BorderBrush = Brushes.Transparent;
+                e.Handled = true;
+                if (Aceitar(e) && items.FirstOrDefault(i => i.Id == _arrastando) is { } item) Mover(item, etapa);
+            };
             Grid.SetColumn(lane, (int)etapa); columns.Children.Add(lane);
         }
         _board.Children.Add(new ScrollViewer { Content = columns, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
