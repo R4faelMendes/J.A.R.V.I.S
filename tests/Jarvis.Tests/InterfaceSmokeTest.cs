@@ -9,7 +9,12 @@ using Jarvis.Desktop.Views.Pages;
 
 namespace Jarvis.Tests;
 
-[Collection("WPF")]
+// Application.Shutdown impede que novas janelas WPF sejam exibidas neste processo.
+// O xUnit executa coleções sem paralelismo depois das coleções comuns.
+[CollectionDefinition("Aplicação WPF", DisableParallelization = true)]
+public sealed class AplicacaoWpfCollection { }
+
+[Collection("Aplicação WPF")]
 public sealed class InterfaceSmokeTest
 {
     [Fact]
