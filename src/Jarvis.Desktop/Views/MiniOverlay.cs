@@ -3,6 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using Jarvis.Desktop.Renderers;
+using SkiaSharp;
 using Jarvis.Core;
 using Jarvis.Desktop.Services;
 using Jarvis.Desktop.ViewModels;
@@ -22,7 +25,7 @@ public sealed class MiniOverlay : Window
         _principal = principal;
         _anterior = principal.WindowState;
         Title = "Mini reator Jarvis";
-        Width = Height = 96;
+        Width = Height = 120;
         Topmost = true;
         ShowActivated = false;
         WindowStyle = WindowStyle.None;
@@ -32,9 +35,16 @@ public sealed class MiniOverlay : Window
         Background = Brushes.Transparent;
         Left = SystemParameters.WorkArea.Right - Width - 20;
         Top = SystemParameters.WorkArea.Bottom - Height - 20;
-        var desenho = new Disco { RenderTransformOrigin = new Point(.5, .5), RenderTransform = _pulso };
-        desenho.SetResourceReference(Disco.CorProperty, "AcaoCiano");
+        var desenho = new Image { RenderTransformOrigin = new Point(.5, .5), RenderTransform = _pulso };
+        RenderOptions.SetBitmapScalingMode(desenho, BitmapScalingMode.HighQuality);
         Content = desenho;
+        void AtualizarArte(object? sender, EventArgs e)
+        {
+            if (!Dispatcher.CheckAccess()) { Dispatcher.InvokeAsync(() => AtualizarArte(sender, e)); return; }
+            if (IsVisible) desenho.Source = TemaVisual.Atual == "ultron" ? Vermelho.Value : Azul.Value;
+        }
+        IsVisibleChanged += (_, _) => AtualizarArte(null, EventArgs.Empty);
+        TemaVisual.Alterado += AtualizarArte;
         Cursor = Cursors.Hand;
         ToolTip = "Arraste para mover · Clique duas vezes para abrir o Jarvis";
         MouseLeftButtonDown += (_, e) =>
@@ -59,6 +69,7 @@ public sealed class MiniOverlay : Window
         Closed += (_, _) =>
         {
             _fechado = true;
+            TemaVisual.Alterado -= AtualizarArte;
             principal.StateChanged -= MudouJanela;
             ConfiguracaoApp.ConfiguracoesAlteradas -= Atualizar;
             ServicosAplicacao.Jogo.Alterado -= Atualizar;
@@ -114,38 +125,22 @@ public sealed class MiniOverlay : Window
         _pulso.BeginAnimation(ScaleTransform.ScaleYProperty, animacao);
     }
 
-    private sealed class Disco : FrameworkElement
-    {
-        public static readonly DependencyProperty CorProperty = DependencyProperty.Register(
-            "Cor", typeof(Brush), typeof(Disco), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
+    // Reutiliza o desenho do início. Só a escala é animada, sem renderizar a esfera a cada quadro.
+    private static readonly Lazy<BitmapSource> Azul = new(() => CriarMiniatura(false));
+    private static readonly Lazy<BitmapSource> Vermelho = new(() => CriarMiniatura(true));
 
-        protected override void OnRender(DrawingContext dc)
-        {
-            var cor = (Brush)GetValue(CorProperty);
-            var centro = new Point(48, 48);
-            var metal = new SolidColorBrush(Color.FromRgb(19, 23, 30));
-            void Anel(double raio, Brush? fundo, Brush linha, double espessura) =>
-                dc.DrawEllipse(fundo, new Pen(linha, espessura), centro, raio, raio);
-            dc.PushOpacity(.18);
-            Anel(39, cor, cor, 7);
-            dc.Pop();
-            Anel(38, metal, cor, 1.5);
-            Anel(34, Brushes.Black, Brushes.DimGray, 1);
-            Anel(29, null, cor, 6);
-            for (int i = 0; i < 12; i++)
-            {
-                dc.PushTransform(new RotateTransform(i * 30, 48, 48));
-                dc.DrawLine(new Pen(metal, 4), new Point(48, 15), new Point(48, 23));
-                dc.DrawLine(new Pen(Brushes.White, 1), new Point(48, 16), new Point(48, 19));
-                dc.Pop();
-            }
-            Anel(22, metal, cor, 1);
-            dc.PushOpacity(.22);
-            Anel(16, cor, cor, 4);
-            dc.Pop();
-            var triangulo = Geometry.Parse("M 34,39 L 62,39 48,62 Z");
-            dc.DrawGeometry(Brushes.White, new Pen(cor, 4) { LineJoin = PenLineJoin.Round }, triangulo);
-        }
+    private static BitmapSource CriarMiniatura(bool ultron)
+    {
+        const int lado = 360;
+        using var bitmap = new SKBitmap(lado, lado, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Translate((lado - 516) / 2f, 0);
+        EsferaDesktop.Desenhar(canvas, 516, lado, 1.2, 0, ultron);
+        canvas.Flush();
+        var imagem = BitmapSource.Create(lado, lado, 96, 96, PixelFormats.Pbgra32, null,
+            bitmap.GetPixels(), bitmap.ByteCount, bitmap.RowBytes);
+        imagem.Freeze();
+        return imagem;
     }
 }
 

@@ -29,7 +29,8 @@ public sealed class InterfaceSmokeTest
             Assert.True(mini.IsVisible);
             Assert.Null(mini.Owner);
             mini.UpdateLayout();
-            var bmp = new RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
+            Assert.NotNull(Assert.IsType<Image>(mini.Content).Source);
+            var bmp = new RenderTargetBitmap((int)mini.Width, (int)mini.Height, 96, 96, PixelFormats.Pbgra32);
             bmp.Render((FrameworkElement)mini.Content);
             var png = new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(bmp));
