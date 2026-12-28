@@ -22,10 +22,10 @@ public partial class App : Application
         var principal = new MainWindow();
         MainWindow = principal;
         _bandeja = new TrayService();
-        _bandeja.AoAbrir += (_, _) => { principal.Show(); principal.WindowState = WindowState.Normal; principal.Activate(); };
+        _mini = new MiniOverlay(principal);
+        _bandeja.AoAbrir += (_, _) => _mini.Restaurar();
         _bandeja.AoSilenciar += (_, mudo) => principal.DefinirEscuta(!mudo);
         principal.Show();
-        _mini = new MiniOverlay { Owner = principal };
         _servidor = new Services.ServidorLocal();
         _servidor.Iniciar();
     }
