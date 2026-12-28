@@ -215,7 +215,7 @@ public sealed class MotorVoz : IDisposable
             normal = System.Text.RegularExpressions.Regex.Replace(normal, @"^jarvis\s+", "");
             if (normal is "resumo do dia" or "meu dia") return await FinalizarRespostaAsync(await ServicosAplicacao.ResumoDia.GerarAsync(ct), falar);
             if (normal is "modo jogo" or "ativar modo jogo" or "ativar modo de jogo")
-                return await FinalizarRespostaAsync((await ServicosAplicacao.Jogo.AtivarAsync(Array.Empty<int>())).Mensagem, falar);
+                return await FinalizarRespostaAsync((await ServicosAplicacao.Jogo.AtivarAsync()).Mensagem, falar);
             if (normal is "sair do modo jogo" or "desativar modo jogo" or "sair do modo de jogo" or "desativar modo de jogo")
                 return await FinalizarRespostaAsync((await ServicosAplicacao.Jogo.DesativarAsync()).Mensagem, falar);
             if (normal is "agora minimize" or "minimize" or "minimize ele" or "agora maximize" or "maximize" or "maximize ele")

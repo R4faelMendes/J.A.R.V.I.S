@@ -32,7 +32,7 @@ public static class ServicosAplicacao
     public static EstadoCelular? EstadoCelular => Jarvis.Server.PresencaRemota.Estado;
     public static IAudioDispositivos Audio { get; } = new AudioDispositivos();
     public static IInstrumentacaoJogo InstrumentacaoJogo { get; } = new InstrumentacaoJogoService();
-    public static IModoJogo Jogo { get; } = new ModoJogoService(instrumentacao: InstrumentacaoJogo);
+    public static IModoJogo Jogo { get; } = new ModoJogoService();
     public static IConexaoCelular ConexaoCelular { get; } = new ConexaoCelularService();
     public static string ArquivoApk
     {

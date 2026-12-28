@@ -48,7 +48,24 @@ public partial class MainWindow : Window
         InputBindings.Add(new System.Windows.Input.KeyBinding(_vm.AtivarEscutaCommand,
             System.Windows.Input.Key.Space, System.Windows.Input.ModifierKeys.Control));
         IniciarMonitorCelular();
+        ServicosAplicacao.Jogo.Alterado += SincronizarHud;
     }
+
+    private Views.JogoHudWindow? _hud;
+    private void SincronizarHud(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() =>
+    {
+        if (_fechando) return;
+        var jogo = ServicosAplicacao.Jogo;
+        if (!jogo.Ativo) { _hud?.Close(); return; }
+        if (_hud is not null) return;
+        _hud = new Views.JogoHudWindow(ServicosAplicacao.InstrumentacaoJogo);
+        _hud.Closed += (_, _) =>
+        {
+            _hud = null;
+            if (jogo.Ativo) _ = jogo.DesativarAsync();
+        };
+        _hud.Show();
+    });
 
     private void AtualizarUsuario()
     {
@@ -246,6 +263,8 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             MotorVoz.RegistrarVoz("encerramento", "janela");
+            ServicosAplicacao.Jogo.Alterado -= SincronizarHud;
+            _hud?.Close();
             _fechando = true; _vidaJanela.Cancel(); _motor.PararFala();
 
             _medidor?.Stop(); _toastTimer?.Stop(); _celularTimer?.Stop();
