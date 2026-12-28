@@ -1,12 +1,18 @@
 <div align="center">
 
-<img src="docs/logos/Orbita.png" width="88" height="88" alt="Logo Órbita">
+<img src="docs/logos/Orbita.png" width="96" height="96" alt="Logo Órbita">
 
 # J.A.R.V.I.S
 
-**Controle o Windows por voz em português ou pelo celular Android.**
+**Seu PC, ao som da sua voz.**
 
-[Baixar o Jarvis](https://R4faelMendes.github.io/J.A.R.V.I.S/) · [Versões publicadas](https://github.com/R4faelMendes/J.A.R.V.I.S/releases) · [Primeiros passos](#primeiros-passos) · [Compilar e testar](#compilar-e-testar)
+Assistente em português para Windows com controle remoto pelo Android.
+
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1674CE?style=flat-square)](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)
+[![Android](https://img.shields.io/badge/Android-5.0%2B-178257?style=flat-square)](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)
+[![.NET](https://img.shields.io/badge/.NET-8-6543BA?style=flat-square)](#compilar-e-testar)
+
+**[Baixar aplicativos](https://r4faelmendes.github.io/J.A.R.V.I.S/#downloads)**　·　[Explorar os temas](https://r4faelmendes.github.io/J.A.R.V.I.S/#interface)　·　[Primeiros passos](#primeiros-passos)　·　[Guia técnico](#desenvolvimento)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/interface/ultron.png">
@@ -28,14 +34,14 @@ Diga **“Jarvis, abrir calculadora”** para experimentar um comando local. Par
 | **Aplicativos e janelas** | Abrir aplicativos, alternar entre janelas e distribuí-las pelos monitores em colunas ou quadrantes. |
 | **Música** | Consultar a faixa atual, pausar, retomar e avançar pelo PC ou pelo Android. |
 | **Desempenho** | Acompanhar CPU e memória, consultar processos e visualizar os sensores disponíveis no computador. |
-| **Modo de jogo** | Silenciar a voz, reduzir animações e escolher quais aplicativos fechar antes de jogar. |
-| **Agenda e e-mail** | Criar compromissos com lembretes, consultar o calendário e ouvir um resumo das mensagens de uma conta conectada. |
+| **Modo de jogo** | Exibir oito métricas em um painel flutuante, arrastá-lo para um canto da tela e exportar amostras em CSV. Os aplicativos continuam abertos. |
+| **Agenda e e-mail** | Consultar os próximos sete dias no início, arrastar compromissos no quadro e abrir o calendário completo. Ouvir um resumo das mensagens de uma conta conectada. |
 | **Celular** | Ver a bateria e o armazenamento do aparelho, localizar o celular pelo som e usar o espelhamento com as permissões necessárias. |
 | **Temas** | Escolher **Jarvis** ou **Ultron** no PC. O Android pareado acompanha as cores do painel, do reator, do logo e do widget de agenda. |
 
 ## Primeiros passos
 
-1. **No Windows**, [baixe o executável portátil](https://R4faelMendes.github.io/J.A.R.V.I.S/) e abra o Jarvis. Use Windows 10 de 64 bits, compilação 19041 ou posterior. O runtime .NET já vem incluído.
+1. **No Windows**, [baixe o executável portátil](https://R4faelMendes.github.io/J.A.R.V.I.S/) e abra o Jarvis. Use o Windows 10 (compilação 19041 ou superior) ou o Windows 11 de 64 bits. O runtime .NET já vem incluído.
 2. **Prepare a voz** em Configurações. Instale os modelos, teste o microfone e reinicie o Jarvis para iniciar a escuta local.
 3. **No Android**, instale o APK da [página de versões](https://github.com/R4faelMendes/J.A.R.V.I.S/releases). Para o primeiro pareamento, conecte os dois dispositivos à mesma rede Wi-Fi.
 4. **No PC**, clique em **Parear celular**. Leia o QR code pelo aplicativo e confirme o pareamento. Mantenha o Jarvis aberto no computador para usar os controles remotos.
@@ -70,7 +76,12 @@ Consulte `Jarvis.Voice`, os [modelos Vosk](https://alphacephei.com/vosk/models) 
 
 </details>
 
-## Arquitetura
+## Desenvolvimento
+
+<details>
+<summary><strong>Arquitetura e mapa dos projetos</strong></summary>
+
+### Arquitetura
 
 Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**; companheiro em **.NET MAUI**. Contratos compartilhados no Core, SQLite para persistência e DPAPI para segredos no Windows.
 
@@ -88,7 +99,13 @@ Desktop em **.NET 8 + WPF + CommunityToolkit.Mvvm**; companheiro em **.NET MAUI*
 | `Jarvis.Rendering.Shared` | Renderização compartilhada do reator |
 | `tests/` | Testes de regras, interface e integrações |
 
+</details>
+
 ## Compilar e testar
+
+<details>
+<summary><strong>Ambiente, comandos e executável portátil</strong></summary>
+
 
 Para compilar no Windows, use Git e o SDK **.NET 8 atualizado**. Para Android, instale o workload `maui-android`, JDK 17 e Android SDK com plataforma 34 e build-tools 34.0.0. Para todos os alvos Windows do MAUI, instale também `maui-windows`.
 
@@ -118,13 +135,15 @@ dotnet build src/Jarvis.Mobile/Jarvis.Mobile.csproj -f net8.0-android -c Release
 
 Testes de voz e integrações dependem de modelos, áudio, permissões e serviços da máquina. Uma compilação bem-sucedida não garante essas integrações.
 
-### Executável na raiz
+#### Executável na raiz
 
 ```powershell
 ./scripts/Publicar-Desktop.ps1
 ```
 
 Gera **`Jarvis.Desktop.exe` na raiz** e uma cópia em `artifacts/release/`, com runtime e bibliotecas nativas incluídos. O binário gerado fica fora do Git. O script e o perfil de publicação são versionados. Os downloads ficam em [Releases](https://github.com/R4faelMendes/J.A.R.V.I.S/releases).
+
+</details>
 
 ## Publicação e atualizações
 
